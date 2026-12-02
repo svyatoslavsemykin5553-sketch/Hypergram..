@@ -4528,12 +4528,20 @@
               <video src="${escapeHtml(msg.media.url)}" controls playsinline preload="metadata" class="max-w-full sm:max-w-md max-h-80 rounded-lg bg-black"></video>
             </div>
           ` : ''}
-          ${msg.voice?.url ? `
-            <div class="inline-flex flex-col gap-1 p-2.5 my-1 rounded-xl bg-slate-200/70 dark:bg-[#2b2d31] border border-slate-300/50 dark:border-white/5">
-              <div class="text-[11px] font-semibold text-slate-700 dark:text-[#dbdee1]">🎤 Голосовое сообщение • ${Number(msg.voice.durationSec || 1)} сек</div>
-              <audio src="${escapeHtml(msg.voice.url)}" controls preload="metadata" class="max-w-[250px] h-8"></audio>
-            </div>
-          ` : ''}
+            ${msg.voice?.url ? `
+              <div class="hg-voice-card">
+                <button id="vplay_${msg.id}" type="button" onclick="toggleVoicePlay('${msg.id}', ${JSON.stringify(msg.voice.url)})" class="hg-voice-play">▶</button>
+                <div class="hg-voice-meta">
+                  <div class="hg-voice-top">
+                    <span>Голосовое</span>
+                    <span id="vtime_${msg.id}">0:${String(Number(msg.voice.durationSec || 1)).padStart(2, '0')}</span>
+                  </div>
+                  <div class="hg-voice-track" onclick="seekVoiceMsg(event, '${msg.id}')">
+                    <div id="vfill_${msg.id}" class="hg-voice-fill"></div>
+                  </div>
+                </div>
+              </div>
+            ` : ''}
           ${msg.fileAttachment?.url ? `
             <a href="${escapeHtml(msg.fileAttachment.url)}" download="${escapeHtml(msg.fileAttachment.name || 'file')}" class="inline-flex items-center gap-3 p-3 my-1 rounded-xl bg-slate-200/70 dark:bg-[#2b2d31] hover:bg-slate-300/70 dark:hover:bg-[#35373c] border border-slate-300/50 dark:border-white/5 transition max-w-sm">
               <span class="w-10 h-10 rounded-lg hg-accent-bg text-white flex items-center justify-center text-base flex-shrink-0">📄</span>
