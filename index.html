@@ -2303,16 +2303,40 @@
       if (last) document.getElementById('authUsername').value = last;
     }
 
-    function tryRestoreSession(authoritative = true) {
+    async function tryRestoreSession(authoritative = true) {
       if (sessionRestoreDone || currentUserId) return;
       const session = readJson(SESSION_KEY, null) || cloudSession;
-      if (!session || !session.userId) { sessionRestoreDone = true; hideSessionLoader(true); return; }
-      if (usersMap[session.userId]) {
+      if (!session || !session.userId) {
+        if (authoritative) { sessionRestoreDone = true; hideSessionLoader(true); }
+        return;
+      }
+      const sid = normalizeId(session.userId) || session.userId;
+      let matchedUser = usersMap[sid] || usersMap[session.userId];
+      if (!matchedUser) {
+        matchedUser = Object.values(usersMap).find(u =>
+          u && (u.id === sid || u.id === session.userId || normalizeId(u.username || '') === sid)
+        );
+      }
+      if (matchedUser) {
         sessionRestoreDone = true;
-        loginSuccess(session.userId, true);
-      } else if (authoritative && Object.keys(usersMap).length > 0) {
+        loginSuccess(matchedUser.id, true);
+        return;
+      }
+      if (useCloud && db && authoritative && !window.__hgSessionFetchTried) {
+        window.__hgSessionFetchTried = true;
+        try {
+          const snap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'hg_users', sid));
+          if (snap.exists()) {
+            const uData = snap.data();
+            usersMap[uData.id || sid] = uData;
+            sessionRestoreDone = true;
+            loginSuccess(uData.id || sid, true);
+            return;
+          }
+        } catch (e) {}
+      }
+      if (authoritative && Object.keys(usersMap).length > 0) {
         sessionRestoreDone = true;
-        clearSession();
         hideSessionLoader(true);
       }
     }
@@ -2834,7 +2858,21 @@
       }
 
       if (authMode === 'login') {
-        const user = usersMap[uid];
+        let user = usersMap[uid];
+        if (!user) {
+          user = Object.values(usersMap).find(u =>
+            u && (u.id.toLowerCase() === uid.toLowerCase() || normalizeId(u.username || '') === uid.toLowerCase())
+          );
+        }
+        if (!user && useCloud && db) {
+          try {
+            const snap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'hg_users', uid));
+            if (snap.exists()) {
+              user = snap.data();
+              usersMap[user.id || uid] = user;
+            }
+          } catch (err) {}
+        }
         let okPass = false;
         if (user && user.passHash) {
           okPass = (await hashPassword(password, user.salt || '')) === user.passHash;
@@ -2842,15 +2880,15 @@
           okPass = user.password === password;
           if (okPass) {
             const salt = newSalt();
-            dbUpdate('hg_users', uid, { passHash: await hashPassword(password, salt), salt, password: '' }).catch(() => {});
+            dbUpdate('hg_users', user.id || uid, { passHash: await hashPassword(password, salt), salt, password: '' }).catch(() => {});
           }
         }
-        if (!okPass) {
+        if (!okPass || !user) {
           errEl.textContent = 'Неверный логин или пароль.';
           errEl.classList.remove('hidden');
           return;
         }
-        loginSuccess(uid);
+        loginSuccess(user.id || uid);
       } else {
         if (!displayName) {
           errEl.textContent = 'Введите отображаемое имя.';
