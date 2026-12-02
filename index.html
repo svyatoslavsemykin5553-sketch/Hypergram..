@@ -2181,7 +2181,7 @@
         : (settings.customChatBgHex ? `background: ${settings.customChatBgHex} !important; background-image: none !important;` : '');
       const sidebarBgCss = settings.customSidebarBgHex ? `background: ${settings.customSidebarBgHex} !important;` : '';
       const textColCss = settings.customTextHex ? `color: ${settings.customTextHex} !important;` : '';
-      const spacingGap = settings.messageSpacing === 'spacious' ? '0.85rem' : (settings.messageSpacing === 'tight' ? '0.2rem' : '0.5rem');
+      const spacingGap = settings.messageSpacing === 'spacious' ? '0.35rem' : (settings.messageSpacing === 'tight' ? '0px' : '0.1rem');
       const avRadius = settings.avatarShape === 'square' ? '8px' : (settings.avatarShape === 'squircle' ? '14px' : '9999px');
 
       customStyleTag.textContent = `
@@ -2191,6 +2191,7 @@
         #messagesContainer { gap: ${spacingGap} !important; }
         .hg-bubble-out { ${outBubbleCss} }
         .hg-bubble:not(.hg-bubble-out) { ${inBubbleCss} }
+        #chatHeaderAvatar, #bottomUserAvatar, #feedComposerAvatar, .dc-msg-row img, .dc-msg-row > div > div > div:first-child { border-radius: ${avRadius} !important; }
         #chatHeaderAvatar, #bottomUserAvatar, #feedComposerAvatar { border-radius: ${avRadius} !important; }
       `;
 
@@ -4283,30 +4284,69 @@
       const mineNew = !!lastM && lastM.senderId === currentUserId && !animatedMsgIds.has(lastM.id);
       if (switched) { msgs.forEach(m => animatedMsgIds.add(m.id)); lastRenderedChatId = chat.id; }
 
-      container.innerHTML = msgs.map(msg => {
+      const formatDiscordDate = (ts) => {
+        if (!ts) return '';
+        const d = new Date(ts);
+        const now = new Date();
+        const isToday = d.toDateString() === now.toDateString();
+        const yest = new Date(now); yest.setDate(now.getDate() - 1);
+        const isYesterday = d.toDateString() === yest.toDateString();
+        const timeStr = d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+        if (isToday) return `Сегодня в ${timeStr}`;
+        if (isYesterday) return `Вчера в ${timeStr}`;
+        return `${d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' })} ${timeStr}`;
+      };
+
+      const formatDayDivider = (ts) => {
+        const d = new Date(ts);
+        return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }) + ' г.';
+      };
+
+      container.innerHTML = msgs.map((msg, idx) => {
         const isNewMsg = !animatedMsgIds.has(msg.id);
         const isOut = msg.senderId === currentUserId && chat.type !== 'channel';
-        const sender = usersMap[msg.senderId] || { displayName: 'Пользователь', initials: '?', avatarColor: 'from-slate-500 to-slate-600', badges: {} };
+        const sender = usersMap[msg.senderId] || { id: msg.senderId, displayName: 'Пользователь', initials: '?', avatarColor: 'from-slate-500 to-slate-600', badges: {} };
+
+        const prevMsg = idx > 0 ? msgs[idx - 1] : null;
+        const curDateStr = msg.timestamp ? new Date(msg.timestamp).toDateString() : '';
+        const prevDateStr = prevMsg?.timestamp ? new Date(prevMsg.timestamp).toDateString() : '';
+        const showDateDivider = !!msg.timestamp && curDateStr !== prevDateStr;
+
+        const dateDividerHtml = showDateDivider ? `
+          <div class="flex items-center gap-3 my-4 px-2 select-none">
+            <div class="flex-1 h-px bg-slate-300/60 dark:bg-white/10"></div>
+            <span class="text-[11px] font-bold text-slate-500 dark:text-[#949ba4] whitespace-nowrap">${formatDayDivider(msg.timestamp)}</span>
+            <div class="flex-1 h-px bg-slate-300/60 dark:bg-white/10"></div>
+          </div>
+        ` : '';
 
         if (!isOut && settings.blockedUsers.includes(msg.senderId)) {
-          return `
-            <div id="msg_${msg.id}" class="flex justify-start">
-              <div class="px-3 py-1.5 rounded-xl bg-slate-200/60 dark:bg-[#1e1c1a] border border-slate-300/60 dark:border-[#2e2b28] text-[11px] text-slate-500 dark:text-[#8d887c] italic">
-                Сообщение от ${escapeHtml(sender.displayName)} скрыто (в чёрном списке)
-              </div>
+          return `${dateDividerHtml}
+            <div id="msg_${msg.id}" class="flex items-center gap-3 px-3 py-1 text-xs text-slate-500 dark:text-[#949ba4] italic">
+              <span>🚫 Сообщение от ${escapeHtml(sender.displayName)} скрыто (в чёрном списке)</span>
             </div>
           `;
         }
+
+        // Discord message grouping: group consecutive messages by same sender within 5 minutes without reply/day break
+        const isGrouped = !showDateDivider
+          && prevMsg
+          && prevMsg.senderId === msg.senderId
+          && !msg.replyToId
+          && !msg.forwardedFrom
+          && ((Number(msg.timestamp) || 0) - (Number(prevMsg.timestamp) || 0)) < 5 * 60 * 1000;
 
         let replyHtml = '';
         if (msg.replyToId) {
           const orig = msgs.find(m => m.id === msg.replyToId);
           if (orig) {
-            const origUser = usersMap[orig.senderId]?.displayName || 'Сообщение';
+            const origSender = usersMap[orig.senderId] || { id: orig.senderId, displayName: 'Пользователь', initials: '?', avatarColor: 'from-slate-500 to-slate-600' };
             replyHtml = `
-              <div onclick="scrollToMsg('${orig.id}')" class="mb-1.5 pl-2 py-1 pr-2 rounded-lg bg-black/10 dark:bg-white/10 border-l-2 hg-accent-border cursor-pointer">
-                <div class="text-[11px] font-semibold hg-accent-text">${escapeHtml(origUser)}</div>
-                <div class="text-[11px] opacity-80 truncate max-w-[200px]">${escapeHtml(getMessagePreviewText(orig))}</div>
+              <div onclick="scrollToMsg('${orig.id}')" class="flex items-center gap-1.5 mb-1 pl-2 text-xs text-slate-500 dark:text-[#b5bac1] cursor-pointer hover:text-slate-900 dark:hover:text-white transition">
+                <span class="w-4 h-3 border-l-2 border-t-2 border-slate-400/60 dark:border-[#4e5058] rounded-tl-md inline-block flex-shrink-0 -mb-1"></span>
+                ${avatarBoxHtml(origSender, 'w-4 h-4 rounded-full text-[8px] flex-shrink-0')}
+                <span class="font-semibold hg-accent-text flex-shrink-0">@${escapeHtml(origSender.displayName)}</span>
+                <span class="truncate opacity-85 max-w-[260px] sm:max-w-[420px]">${escapeHtml(getMessagePreviewText(orig))}</span>
               </div>
             `;
           }
@@ -4314,129 +4354,143 @@
 
         const reactionsHtml = Object.entries(msg.reactions || {}).filter(([, arr]) => arr.length > 0).map(([emoji, arr]) => {
           const mine = arr.includes(currentUserId);
-          return `<button onclick="toggleReaction('${msg.id}','${emoji}')" class="px-2 py-0.5 rounded-full text-xs flex items-center gap-1 ${mine ? 'hg-accent-bg text-white' : 'bg-black/10 dark:bg-white/10'}"><span>${emoji}</span><span class="text-[10px] font-bold">${arr.length}</span></button>`;
+          return `<button onclick="toggleReaction('${msg.id}','${emoji}')" class="px-2 py-0.5 rounded-md text-xs flex items-center gap-1 border transition ${mine ? 'hg-accent-soft hg-accent-border text-slate-900 dark:text-white' : 'bg-slate-200/70 dark:bg-[#2b2d31] border-transparent hover:border-white/15 text-slate-700 dark:text-[#dbdee1]'}"><span>${emoji}</span><span class="text-[11px] font-bold">${arr.length}</span></button>`;
         }).join('');
 
-        let senderHeader = '';
-        if (!isOut && chat.type === 'group') {
-          senderHeader = `
-            <div onclick="openUserProfile('${sender.id}')" class="flex items-center gap-1 mb-1 cursor-pointer hover:underline">
-              <span class="text-xs font-bold hg-accent-text">${escapeHtml(sender.displayName)}</span>
-              ${renderBadges(sender.badges, true)}
-              ${sender.customTitle ? `<span class="text-[10px] px-1.5 rounded hg-accent-soft hg-accent-text font-medium">${escapeHtml(sender.customTitle)}</span>` : ''}
+        const isRead = isOut ? isMessageRead(msg, chat) : false;
+        const receiptHtml = (isOut && settings.showReadReceipts)
+          ? (isRead
+              ? '<span title="Прочитано" class="inline-block w-3.5 h-1 rounded-full bg-emerald-400 ml-1"></span>'
+              : '<span title="Отправлено" class="inline-block w-1.5 h-1.5 rounded-full bg-slate-400/60 ml-1"></span>')
+          : '';
+        const viewsCount = chat.type === 'channel' ? Math.max(1, Array.isArray(msg.views) ? msg.views.length : 1) : 0;
+        const viewsHtml = chat.type === 'channel' ? `<span title="Просмотры" class="inline-flex items-center gap-0.5 text-[11px] text-[#949ba4] ml-1.5">👁 ${viewsCount}</span>` : '';
+
+        const headerName = chat.type === 'channel' ? chat.title : sender.displayName;
+        const headerBadges = chat.type === 'channel' ? chat.badges : sender.badges;
+        const headerTime = settings.showTimestamps ? formatDiscordDate(msg.timestamp) : '';
+        const shortTime = settings.showTimestamps ? formatTime(msg.timestamp) : '';
+
+        // Discord-style floating hover action bar (top right)
+        const hoverToolbar = `
+          <div class="opacity-0 group-hover:opacity-100 transition-opacity duration-100 absolute -top-3.5 right-3 z-10 flex items-center rounded-lg bg-white dark:bg-[#313338] border border-slate-200 dark:border-[#1e1f22] shadow-md overflow-hidden">
+            <button type="button" onclick="toggleReaction('${msg.id}','❤️')" title="Нравится" class="px-2 py-1 hover:bg-slate-100 dark:hover:bg-[#3f4147] text-xs">❤️</button>
+            <button type="button" onclick="toggleReaction('${msg.id}','👍')" title="Супер" class="px-2 py-1 hover:bg-slate-100 dark:hover:bg-[#3f4147] text-xs">👍</button>
+            <button type="button" onclick="ctxMsgId='${msg.id}'; ctxReply();" title="Ответить" class="px-2 py-1 hover:bg-slate-100 dark:hover:bg-[#3f4147] text-xs text-slate-600 dark:text-[#b5bac1]">↩</button>
+            <button type="button" onclick="openCtxMenu(event, '${msg.id}')" title="Ещё" class="px-2 py-1 hover:bg-slate-100 dark:hover:bg-[#3f4147] text-xs font-bold text-slate-600 dark:text-[#b5bac1]">⋮</button>
+          </div>
+        `;
+
+        const bodyHtml = `
+          ${msg.forwardedFrom ? `<div class="text-[11px] font-semibold text-slate-400 mb-0.5">↪ Переслано от ${escapeHtml(msg.forwardedFrom)}</div>` : ''}
+          ${msg.media?.type === 'image' && msg.media?.url ? `
+            <div class="${msg.text ? 'mb-1.5' : ''} mt-1 overflow-hidden rounded-lg inline-block">
+              <img src="${escapeHtml(msg.media.url)}" alt="" loading="lazy" onclick="openMediaLightbox(this.src, ${JSON.stringify(msg.text || '')})" class="max-w-full sm:max-w-md max-h-80 rounded-lg object-cover cursor-pointer hover:opacity-95 transition" />
             </div>
-          `;
-        } else if (chat.type === 'channel') {
-          const signAuthor = chat.signPosts !== false;
-          senderHeader = `
-            <div class="flex items-center justify-between gap-2 mb-1">
-              <span class="text-xs font-bold hg-accent-text flex items-center gap-1">${escapeHtml(chat.title)}${renderBadges(chat.badges, true)}</span>
-              ${signAuthor ? `<span onclick="openUserProfile('${sender.id}')" class="text-[10px] text-slate-400 hover:underline cursor-pointer">${escapeHtml(sender.displayName)}</span>` : ''}
+          ` : ''}
+          ${msg.media?.type === 'video' && msg.media?.url ? `
+            <div class="${msg.text ? 'mb-1.5' : ''} mt-1 overflow-hidden rounded-lg inline-block">
+              <video src="${escapeHtml(msg.media.url)}" controls playsinline preload="metadata" class="max-w-full sm:max-w-md max-h-80 rounded-lg bg-black"></video>
+            </div>
+          ` : ''}
+          ${msg.voice?.url ? `
+            <div class="inline-flex flex-col gap-1 p-2.5 my-1 rounded-xl bg-slate-200/70 dark:bg-[#2b2d31] border border-slate-300/50 dark:border-white/5">
+              <div class="text-[11px] font-semibold text-slate-700 dark:text-[#dbdee1]">🎤 Голосовое сообщение • ${Number(msg.voice.durationSec || 1)} сек</div>
+              <audio src="${escapeHtml(msg.voice.url)}" controls preload="metadata" class="max-w-[250px] h-8"></audio>
+            </div>
+          ` : ''}
+          ${msg.fileAttachment?.url ? `
+            <a href="${escapeHtml(msg.fileAttachment.url)}" download="${escapeHtml(msg.fileAttachment.name || 'file')}" class="inline-flex items-center gap-3 p-3 my-1 rounded-xl bg-slate-200/70 dark:bg-[#2b2d31] hover:bg-slate-300/70 dark:hover:bg-[#35373c] border border-slate-300/50 dark:border-white/5 transition max-w-sm">
+              <span class="w-10 h-10 rounded-lg hg-accent-bg text-white flex items-center justify-center text-base flex-shrink-0">📄</span>
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-bold text-sky-500 dark:text-sky-400 hover:underline truncate">${escapeHtml(msg.fileAttachment.name || 'Документ')}</div>
+                <div class="text-[11px] text-slate-500 dark:text-[#949ba4]">${escapeHtml(msg.fileAttachment.sizeLabel || 'Скачать файл')}</div>
+              </div>
+            </a>
+          ` : ''}
+          ${msg.sticker ? `
+            <div class="text-6xl leading-none py-1.5 select-none">${escapeHtml(msg.sticker)}</div>
+          ` : ''}
+          ${msg.codeBlock ? `
+            <pre class="p-3 rounded-lg bg-[#1e1f22] text-emerald-300 text-xs font-mono overflow-x-auto custom-scroll my-1 border border-white/10 max-w-2xl"><code>${escapeHtml(msg.codeBlock)}</code></pre>
+          ` : ''}
+          ${msg.contactCard ? `
+            <div onclick="openUserProfile('${escapeHtml(msg.contactCard.id)}')" class="inline-flex items-center gap-3 p-3 my-1 rounded-xl bg-slate-200/70 dark:bg-[#2b2d31] hover:bg-slate-300/70 dark:hover:bg-[#35373c] border border-slate-300/50 dark:border-white/5 cursor-pointer transition">
+              <div class="w-10 h-10 rounded-full hg-accent-bg text-white font-bold flex items-center justify-center text-xs flex-shrink-0">${escapeHtml(msg.contactCard.initials || 'HC')}</div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold truncate">${escapeHtml(msg.contactCard.displayName || '')}</div>
+                <div class="text-[11px] hg-accent-text truncate">${escapeHtml(msg.contactCard.username || '')}</div>
+              </div>
+            </div>
+          ` : ''}
+          ${msg.poll ? (() => {
+            const votesMap = msg.poll.votes || {};
+            const allVoterIds = Object.keys(votesMap);
+            const totalVotes = allVoterIds.reduce((acc, k) => acc + (Array.isArray(votesMap[k]) ? votesMap[k].length : 0), 0);
+            const myChoice = Array.isArray(votesMap[currentUserId]) ? votesMap[currentUserId] : [];
+            return `
+              <div class="space-y-2 p-3 my-1 rounded-xl bg-slate-200/70 dark:bg-[#2b2d31] border border-slate-300/50 dark:border-white/5 max-w-sm">
+                <div class="text-xs font-bold">📊 ${escapeHtml(msg.poll.question)}</div>
+                <div class="text-[10px] text-slate-500 dark:text-[#949ba4]">${msg.poll.multiple ? 'Несколько вариантов' : 'Один вариант'} • Голосов: ${totalVotes}</div>
+                <div class="space-y-1.5 pt-0.5">
+                  ${(msg.poll.options || []).map((opt, idx) => {
+                    const cnt = Object.values(votesMap).filter(arr => Array.isArray(arr) && arr.includes(idx)).length;
+                    const pct = totalVotes > 0 ? Math.round((cnt / totalVotes) * 100) : 0;
+                    const picked = myChoice.includes(idx);
+                    return `
+                      <button type="button" onclick="voteInPoll('${msg.id}', ${idx})" class="w-full px-3 py-1.5 rounded-lg text-left text-xs border transition flex items-center justify-between gap-2 ${picked ? 'hg-accent-border hg-accent-soft font-bold' : 'border-slate-300/60 dark:border-white/10 hover:bg-black/10'}">
+                        <span class="truncate">${picked ? '✓ ' : ''}${escapeHtml(opt)}</span>
+                        <span class="text-[11px] opacity-85 flex-shrink-0">${cnt} (${pct}%)</span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            `;
+          })() : ''}
+          ${msg.text ? `
+            <div class="hg-msg-text text-slate-900 dark:text-[#dbdee1] leading-[1.375] whitespace-pre-wrap break-words">${formatMessageBodyHtml(msg.text)}${msg.editedAt ? `<span class="text-[10px] text-slate-400 dark:text-[#949ba4] ml-1.5">(изменено)</span>` : ''}${isGrouped ? receiptHtml : ''}</div>
+          ` : (msg.editedAt ? `<span class="text-[10px] text-slate-400 dark:text-[#949ba4]">(изменено)</span>` : '')}
+          ${reactionsHtml ? `<div class="flex flex-wrap gap-1 mt-1.5">${reactionsHtml}</div>` : ''}
+        `;
+
+        if (isGrouped) {
+          return `${dateDividerHtml}
+            <div id="msg_${msg.id}" class="dc-msg-row group relative flex items-start gap-3.5 px-2.5 sm:px-3.5 py-0.5 rounded-md hover:bg-slate-200/50 dark:hover:bg-[#2e3035]/70 transition-colors ${isNewMsg ? 'msg-animate' : ''}" oncontextmenu="openCtxMenu(event, '${msg.id}')" ondblclick="quickReactMsg('${msg.id}')">
+              ${hoverToolbar}
+              <div class="w-10 flex-shrink-0 text-right select-none pt-0.5">
+                <span class="opacity-0 group-hover:opacity-100 text-[10px] text-slate-400 dark:text-[#949ba4] font-medium">${shortTime}</span>
+              </div>
+              <div class="min-w-0 flex-1">
+                ${bodyHtml}
+              </div>
             </div>
           `;
         }
 
-        const showAvatar = !isOut && chat.type === 'group' && settings.showGroupAvatars;
-        const isRead = isOut ? isMessageRead(msg, chat) : false;
-        const receiptHtml = (isOut && settings.showReadReceipts)
-          ? (isRead
-              ? '<span title="Прочитано" class="hg-sig hg-sig-read"></span>'
-              : '<span title="Отправлено" class="hg-sig hg-sig-sent"></span>')
-          : '';
-        const viewsCount = chat.type === 'channel' ? Math.max(1, Array.isArray(msg.views) ? msg.views.length : 1) : 0;
-        const viewsHtml = chat.type === 'channel' ? `<span title="Просмотры" class="inline-flex items-center gap-0.5 mr-1">👁 ${viewsCount}</span>` : '';
-
-        return `
-          <div id="msg_${msg.id}" class="flex items-end gap-2 ${isOut ? 'justify-end' : 'justify-start'} group ${isNewMsg ? 'msg-animate' : ''}" oncontextmenu="openCtxMenu(event, '${msg.id}')" ondblclick="quickReactMsg('${msg.id}')">
-            ${showAvatar ? avatarBoxHtml(sender, 'w-8 h-8 rounded-xl text-[11px] cursor-pointer', `onclick="openUserProfile('${sender.id}')"`) : ''}
-            <div class="hg-bubble relative max-w-[85%] sm:max-w-[70%] px-3.5 py-2 ${isOut
-              ? 'hg-bubble-out'
-              : 'bg-white dark:bg-[#1e1c1a] text-slate-900 dark:text-slate-100 border border-slate-200/70 dark:border-[#2e2b28]'
-            }">
-              <button onclick="openCtxMenu(event, '${msg.id}')" class="opacity-0 group-hover:opacity-100 absolute -top-2 ${isOut ? '-left-7' : '-right-7'} w-6 h-6 rounded-full bg-white dark:bg-[#262421] border border-slate-200 dark:border-[#403b36] text-xs shadow flex items-center justify-center text-slate-700 dark:text-slate-200">⋮</button>
-              ${senderHeader}
-              ${msg.forwardedFrom ? `<div class="text-[10px] font-semibold opacity-75 mb-1">↪ Переслано от ${escapeHtml(msg.forwardedFrom)}</div>` : ''}
-              ${replyHtml}
-              ${msg.media?.type === 'image' && msg.media?.url ? `
-                <div class="${msg.text ? 'mb-1.5' : ''} overflow-hidden rounded-lg">
-                  <img src="${escapeHtml(msg.media.url)}" alt="" loading="lazy" onclick="openMediaLightbox(this.src, ${JSON.stringify(msg.text || '')})" class="max-w-full max-h-72 rounded-lg object-cover cursor-pointer hover:opacity-95 transition" />
-                </div>
-              ` : ''}
-              ${msg.media?.type === 'video' && msg.media?.url ? `
-                <div class="${msg.text ? 'mb-1.5' : ''} overflow-hidden rounded-lg">
-                  <video src="${escapeHtml(msg.media.url)}" controls playsinline preload="metadata" class="max-w-full max-h-72 rounded-lg bg-black"></video>
-                </div>
-              ` : ''}
-              ${msg.voice?.url ? `
-                <div class="space-y-1 py-0.5">
-                  <div class="text-[11px] font-semibold">🎤 Голосовое • ${Number(msg.voice.durationSec || 1)} сек</div>
-                  <audio src="${escapeHtml(msg.voice.url)}" controls preload="metadata" class="max-w-[240px] h-8"></audio>
-                </div>
-              ` : ''}
-              ${msg.fileAttachment?.url ? `
-                <a href="${escapeHtml(msg.fileAttachment.url)}" download="${escapeHtml(msg.fileAttachment.name || 'file')}" class="flex items-center gap-3 p-2.5 rounded-xl bg-black/15 hover:bg-black/25 transition my-1">
-                  <span class="w-9 h-9 rounded-lg hg-accent-bg text-white flex items-center justify-center text-base flex-shrink-0">📄</span>
-                  <div class="min-w-0 flex-1">
-                    <div class="text-xs font-bold truncate">${escapeHtml(msg.fileAttachment.name || 'Документ')}</div>
-                    <div class="text-[10px] opacity-75">${escapeHtml(msg.fileAttachment.sizeLabel || 'Скачать файл')}</div>
-                  </div>
-                </a>
-              ` : ''}
-              ${msg.sticker ? `
-                <div class="text-5xl leading-none py-1 select-none">${escapeHtml(msg.sticker)}</div>
-              ` : ''}
-              ${msg.codeBlock ? `
-                <pre class="p-3 rounded-xl bg-[#111214] text-emerald-300 text-xs font-mono overflow-x-auto custom-scroll my-1 border border-white/10"><code>${escapeHtml(msg.codeBlock)}</code></pre>
-              ` : ''}
-              ${msg.contactCard ? `
-                <div onclick="openUserProfile('${escapeHtml(msg.contactCard.id)}')" class="flex items-center gap-3 p-2.5 rounded-xl bg-black/15 hover:bg-black/25 cursor-pointer transition my-1">
-                  <div class="w-10 h-10 rounded-full hg-accent-bg text-white font-bold flex items-center justify-center text-xs flex-shrink-0">${escapeHtml(msg.contactCard.initials || 'HC')}</div>
-                  <div class="min-w-0">
-                    <div class="text-xs font-bold truncate">${escapeHtml(msg.contactCard.displayName || '')}</div>
-                    <div class="text-[11px] hg-accent-text truncate">${escapeHtml(msg.contactCard.username || '')}</div>
-                  </div>
-                </div>
-              ` : ''}
-              ${msg.poll ? (() => {
-                const votesMap = msg.poll.votes || {};
-                const allVoterIds = Object.keys(votesMap);
-                const totalVotes = allVoterIds.reduce((acc, k) => acc + (Array.isArray(votesMap[k]) ? votesMap[k].length : 0), 0);
-                const myChoice = Array.isArray(votesMap[currentUserId]) ? votesMap[currentUserId] : [];
-                return `
-                  <div class="space-y-1.5 min-w-[210px]">
-                    <div class="text-xs font-bold">📊 ${escapeHtml(msg.poll.question)}</div>
-                    <div class="text-[10px] opacity-75">${msg.poll.multiple ? 'Несколько вариантов' : 'Один вариант'} • Голосов: ${totalVotes}</div>
-                    <div class="space-y-1 pt-0.5">
-                      ${(msg.poll.options || []).map((opt, idx) => {
-                        const cnt = Object.values(votesMap).filter(arr => Array.isArray(arr) && arr.includes(idx)).length;
-                        const pct = totalVotes > 0 ? Math.round((cnt / totalVotes) * 100) : 0;
-                        const picked = myChoice.includes(idx);
-                        return `
-                          <button type="button" onclick="voteInPoll('${msg.id}', ${idx})" class="w-full px-2.5 py-1.5 rounded-lg text-left text-xs border transition flex items-center justify-between gap-2 ${picked ? 'border-white/70 bg-black/20 font-bold' : 'border-current/20 hover:bg-black/10'}">
-                            <span class="truncate">${picked ? '✓ ' : ''}${escapeHtml(opt)}</span>
-                            <span class="text-[10px] opacity-85 flex-shrink-0">${cnt} (${pct}%)</span>
-                          </button>
-                        `;
-                      }).join('')}
-                    </div>
-                  </div>
-                `;
-              })() : ''}
-              ${msg.text ? `<div class="hg-msg-text leading-relaxed whitespace-pre-wrap break-words">${formatMessageBodyHtml(msg.text)}</div>` : ''}
-              ${reactionsHtml ? `<div class="flex flex-wrap gap-1 mt-1.5">${reactionsHtml}</div>` : ''}
-              ${(settings.showTimestamps || receiptHtml || viewsHtml || msg.editedAt) ? `
-                <div class="flex items-center justify-end gap-1 mt-1 text-[10px] ${isOut ? 'text-white/75' : 'text-slate-400'}">
-                  ${msg.editedAt ? `<span class="italic mr-0.5">изм.</span>` : ''}
+        return `${dateDividerHtml}
+          <div id="msg_${msg.id}" class="dc-msg-row group relative flex flex-col px-2.5 sm:px-3.5 pt-1.5 pb-0.5 mt-2.5 first:mt-0 rounded-md hover:bg-slate-200/50 dark:hover:bg-[#2e3035]/70 transition-colors ${isNewMsg ? 'msg-animate' : ''}" oncontextmenu="openCtxMenu(event, '${msg.id}')" ondblclick="quickReactMsg('${msg.id}')">
+            ${hoverToolbar}
+            ${replyHtml}
+            <div class="flex items-start gap-3.5">
+              <div onclick="openUserProfile('${sender.id}')" class="w-10 h-10 flex-shrink-0 mt-0.5 cursor-pointer hover:opacity-90 transition">
+                ${avatarBoxHtml(chat.type === 'channel' ? chat : sender, 'w-10 h-10 rounded-full text-sm')}
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-baseline gap-1.5 flex-wrap leading-tight mb-0.5">
+                  <span onclick="openUserProfile('${sender.id}')" class="text-[15px] font-semibold cursor-pointer hover:underline ${isOut ? 'text-white' : 'text-slate-900 dark:text-white'}">${escapeHtml(headerName)}</span>
+                  ${renderBadges(headerBadges, true)}
+                  ${(chat.type !== 'channel' && sender.customTitle) ? `<span class="text-[10px] px-1.5 py-0.2 rounded hg-accent-soft hg-accent-text font-bold uppercase tracking-wide">${escapeHtml(sender.customTitle)}</span>` : ''}
+                  ${headerTime ? `<span class="text-[11px] text-slate-400 dark:text-[#949ba4] font-medium ml-0.5">${headerTime}</span>` : ''}
                   ${viewsHtml}
-                  ${settings.showTimestamps ? `<span>${formatTime(msg.timestamp)}</span>` : ''}
                   ${receiptHtml}
                 </div>
-              ` : ''}
+                ${bodyHtml}
+              </div>
             </div>
           </div>
         `;
       }).join('');
-
       msgs.forEach(m => animatedMsgIds.add(m.id));
       container.scrollTop = (switched || nearBottom || mineNew) ? container.scrollHeight : prevTop;
       markActiveChatAsRead();
