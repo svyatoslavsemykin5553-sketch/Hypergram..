@@ -17,6 +17,15 @@
       image-rendering: auto;
     }
 
+  
+.hg-voice-card{display:inline-flex;align-items:center;gap:10px;padding:8px 12px;margin:4px 0;border-radius:8px;background:var(--dc-2,#2b2d31);border:1px solid rgba(255,255,255,.07);min-width:210px;max-width:290px}
+.hg-voice-play{width:32px;height:32px;border-radius:50%;border:0;background:var(--dc-4,#383a40);color:#dbdee1;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;font-size:12px}
+.hg-voice-play:hover{background:var(--hg-accent,#5865f2);color:#fff}
+.hg-voice-meta{flex:1;min-width:0}
+.hg-voice-top{display:flex;justify-content:space-between;font-size:11px;color:#949ba4;margin-bottom:5px}
+.hg-voice-track{height:4px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;cursor:pointer}
+.hg-voice-fill{height:100%;width:0%;background:var(--hg-accent,#5865f2)}
+
   </style>
   <script>
     (function () {
@@ -147,61 +156,6 @@
       width: 14px;
       background-color: #ffffff;
     }
-
-    .hg-voice-card {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 12px;
-  margin: 4px 0;
-  border-radius: 8px;
-  background: var(--dc-2, #2b2d31);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  min-width: 220px;
-  max-width: 300px;
-}
-.hg-voice-play {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: 0;
-  background: var(--dc-4, #383a40);
-  color: #dbdee1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  flex-shrink: 0;
-  font-size: 12px;
-}
-.hg-voice-play:hover {
-  background: var(--hg-accent, #5865f2);
-  color: #fff;
-}
-.hg-voice-meta {
-  flex: 1;
-  min-width: 0;
-}
-.hg-voice-top {
-  display: flex;
-  justify-content: space-between;
-  font-size: 11px;
-  color: #949ba4;
-  margin-bottom: 5px;
-}
-.hg-voice-track {
-  height: 4px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12);
-  overflow: hidden;
-  cursor: pointer;
-}
-.hg-voice-fill {
-  height: 100%;
-  width: 0%;
-  background: var(--hg-accent, #5865f2);
-  transition: width 0.1s linear;
-}
   </style>
 </head>
 
@@ -321,6 +275,13 @@
             <div id="sidebarUserSubtitle" class="text-[11px] text-slate-500 dark:text-[#8d887c] truncate mt-1"></div>
           </div>
         </div>
+
+        <button id="btnHeaderFeed" onclick="openFeedView()" title="Лента постов" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-[#262421] hover:bg-slate-200 dark:hover:bg-[#322f2b] hg-accent-text flex items-center gap-1 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/>
+          </svg>
+          <span class="text-[11px] font-bold">Лента</span>
+        </button>
 
         <button id="btnHeaderAdmin" onclick="openAdminModal()" class="hidden px-2.5 py-1.5 rounded-xl border hg-accent-border hg-accent-text hover:text-white hover:bg-sky-500 flex items-center transition">
           <span class="uppercase tracking-wider text-[10px] font-bold">Админ</span>
@@ -4528,20 +4489,20 @@
               <video src="${escapeHtml(msg.media.url)}" controls playsinline preload="metadata" class="max-w-full sm:max-w-md max-h-80 rounded-lg bg-black"></video>
             </div>
           ` : ''}
-            ${msg.voice?.url ? `
-              <div class="hg-voice-card">
-                <button id="vplay_${msg.id}" type="button" onclick="toggleVoicePlay('${msg.id}', ${JSON.stringify(msg.voice.url)})" class="hg-voice-play">▶</button>
-                <div class="hg-voice-meta">
-                  <div class="hg-voice-top">
-                    <span>Голосовое</span>
-                    <span id="vtime_${msg.id}">0:${String(Number(msg.voice.durationSec || 1)).padStart(2, '0')}</span>
-                  </div>
-                  <div class="hg-voice-track" onclick="seekVoiceMsg(event, '${msg.id}')">
-                    <div id="vfill_${msg.id}" class="hg-voice-fill"></div>
-                  </div>
+          ${msg.voice?.url ? `
+            <div class="hg-voice-card">
+              <button type="button" data-voice-play onclick="window.__hgPlayVoice(this, ${JSON.stringify(msg.voice.url)}, 'vtime_${msg.id}', 'vfill_${msg.id}')" class="hg-voice-play">▶</button>
+              <div class="hg-voice-meta">
+                <div class="hg-voice-top">
+                  <span>Голосовое</span>
+                  <span id="vtime_${msg.id}">0:${String(Number(msg.voice.durationSec || 1)).padStart(2, '0')}</span>
+                </div>
+                <div class="hg-voice-track" onclick="window.__hgSeekVoice && window.__hgSeekVoice(event, 'vfill_${msg.id}')">
+                  <div id="vfill_${msg.id}" class="hg-voice-fill"></div>
                 </div>
               </div>
-            ` : ''}
+            </div>
+          ` : ''}
           ${msg.fileAttachment?.url ? `
             <a href="${escapeHtml(msg.fileAttachment.url)}" download="${escapeHtml(msg.fileAttachment.name || 'file')}" class="inline-flex items-center gap-3 p-3 my-1 rounded-xl bg-slate-200/70 dark:bg-[#2b2d31] hover:bg-slate-300/70 dark:hover:bg-[#35373c] border border-slate-300/50 dark:border-white/5 transition max-w-sm">
               <span class="w-10 h-10 rounded-lg hg-accent-bg text-white flex items-center justify-center text-base flex-shrink-0">📄</span>
@@ -4897,6 +4858,55 @@
       await dbUpdate('hg_messages', msgId, { poll: { ...msg.poll, votes } });
     };
 
+    
+window.__hgPlayVoice = function(btn, url, timeId, fillId) {
+  if (!window.__hgVoiceEl) window.__hgVoiceEl = new Audio();
+  const a = window.__hgVoiceEl;
+  const same = a.dataset.vsrc === url;
+  if (same && !a.paused) {
+    a.pause();
+    btn.textContent = '▶';
+    return;
+  }
+  document.querySelectorAll('[data-voice-play]').forEach(b => { b.textContent = '▶'; });
+  document.querySelectorAll('[id^="vfill_"]').forEach(f => { f.style.width = '0%'; });
+  a.dataset.vsrc = url;
+  a.dataset.vfill = fillId || '';
+  a.src = url;
+  a.currentTime = 0;
+  btn.textContent = '❚❚';
+  a.ontimeupdate = () => {
+    const tEl = document.getElementById(timeId);
+    const fEl = document.getElementById(fillId);
+    if (tEl) {
+      const s = Math.floor(a.currentTime || 0);
+      tEl.textContent = `0:${String(s).padStart(2, '0')}`;
+    }
+    if (fEl && a.duration && isFinite(a.duration)) {
+      fEl.style.width = Math.min(100, (a.currentTime / a.duration) * 100) + '%';
+    }
+  };
+  a.onended = () => {
+    btn.textContent = '▶';
+    const fEl = document.getElementById(fillId);
+    if (fEl) fEl.style.width = '0%';
+  };
+  a.onerror = () => {
+    btn.textContent = '▶';
+    if (window.showToast) window.showToast('Не удалось воспроизвести голосовое', 'error');
+  };
+  a.play().catch(() => {
+    btn.textContent = '▶';
+  });
+};
+window.__hgSeekVoice = function(e, fillId) {
+  const a = window.__hgVoiceEl;
+  if (!a || !a.duration || !isFinite(a.duration) || a.dataset.vfill !== fillId) return;
+  const rect = e.currentTarget.getBoundingClientRect();
+  const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+  a.currentTime = ratio * a.duration;
+};
+
     window.toggleVoiceRecording = async function() {
       const btn = document.getElementById('btnVoiceRecord');
       if (isRecordingVoice && mediaRecorderRef) {
@@ -4968,65 +4978,6 @@
         showToast('Нет доступа к микрофону', 'error');
       }
     };
-
-    const __voiceAudios = new Map();
-
-window.toggleVoicePlay = function(msgId, url) {
-  let entry = __voiceAudios.get(msgId);
-  if (!entry) {
-    const audio = new Audio(url);
-    entry = { audio, playing: false };
-    __voiceAudios.set(msgId, entry);
-
-    audio.addEventListener('timeupdate', () => {
-      const pct = audio.duration ? Math.min(100, (audio.currentTime / audio.duration) * 100) : 0;
-      const fill = document.getElementById('vfill_' + msgId);
-      const tm = document.getElementById('vtime_' + msgId);
-      if (fill) fill.style.width = pct + '%';
-      if (tm) {
-        const s = Math.floor(audio.currentTime || 0);
-        tm.textContent = `0:${String(s).padStart(2, '0')}`;
-      }
-    });
-
-    audio.addEventListener('ended', () => {
-      entry.playing = false;
-      const btn = document.getElementById('vplay_' + msgId);
-      const fill = document.getElementById('vfill_' + msgId);
-      if (btn) btn.textContent = '▶';
-      if (fill) fill.style.width = '0%';
-    });
-  }
-
-  // Останавливаем другие голосовые
-  __voiceAudios.forEach((other, id) => {
-    if (id !== msgId && other.playing) {
-      other.audio.pause();
-      other.playing = false;
-      const b = document.getElementById('vplay_' + id);
-      if (b) b.textContent = '▶';
-    }
-  });
-
-  const btn = document.getElementById('vplay_' + msgId);
-  if (entry.playing) {
-    entry.audio.pause();
-    entry.playing = false;
-    if (btn) btn.textContent = '▶';
-  } else {
-    entry.audio.play().catch(() => {});
-    entry.playing = true;
-    if (btn) btn.textContent = '❚❚';
-  }
-};
-
-window.seekVoiceMsg = function(e, msgId) {
-  const entry = __voiceAudios.get(msgId);
-  if (!entry || !entry.audio.duration) return;
-  const rect = e.currentTarget.getBoundingClientRect();
-  const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-  entry.audio.currentTime = ratio * entry.audio.duration;
-};
 
     window.mentionParticipantInComposer = function(username) {
       const inp = document.getElementById('messageInput');
