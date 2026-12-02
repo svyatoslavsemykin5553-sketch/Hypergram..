@@ -424,14 +424,10 @@
                 </svg>
                 <svg class="w-3 h-3 opacity-75" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
               </button>
-              <div id="callMiniMenu" class="hidden absolute right-0 top-11 w-48 rounded-xl bg-[#1e1f22] border border-white/10 shadow-2xl p-1.5 z-50 space-y-1">
-                <button type="button" onclick="closeCallMiniMenu(); callActiveChat(false, false);" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-[#35373c] text-xs font-semibold text-left text-[#dbdee1] transition">
-                  <span>📞</span>
-                  <span>Голосовой звонок</span>
+              <div id="callMiniMenu" class="hidden absolute right-0 top-12 z-50">
+                <button type="button" onclick="closeCallMiniMenu(); callActiveChat(false, false);" class="cm-item"><span class="cm-ic"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg></span><span>Голосовой звонок</span>
                 </button>
-                <button type="button" onclick="closeCallMiniMenu(); callActiveChat(true, false);" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-[#35373c] text-xs font-semibold text-left text-[#dbdee1] transition">
-                  <span>📹</span>
-                  <span>Видеозвонок</span>
+                <button type="button" onclick="closeCallMiniMenu(); callActiveChat(true, false);" class="cm-item"><span class="cm-ic"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg></span><span>Видеозвонок</span>
                 </button>
               </div>
             </div>
@@ -2229,8 +2225,8 @@
       const input = document.getElementById('messageInput');
       if (input) {
         input.placeholder = settings.sendOnEnter
-          ? 'Написать сообщение... (Enter — отправить)'
-          : 'Написать сообщение... (Ctrl+Enter — отправить)';
+          ? 'Сообщение'
+          : 'Сообщение (Ctrl+Enter — отправить)';
       }
 
       const lockBtn = document.getElementById('drawerBtnLock');
@@ -5707,159 +5703,30 @@ window.__hgSeekVoice = function(e, msgId) {
       }
 
       if (settingsTab === 'appearance') {
-        const curAccentVal = /^#[0-9a-fA-F]{6}$/.test(settings.customAccentHex || '') ? settings.customAccentHex : '#5865f2';
+        const P = Object.assign({ theme: '', accent: '#6750a4', font: 15 }, (() => { try { return JSON.parse(localStorage.getItem('dc_prefs')) || {}; } catch (e) { return {}; } })());
+        const seeds = ['#6750a4', '#006a6a', '#0b6bcb', '#386a20', '#a8452a', '#984061', '#7d5700'];
+        const themes = [['', 'Тёмная'], ['ash', 'Графит'], ['onyx', 'AMOLED'], ['light', 'Светлая'], ['auto', 'Авто']];
         body.innerHTML = `
-          <div class="space-y-5">
-            <div class="p-4 rounded-2xl border border-slate-200 dark:border-[#36322e] ${settings.theme === 'dark' ? 'chat-wallpaper-dark' : 'chat-wallpaper-light'} wp-${settings.wallpaper} space-y-2" style="${settings.customChatBgHex ? 'background:' + settings.customChatBgHex + ' !important;' : ''}">
-              <div class="flex justify-start">
-                <div class="hg-bubble px-3 py-1.5 bg-white dark:bg-[#1e1c1a] text-slate-900 dark:text-slate-100 border border-slate-200/70 dark:border-[#2e2b28] max-w-[75%]" style="${settings.customInBubbleHex ? 'background:' + settings.customInBubbleHex + ' !important;' : ''}">
-                  <div class="hg-msg-text">Привет! Как тебе кастомизация HYPERCHAT?</div>
-                </div>
+          <div class="space-y-7">
+            <section>
+              <h3 class="m3h">Тема</h3>
+              <div class="flex flex-wrap gap-2">${themes.map(([k, l]) => `<button type="button" onclick="m3Set('theme','${k}')" class="m3chip ${(P.theme || '') === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+            </section>
+            <section>
+              <h3 class="m3h">Цвет темы</h3>
+              <div class="flex flex-wrap items-center gap-3">
+                ${seeds.map(c => `<button type="button" onclick="m3Set('accent','${c}')" class="m3sw ${P.accent === c ? 'on' : ''}" style="background:${c}"></button>`).join('')}
+                <input type="color" value="${P.accent}" onchange="m3Set('accent',this.value)" class="m3col" title="Свой цвет">
               </div>
-              <div class="flex justify-end">
-                <div class="hg-bubble hg-bubble-out px-3 py-1.5 max-w-[75%]" style="${settings.customOutBubbleHex ? 'background:' + settings.customOutBubbleHex + ' !important;' : ''}">
-                  <div class="hg-msg-text">Огонь! Можно выбрать любые цвета, обои, шрифты и форму аватарок!</div>
-                </div>
-              </div>
-            </div>
-
-            <div>
-              <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-[#8d887c] mb-2">Базовая тема интерфейса</div>
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                <button onclick="setSetting('theme','dark'); document.body.classList.remove('dc-ash','dc-onyx','dc-light');" class="p-2.5 rounded-xl border text-xs font-semibold flex items-center justify-between transition ${settings.theme === 'dark' ? 'hg-accent-border hg-accent-soft' : 'border-slate-200 dark:border-[#36322e]'}">
-                  <span>Dark</span>
-                  <span class="w-4 h-4 rounded bg-[#313338] border border-[#1e1f22]"></span>
-                </button>
-                <button onclick="setSetting('theme','dark'); document.body.classList.remove('dc-onyx','dc-light'); document.body.classList.add('dc-ash');" class="p-2.5 rounded-xl border text-xs font-semibold flex items-center justify-between transition border-slate-200 dark:border-[#36322e]">
-                  <span>Ash</span>
-                  <span class="w-4 h-4 rounded bg-[#2c2c32] border border-[#1a1a1e]"></span>
-                </button>
-                <button onclick="setSetting('theme','dark'); document.body.classList.remove('dc-ash','dc-light'); document.body.classList.add('dc-onyx');" class="p-2.5 rounded-xl border text-xs font-semibold flex items-center justify-between transition border-slate-200 dark:border-[#36322e]">
-                  <span>AMOLED</span>
-                  <span class="w-4 h-4 rounded bg-[#000000] border border-[#222]"></span>
-                </button>
-                <button onclick="setSetting('theme','light')" class="p-2.5 rounded-xl border text-xs font-semibold flex items-center justify-between transition ${settings.theme === 'light' ? 'hg-accent-border hg-accent-soft' : 'border-slate-200 dark:border-[#36322e]'}">
-                  <span>Светлая</span>
-                  <span class="w-4 h-4 rounded bg-[#ffffff] border border-[#bdb7a6]"></span>
-                </button>
-              </div>
-            </div>
-
-            <div>
-              <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-[#8d887c] mb-2">Акцентный цвет (готовые + свой HEX)</div>
-              <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 mb-2.5">
-                ${ACCENT_PRESETS.map(a => `
-                  <button onclick="settings.customAccentHex=''; setSetting('accent','${a.id}')" class="p-2 rounded-xl border text-center transition ${settings.accent === a.id && !settings.customAccentHex ? 'hg-accent-border hg-accent-soft' : 'border-slate-200 dark:border-[#36322e]'}">
-                    <div class="w-full h-6 rounded-md mb-1.5" style="background:${a.main}"></div>
-                    <div class="text-[11px] font-semibold truncate">${a.name}</div>
-                  </button>
-                `).join('')}
-              </div>
-              <div class="p-3 rounded-xl bg-slate-100/80 dark:bg-[#262421] flex items-center justify-between gap-3 flex-wrap">
-                <div class="flex items-center gap-2.5">
-                  <input type="color" value="${curAccentVal}" onchange="setSetting('customAccentHex', this.value)" class="w-9 h-9 rounded-lg cursor-pointer p-0 border-0" />
-                  <div>
-                    <div class="text-xs font-semibold">Свой акцентный цвет</div>
-                    <div class="text-[11px] text-slate-500 dark:text-[#8d887c]">${settings.customAccentHex || 'Выбран пресет'}</div>
-                  </div>
-                </div>
-                ${settings.customAccentHex ? `<button onclick="setSetting('customAccentHex','')" class="px-3 py-1.5 rounded-lg bg-red-500/15 text-red-400 text-xs font-semibold">Сбросить</button>` : ''}
-              </div>
-            </div>
-
-            <div class="p-4 rounded-2xl bg-slate-100/70 dark:bg-[#262421] border border-slate-200 dark:border-[#36322e] space-y-3">
-              <div class="flex items-center justify-between">
-                <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-[#8d887c]">Палитра своих цветов</div>
-                <button onclick="resetCustomColorsOnly()" class="text-[11px] hg-accent-text font-semibold hover:underline">Сбросить цвета</button>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white/60 dark:bg-[#1a1917] cursor-pointer">
-                  <span class="text-xs font-semibold">Мои сообщения (пузыри)</span>
-                  <input type="color" value="${settings.customOutBubbleHex || '#4752c4'}" onchange="setSetting('customOutBubbleHex', this.value)" class="w-8 h-8 rounded cursor-pointer p-0" />
-                </label>
-                <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white/60 dark:bg-[#1a1917] cursor-pointer">
-                  <span class="text-xs font-semibold">Входящие сообщения</span>
-                  <input type="color" value="${settings.customInBubbleHex || '#2b2d31'}" onchange="setSetting('customInBubbleHex', this.value)" class="w-8 h-8 rounded cursor-pointer p-0" />
-                </label>
-                <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white/60 dark:bg-[#1a1917] cursor-pointer">
-                  <span class="text-xs font-semibold">Фон области чата</span>
-                  <input type="color" value="${settings.customChatBgHex || '#313338'}" onchange="setSetting('customChatBgHex', this.value)" class="w-8 h-8 rounded cursor-pointer p-0" />
-                </label>
-                <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white/60 dark:bg-[#1a1917] cursor-pointer">
-                  <span class="text-xs font-semibold">Фон списка чатов</span>
-                  <input type="color" value="${settings.customSidebarBgHex || '#2b2d31'}" onchange="setSetting('customSidebarBgHex', this.value)" class="w-8 h-8 rounded cursor-pointer p-0" />
-                </label>
-              </div>
-            </div>
-
-            <div>
-              <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-[#8d887c] mb-2">Фон и обои чата</div>
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-2.5">
-                ${WALLPAPER_PRESETS.map(w => `
-                  <button onclick="settings.customWallpaperUrl=''; setSetting('wallpaper','${w.id}')" class="p-2.5 rounded-xl border text-xs font-semibold transition ${settings.wallpaper === w.id && !settings.customWallpaperUrl ? 'hg-accent-border hg-accent-soft' : 'border-slate-200 dark:border-[#36322e]'}">
-                    <div class="w-full h-9 rounded-md mb-1.5 border border-slate-300/60 dark:border-[#36322e] ${settings.theme === 'dark' ? 'chat-wallpaper-dark' : 'chat-wallpaper-light'} wp-${w.id}"></div>
-                    ${w.name}
-                  </button>
-                `).join('')}
-              </div>
-              <div class="flex flex-wrap items-center gap-2">
-                <input id="customWallpaperFile" type="file" accept="image/*" class="hidden" onchange="handleCustomWallpaperUpload(event)" />
-                <button type="button" onclick="document.getElementById('customWallpaperFile').click()" class="px-3.5 py-2 rounded-xl hg-accent-bg text-white text-xs font-bold transition">Загрузить свои обои</button>
-                ${settings.customWallpaperUrl ? `<button type="button" onclick="setSetting('customWallpaperUrl','')" class="px-3 py-2 rounded-xl bg-red-500/15 text-red-400 text-xs font-semibold">Убрать обои</button>` : ''}
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div class="p-3 rounded-2xl bg-slate-100/80 dark:bg-[#262421]">
-                <div class="text-[11px] font-bold uppercase text-slate-500 dark:text-[#8d887c] mb-2">Шрифт</div>
-                <div class="grid grid-cols-2 gap-1.5">
-                  ${['Inter', 'Rounded', 'Mono', 'Serif'].map(fn => `
-                    <button onclick="setSetting('fontFamily','${fn}')" class="px-2 py-1.5 rounded-lg text-xs font-semibold border ${settings.fontFamily === fn ? 'hg-accent-border hg-accent-soft hg-accent-text' : 'border-transparent bg-white/50 dark:bg-[#1a1917]'}">${fn}</button>
-                  `).join('')}
-                </div>
-              </div>
-
-              <div class="p-3 rounded-2xl bg-slate-100/80 dark:bg-[#262421]">
-                <div class="text-[11px] font-bold uppercase text-slate-500 dark:text-[#8d887c] mb-2">Форма аватарок</div>
-                <div class="grid grid-cols-3 gap-1">
-                  ${[['round','Круг'],['squircle','Скругл.'],['square','Квадрат']].map(([k,lbl]) => `
-                    <button onclick="setSetting('avatarShape','${k}')" class="px-1.5 py-1.5 rounded-lg text-[11px] font-semibold border ${settings.avatarShape === k ? 'hg-accent-border hg-accent-soft hg-accent-text' : 'border-transparent bg-white/50 dark:bg-[#1a1917]'}">${lbl}</button>
-                  `).join('')}
-                </div>
-              </div>
-
-              <div class="p-3 rounded-2xl bg-slate-100/80 dark:bg-[#262421]">
-                <div class="text-[11px] font-bold uppercase text-slate-500 dark:text-[#8d887c] mb-2">Отступы чата</div>
-                <div class="grid grid-cols-3 gap-1">
-                  ${[['tight','Плотно'],['normal','Обычно'],['spacious','Просторно']].map(([k,lbl]) => `
-                    <button onclick="setSetting('messageSpacing','${k}')" class="px-1.5 py-1.5 rounded-lg text-[11px] font-semibold border ${settings.messageSpacing === k ? 'hg-accent-border hg-accent-soft hg-accent-text' : 'border-transparent bg-white/50 dark:bg-[#1a1917]'}">${lbl}</button>
-                  `).join('')}
-                </div>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div class="p-3.5 rounded-2xl bg-slate-100/80 dark:bg-[#262421] border border-slate-200 dark:border-[#36322e]">
-                <div class="flex justify-between text-xs font-semibold mb-2">
-                  <span>Размер шрифта сообщений</span>
-                  <span class="hg-accent-text">${settings.fontSize} px</span>
-                </div>
-                <input type="range" min="12" max="20" step="1" value="${settings.fontSize}" oninput="setSetting('fontSize', Number(this.value))" class="w-full accent-[#5865f2]" />
-              </div>
-
-              <div class="p-3.5 rounded-2xl bg-slate-100/80 dark:bg-[#262421] border border-slate-200 dark:border-[#36322e]">
-                <div class="flex justify-between text-xs font-semibold mb-2">
-                  <span>Скругление пузырей</span>
-                  <span class="hg-accent-text">${settings.bubbleRadius} px</span>
-                </div>
-                <input type="range" min="0" max="20" step="2" value="${settings.bubbleRadius}" oninput="setSetting('bubbleRadius', Number(this.value))" class="w-full accent-[#5865f2]" />
-              </div>
-            </div>
-
-            <div class="p-4 rounded-2xl bg-slate-100/70 dark:bg-[#262421] border border-slate-200 dark:border-[#36322e]">
-              ${switchRow('compactMode', 'Компактный режим', 'Уменьшает отступы в списке чатов и между сообщениями')}
-              ${switchRow('reduceMotion', 'Уменьшить анимации', 'Отключает плавные переходы и появление сообщений')}
-            </div>
+            </section>
+            <section>
+              <h3 class="m3h">Размер текста сообщений: <span id="m3fv">${P.font}</span> px</h3>
+              <input type="range" min="12" max="20" step="1" value="${P.font}" oninput="m3Font(this.value)" class="w-full">
+            </section>
+            <section>
+              ${switchRow('compactMode', 'Компактный режим', 'Меньше отступов в списке чатов и между сообщениями')}
+              ${switchRow('reduceMotion', 'Уменьшить анимации', 'Отключает плавные переходы')}
+            </section>
           </div>
         `;
         return;
@@ -6713,7 +6580,7 @@ window.__hgSeekVoice = function(e, msgId) {
 html,body{font-family:'Roboto Flex','Roboto',system-ui,sans-serif!important;background:var(--md-s)!important;color:var(--md-os);letter-spacing:0!important;-webkit-font-smoothing:antialiased}
 .font-display{font-family:'Roboto Flex',system-ui,sans-serif!important;letter-spacing:-.01em!important;font-weight:600!important}
 ::selection{background:var(--md-pc)!important;color:var(--md-opc)!important}
-*{border-radius:inherit;clip-path:none!important}
+*{clip-path:none!important}
 .custom-scroll::-webkit-scrollbar{width:8px;height:8px}.custom-scroll::-webkit-scrollbar-thumb{background:var(--md-olv)!important;border-radius:99px;border:2px solid transparent;background-clip:content-box}
 /* surfaces */
 #app{background:var(--md-s)!important;color:var(--md-os)!important}
@@ -6772,8 +6639,6 @@ header button:hover{background:var(--md-s3)!important}
 .hg-bubble *{color:inherit}
 .hg-bubble .hg-accent-text{color:var(--md-p)!important}.hg-bubble-out .hg-accent-text{color:var(--md-opc)!important}
 .hg-sig-sent{background-color:color-mix(in srgb,currentColor 50%,transparent)!important}.hg-sig-read{background-color:currentColor!important}
-.hg-voice-card{background:var(--md-s4)!important;border:0!important;border-radius:24px!important}
-.hg-voice-play{background:var(--md-p)!important;color:var(--md-op)!important}.hg-voice-fill{background:var(--md-p)!important}
 #replyBanner,#mediaPreviewBar,#pinnedBanner,#inChatSearchBar{background:var(--md-s2)!important;border:0!important;border-radius:16px!important;margin:4px 12px!important}
 /* composer */
 #composerControls{padding:8px 12px 12px!important;background:transparent!important}
@@ -6835,6 +6700,58 @@ input[type=range]{accent-color:var(--md-p);background:transparent!important}
 #dcBar{display:flex;justify-content:center;gap:12px;padding:16px;background:var(--md-s1)}
 #dcBar .dcb{width:56px;height:56px;background:var(--md-s4);color:var(--md-os)}#dcBar .dcb.off{background:var(--md-p);color:var(--md-op)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* --- v2 fixes --- */
+#leftSidebar{width:316px!important}
+@media(max-width:767px){#leftSidebar{width:100%!important}}
+#dcRail{width:64px;gap:8px;padding:12px 0}.dcb{width:44px;height:44px;border-radius:14px!important}.dcb.on{border-radius:22px!important}
+@media(min-width:768px){#btnHeaderFeed{display:none!important}}
+#leftSidebar>div:first-child{align-items:center!important;gap:4px!important;padding:10px 10px 2px!important}
+#leftSidebar>div:first-child .truncate{line-height:1.15}
+#btnHeaderAdmin{padding:6px 12px!important;background:var(--md-sc)!important;color:var(--md-osc)!important;border:0!important}
+#searchInput{height:44px;font-size:14px!important}
+#chatFilterTabs{gap:6px!important;padding:2px 12px 6px!important}
+#chatFilterTabs>*{padding:5px 12px!important;font-size:12px!important;white-space:nowrap}
+#chatList{padding:2px 8px!important}
+#chatList>*{padding:6px 10px!important;border-radius:20px!important;margin-bottom:0;gap:10px!important}
+#chatList span[class*="uppercase"],#chatList span[class*="tracking"]{flex-shrink:0!important;max-width:none!important;overflow:visible!important;font-size:9px!important;font-weight:600;padding:1px 6px!important;border-radius:6px!important;background:var(--md-s4);color:var(--md-osv)!important}
+#chatList .hg-accent-bg{min-width:20px;height:20px;padding:0 6px;font-size:11px}
+#bottomProfileBar{padding:8px 10px!important}
+#bottomProfileBar>button{width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:999px!important}
+/* header, messages */
+#messagesContainer .group:hover{background:var(--md-s1)!important;border-radius:16px}
+[class*="group-hover:opacity-100"]{background:var(--md-s3)!important;border:0!important;border-radius:999px!important;box-shadow:var(--md-sh1)!important;padding:2px!important}
+[class*="group-hover:opacity-100"] button{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px!important;padding:0!important}
+/* composer pill */
+div:has(>#messageInput){background:var(--md-s3)!important;border:0!important;border-radius:28px!important;align-items:center!important;padding:4px 8px!important;gap:2px!important}
+#messageInput{background:transparent!important;border-radius:0!important;min-height:0!important;padding:10px 8px!important;font-size:15px!important;outline:none!important}
+#btnAttachPlus,#btnEmoji,#btnVoiceRecord{width:40px!important;height:40px!important;background:transparent!important;margin:0!important;display:inline-flex!important;align-items:center;justify-content:center;color:var(--md-osv)!important}
+#btnAttachPlus:hover,#btnEmoji:hover,#btnVoiceRecord:hover{background:var(--md-s4)!important}
+#composerControls .hg-accent-bg{flex:none;align-self:flex-end}
+/* feed */
+#feedPostsList .border-t,#feedPostsList [class*="border-t"]{border-radius:0!important;border:0!important;border-top:1px solid var(--md-olv)!important}
+#feedPostsList button[class*="red"]{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px!important;background:var(--md-ec)!important;color:var(--md-oec)!important;padding:0!important}
+#feedPostsList button{border-radius:999px!important}
+/* voice message */
+.hg-voice-card{display:flex;align-items:center;gap:12px;padding:8px 18px 8px 8px;margin:4px 0;border-radius:999px;background:var(--md-sc);color:var(--md-osc);width:max-content;min-width:230px;max-width:100%}
+.hg-voice-play{width:40px;height:40px;border-radius:50%;border:0;background:var(--md-p);color:var(--md-op);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;font-size:14px;padding:0 0 0 2px}
+.hg-voice-play:hover{filter:brightness(1.1)}
+.hg-voice-meta{flex:1;min-width:0;display:flex;flex-direction:column-reverse;gap:3px}
+.hg-voice-top{display:flex;justify-content:space-between;font-size:12px;color:var(--md-osc);opacity:.85;margin:0}
+.hg-voice-track{height:22px;background:color-mix(in srgb,var(--md-osc) 30%,transparent);border-radius:0;overflow:hidden;cursor:pointer;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='22'%3E%3Cg fill='%23000'%3E%3Crect x='0' y='7' width='3' height='8' rx='1.5'/%3E%3Crect x='5' y='3' width='3' height='16' rx='1.5'/%3E%3Crect x='10' y='0' width='3' height='22' rx='1.5'/%3E%3Crect x='15' y='5' width='3' height='12' rx='1.5'/%3E%3Crect x='20' y='2' width='3' height='18' rx='1.5'/%3E%3Crect x='25' y='6' width='3' height='10' rx='1.5'/%3E%3Crect x='30' y='1' width='3' height='20' rx='1.5'/%3E%3Crect x='35' y='4' width='3' height='14' rx='1.5'/%3E%3C/g%3E%3C/svg%3E") repeat-x 0 50%/40px 22px;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='22'%3E%3Cg fill='%23000'%3E%3Crect x='0' y='7' width='3' height='8' rx='1.5'/%3E%3Crect x='5' y='3' width='3' height='16' rx='1.5'/%3E%3Crect x='10' y='0' width='3' height='22' rx='1.5'/%3E%3Crect x='15' y='5' width='3' height='12' rx='1.5'/%3E%3Crect x='20' y='2' width='3' height='18' rx='1.5'/%3E%3Crect x='25' y='6' width='3' height='10' rx='1.5'/%3E%3Crect x='30' y='1' width='3' height='20' rx='1.5'/%3E%3Crect x='35' y='4' width='3' height='14' rx='1.5'/%3E%3C/g%3E%3C/svg%3E") repeat-x 0 50%/40px 22px}
+.hg-voice-fill{height:100%;width:0;background:var(--md-p)}
+/* call menu */
+#callMiniMenu{width:236px;background:var(--md-s2)!important;border:0!important;border-radius:20px!important;box-shadow:var(--md-sh3)!important;padding:8px!important}
+.cm-item{display:flex!important;align-items:center;gap:14px;width:100%;padding:8px 12px 8px 8px!important;border-radius:14px!important;font-size:14px!important;font-weight:500;color:var(--md-os)!important;background:transparent;text-align:left}
+.cm-item:hover{background:var(--md-s3)!important}
+.cm-ic{width:36px;height:36px;border-radius:12px;background:var(--md-sc);color:var(--md-osc);display:flex;align-items:center;justify-content:center;flex:none}
+/* settings controls */
+.m3h{font-size:14px;font-weight:500;color:var(--md-p);margin:0 0 10px}
+.m3chip{padding:8px 16px;border-radius:10px!important;border:1px solid var(--md-ol)!important;background:transparent!important;color:var(--md-osv)!important;font-size:14px;font-weight:500}
+.m3chip.on{background:var(--md-sc)!important;color:var(--md-osc)!important;border-color:transparent!important}
+.m3sw{width:40px;height:40px;border-radius:50%!important;border:3px solid transparent!important;outline:0}
+.m3sw.on{border-color:var(--md-os)!important;box-shadow:0 0 0 2px var(--md-s2) inset}
+.m3col{width:40px!important;height:40px;padding:0!important;border-radius:50%!important;overflow:hidden;cursor:pointer}
 </style>
 
   <script id="dcAddon">(function(){
@@ -6998,5 +6915,8 @@ Storage.prototype.setItem=function(k,v){set.call(this,k,v);if(k==='dc_prefs')m3(
 mq.addEventListener&&mq.addEventListener('change',m3);
 new MutationObserver(m3).observe(R,{attributes:true,attributeFilter:['class']});
 m3();document.addEventListener('DOMContentLoaded',m3);})();</script>
+<script id="m3Set">(function(){const g=()=>{try{return JSON.parse(localStorage.getItem('dc_prefs'))||{}}catch(e){return{}}},w=p=>localStorage.setItem('dc_prefs',JSON.stringify(p));
+window.m3Set=function(k,v){const p=g();p[k]=v;w(p);if(k==='theme'&&window.setSetting)window.setSetting('theme',v==='light'?'light':'dark');if(window.openSettingsModal)window.openSettingsModal('appearance')};
+window.m3Font=function(v){const p=g();p.font=+v;w(p);document.documentElement.style.setProperty('--hg-msg-font',v+'px');const e=document.getElementById('m3fv');if(e)e.textContent=v}})();</script>
 </body>
 </html>
