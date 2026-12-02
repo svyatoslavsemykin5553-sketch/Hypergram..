@@ -3,7 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <style id="hgBoot">body { opacity: 0 !important; }</style>
+  <style id="hgBoot">html, body { background: #1e1f22; }
+    /* Anti-flicker stabilization */
+    html, body, #app, #leftSidebar, #chatArea, #messagesContainer, #chatList, #dcRail {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    #chatList *, #messagesContainer *, #feedPostsList *, #dcRail * {
+      transition: none !important;
+      animation: none !important;
+    }
+    img {
+      image-rendering: auto;
+    }
+
+  </style>
   <script>
     (function () {
       try {
@@ -93,8 +107,8 @@
 
     body.hg-no-anim *, body.hg-no-anim .msg-animate { animation: none !important; transition: none !important; }
 
-    @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-    .msg-animate { animation: fadeSlideUp 0.14s ease-out forwards; }
+    @keyframes fadeSlideUp { from { opacity: 1; transform: none; } to { opacity: 1; transform: none; } }
+    .msg-animate { animation: none !important; }
 
     @keyframes highlightFlash { 0% { background-color: var(--hg-accent-soft); } 100% { background-color: transparent; } }
     .msg-highlight { animation: highlightFlash 1.4s ease-out; border-radius: 8px; }
@@ -313,7 +327,7 @@
 
       <!-- ЛЕНТА ПОСТОВ (X / INSTAGRAM STYLE) -->
       <div id="feedContainer" class="hidden flex-1 flex flex-col h-full min-h-0">
-        <header class="h-16 px-3 sm:px-5 flex items-center justify-between gap-2 bg-white/95 dark:bg-[#1a1917]/95 backdrop-blur border-b border-slate-200 dark:border-[#2e2b28] flex-shrink-0">
+        <header class="h-16 px-3 sm:px-5 flex items-center justify-between gap-2 bg-white/95 dark:bg-[#1a1917]/95  border-b border-slate-200 dark:border-[#2e2b28] flex-shrink-0">
           <div class="flex items-center gap-2.5 min-w-0">
             <button onclick="mobileBackToList()" class="md:hidden p-2 -ml-1 rounded-xl hover:bg-slate-100 dark:hover:bg-[#2a2724]">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -377,7 +391,7 @@
       </div>
 
       <div id="activeChatContainer" class="hidden flex-1 flex flex-col h-full min-h-0">
-        <header class="relative z-30 h-16 px-3 sm:px-4 flex items-center justify-between gap-2 bg-white/95 dark:bg-[#1a1917]/95 backdrop-blur border-b border-slate-200 dark:border-[#2e2b28] flex-shrink-0">
+        <header class="relative z-30 h-16 px-3 sm:px-4 flex items-center justify-between gap-2 bg-white/95 dark:bg-[#1a1917]/95  border-b border-slate-200 dark:border-[#2e2b28] flex-shrink-0">
           <div class="flex items-center gap-2.5 min-w-0 flex-1">
             <button id="btnMobileBack" onclick="mobileBackToList()" class="md:hidden p-2 -ml-1 rounded-xl hover:bg-slate-100 dark:hover:bg-[#2a2724]">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -560,7 +574,7 @@
     </aside>
 
     <!-- БОКОВОЕ МЕНЮ (DRAWER) -->
-    <div id="drawerOverlay" class="hidden fixed inset-0 bg-black/50 backdrop-blur-[2px] z-40" onclick="closeDrawer()"></div>
+    <div id="drawerOverlay" class="hidden fixed inset-0 bg-black/50 -[2px] z-40" onclick="closeDrawer()"></div>
     <div id="mainDrawer" class="fixed inset-y-0 left-0 w-72 max-w-[85vw] bg-white dark:bg-[#1a1917] border-r border-slate-200 dark:border-[#2e2b28] z-50 transform -translate-x-full transition-transform duration-200 flex flex-col shadow-2xl">
       <div class="p-5 bg-[#1e1f22] border-b border-white/5 text-white">
         <div id="drawerAvatar" class="w-14 h-14 rounded-full bg-[#2b2d31] flex items-center justify-center text-xl font-bold mb-3"></div>
@@ -616,7 +630,7 @@
     </div>
 
     <!-- МОДАЛЬНОЕ ОКНО: НАСТРОЙКИ HYPERCHAT -->
-    <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+    <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/60  flex items-center justify-center p-2 sm:p-4">
       <div class="w-full max-w-4xl h-[88vh] max-h-[720px] rounded-3xl bg-white dark:bg-[#1a1917] border border-slate-200 dark:border-[#36322e] shadow-2xl flex flex-col overflow-hidden msg-animate">
         <div class="px-5 py-4 bg-slate-100 dark:bg-[#262421] border-b border-slate-200 dark:border-[#2e2b28] flex items-center justify-between flex-shrink-0">
           <div class="flex items-center gap-3">
@@ -642,7 +656,7 @@
     </div>
 
     <!-- МОДАЛЬНОЕ ОКНО: АДМИН-ПАНЕЛЬ HYPERCHAT -->
-    <div id="adminModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+    <div id="adminModal" class="hidden fixed inset-0 z-50 bg-black/60  flex items-center justify-center p-2 sm:p-4">
       <div class="w-full max-w-3xl max-h-[90vh] rounded-3xl bg-white dark:bg-[#1a1917] border border-slate-200 dark:border-[#36322e] shadow-2xl flex flex-col overflow-hidden">
         <div class="px-5 py-4 bg-slate-100 dark:bg-[#262421] border-b border-slate-200 dark:border-[#2e2b28] flex items-center justify-between">
           <div class="flex items-center gap-3">
@@ -666,7 +680,7 @@
     </div>
 
     <!-- МОДАЛЬНОЕ ОКНО: СОЗДАНИЕ ЧАТА / КАНАЛА -->
-    <div id="createChatModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+    <div id="createChatModal" class="hidden fixed inset-0 z-50 bg-black/60  flex items-center justify-center p-2 sm:p-4">
       <div class="w-full max-w-xl max-h-[90vh] rounded-3xl bg-white dark:bg-[#1a1917] border border-slate-200 dark:border-[#36322e] shadow-2xl flex flex-col overflow-hidden msg-animate">
         <div class="px-5 py-4 bg-slate-100 dark:bg-[#262421] border-b border-slate-200 dark:border-[#2e2b28] flex items-center justify-between flex-shrink-0">
           <div class="flex items-center gap-3">
@@ -695,7 +709,7 @@
   </div>
 
   <!-- МОДАЛЬНОЕ ОКНО: ПЕРЕСЫЛКА СООБЩЕНИЯ -->
-  <div id="forwardModal" onclick="closeForwardModal()" class="hidden fixed inset-0 z-[76] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="forwardModal" onclick="closeForwardModal()" class="hidden fixed inset-0 z-[76] bg-black/60  flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="w-full max-w-md rounded-3xl bg-white dark:bg-[#1a1917] border border-slate-200 dark:border-[#36322e] shadow-2xl p-5 space-y-3.5 msg-animate">
       <div class="flex items-center justify-between">
         <h3 class="font-display font-bold text-base">Переслать сообщение</h3>
@@ -707,7 +721,7 @@
   </div>
 
   <!-- МОДАЛЬНОЕ ОКНО: СОЗДАНИЕ ОПРОСА -->
-  <div id="pollModal" onclick="closePollModal()" class="hidden fixed inset-0 z-[76] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="pollModal" onclick="closePollModal()" class="hidden fixed inset-0 z-[76] bg-black/60  flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="w-full max-w-md rounded-3xl bg-white dark:bg-[#1a1917] border border-slate-200 dark:border-[#36322e] shadow-2xl p-5 space-y-3.5 msg-animate">
       <div class="flex items-center justify-between">
         <h3 class="font-display font-bold text-base">Создать опрос</h3>
@@ -733,7 +747,7 @@
   </div>
 
   <!-- КАСТОМНОЕ ОКНО ПОДТВЕРЖДЕНИЯ УДАЛЕНИЯ ЧАТА -->
-  <div id="confirmChatModal" onclick="closeConfirmChatModal()" class="hidden fixed inset-0 z-[75] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="confirmChatModal" onclick="closeConfirmChatModal()" class="hidden fixed inset-0 z-[75] bg-black/60  flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="w-full max-w-sm rounded-3xl bg-white dark:bg-[#1a1917] border border-slate-200 dark:border-[#36322e] shadow-2xl p-5 sm:p-6 space-y-4 msg-animate">
       <div class="flex items-start justify-between gap-3">
         <div>
@@ -747,7 +761,7 @@
   </div>
 
   <!-- ПРОСМОТР ФОТО ВО ВЕСЬ ЭКРАН (LIGHTBOX) -->
-  <div id="mediaLightbox" onclick="closeMediaLightbox()" class="hidden fixed inset-0 z-[80] bg-black/90 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="mediaLightbox" onclick="closeMediaLightbox()" class="hidden fixed inset-0 z-[80] bg-black/90  flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="relative max-w-4xl max-h-[90vh] flex flex-col items-center gap-3">
       <div class="flex items-center justify-end gap-2 w-full">
         <a id="mediaLightboxDownload" href="#" download="hyperchat-media.jpg" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition">Скачать</a>
@@ -759,7 +773,7 @@
   </div>
 
   <!-- ОКНО АУДИО / ВИДЕО ЗВОНКА И ДЕМОНСТРАЦИИ ЭКРАНА -->
-  <div id="callOverlay" class="hidden fixed inset-0 z-[70] flex flex-col bg-[#111214]/95 backdrop-blur-md">
+  <div id="callOverlay" class="hidden fixed inset-0 z-[70] flex flex-col bg-[#111214]/95 ">
     <div class="h-14 px-4 sm:px-6 flex items-center justify-between border-b border-white/10 flex-shrink-0">
       <div class="flex items-center gap-3 min-w-0">
         <div id="callAvatar"></div>
@@ -2638,7 +2652,33 @@
       return escapeHtml(initials || '?');
     }
 
+
+    const __domHtmlCache = new WeakMap();
+    function setHtmlIfChanged(el, nextHtml) {
+      if (!el) return false;
+      if (__domHtmlCache.get(el) === nextHtml) return false;
+      __domHtmlCache.set(el, nextHtml);
+      el.innerHTML = nextHtml;
+      return true;
+    }
+    const __domAttrCache = new WeakMap();
+    function applyAvatarElStable(el, entity, baseClasses) {
+      if (!el) return;
+      const hasImg = !!(entity?.avatarUrl && /^(data:image\/|https?:\/\/)/i.test(entity.avatarUrl));
+      const bg = hasImg ? 'bg-slate-800' : `bg-gradient-to-tr ${entity?.avatarColor || 'from-slate-500 to-slate-600'}`;
+      const cls = `${baseClasses} overflow-hidden ${bg}`;
+      const inner = avatarContent(entity?.avatarUrl, entity?.initials);
+      const sig = cls + '||' + inner;
+      if (__domAttrCache.get(el) === sig) return;
+      __domAttrCache.set(el, sig);
+      el.className = cls;
+      el.innerHTML = inner;
+    }
+
     function applyAvatarEl(el, entity, baseClasses) {
+      return applyAvatarElStable(el, entity, baseClasses);
+    }
+    function _origApplyAvatarEl(el, entity, baseClasses) {
       if (!el) return;
       const hasImg = !!(entity?.avatarUrl && /^(data:image\/|https?:\/\/)/i.test(entity.avatarUrl));
       const bg = hasImg ? 'bg-slate-800' : `bg-gradient-to-tr ${entity?.avatarColor || 'from-slate-500 to-slate-600'}`;
@@ -3515,11 +3555,11 @@
 
       applyAvatarEl(document.getElementById('bottomUserAvatar'), u, 'w-9 h-9 rounded-xl flex items-center justify-center text-xs font-bold text-white flex-shrink-0');
       document.getElementById('bottomStatusDot').className = `w-2.5 h-2.5 rounded-full ${st.dot} border-2 border-white dark:border-[#161513] absolute -bottom-0.5 -right-0.5`;
-      document.getElementById('bottomUserName').innerHTML = `<span class="truncate">${escapeHtml(u.displayName)}</span>${renderBadges(u.badges, true)}`;
+      setHtmlIfChanged(document.getElementById('bottomUserName'), `<span class="truncate">${escapeHtml(u.displayName)}</span>${renderBadges(u.badges, true)}`);
       document.getElementById('bottomUserHandle').textContent = u.username;
 
       applyAvatarEl(document.getElementById('drawerAvatar'), u, 'w-14 h-14 rounded-2xl bg-white/20 flex items-center justify-center text-xl font-bold mb-3');
-      document.getElementById('drawerName').innerHTML = `<span>${escapeHtml(u.displayName)}</span>${renderBadges(u.badges, true)}`;
+      setHtmlIfChanged(document.getElementById('drawerName'), `<span>${escapeHtml(u.displayName)}</span>${renderBadges(u.badges, true)}`);
       document.getElementById('drawerUsername').textContent = u.username;
       document.getElementById('drawerTitle').textContent = u.customTitle || u.bio || (admin ? 'Главный администратор' : 'Пользователь HYPERCHAT');
     }
@@ -3763,9 +3803,9 @@
           ['group', 'Группы'],
           ['channel', 'Каналы']
         ];
-        tabsEl.innerHTML = filterItems.map(([k, lbl]) => `
+        setHtmlIfChanged(tabsEl, filterItems.map(([k, lbl]) => `
           <button onclick="setChatFilter('${k}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap transition ${chatFilter === k ? 'hg-accent-bg text-white' : 'bg-slate-100 dark:bg-[#262421] text-slate-600 dark:text-[#8d887c] hover:text-slate-900 dark:hover:text-white'}">${lbl}</button>
-        `).join('');
+        `).join(''));
       }
 
       const container = document.getElementById('chatList');
@@ -3885,7 +3925,7 @@
         }
       }
 
-      container.innerHTML = html || `<div class="text-center py-8 text-xs text-slate-400">Ничего не найдено</div>`;
+      setHtmlIfChanged(container, html || `<div class="text-center py-8 text-xs text-slate-400">Ничего не найдено</div>`);
     };
 
     window.openFeedView = function() {
@@ -4099,7 +4139,7 @@
         return;
       }
 
-      listEl.innerHTML = filtered.map(post => {
+      const nextFeedHtml = filtered.map(post => {
         const author = usersMap[post.authorId] || {
           id: post.authorId,
           displayName: 'Пользователь',
@@ -4214,6 +4254,7 @@
           </article>
         `;
       }).join('');
+      setHtmlIfChanged(listEl, nextFeedHtml);
     }
 
     window.selectChat = function(chatId) {
@@ -4287,7 +4328,7 @@
 
       const meta = getChatMeta(chat);
       applyAvatarEl(document.getElementById('chatHeaderAvatar'), meta, 'w-10 h-10 rounded-xl flex items-center justify-center font-bold text-white text-sm flex-shrink-0');
-      document.getElementById('chatHeaderTitle').innerHTML = `<span class="truncate">${escapeHtml(meta.title)}</span>${renderBadges(meta.badges, false)}`;
+      setHtmlIfChanged(document.getElementById('chatHeaderTitle'), `<span class="truncate">${escapeHtml(meta.title)}</span>${renderBadges(meta.badges, false)}`);
       updateActiveChatHeaderStatus();
       const callWrap = document.getElementById('callMenuWrap');
       if (callWrap) callWrap.classList.toggle('hidden', !(chat.type === 'dm' && (chat.participants || []).some(id => id !== currentUserId)));
@@ -4348,7 +4389,7 @@
         return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }) + ' г.';
       };
 
-      container.innerHTML = msgs.map((msg, idx) => {
+      const nextMsgsHtml = msgs.map((msg, idx) => {
         const isNewMsg = !animatedMsgIds.has(msg.id);
         const isOut = msg.senderId === currentUserId && chat.type !== 'channel';
         const sender = usersMap[msg.senderId] || { id: msg.senderId, displayName: 'Пользователь', initials: '?', avatarColor: 'from-slate-500 to-slate-600', badges: {} };
@@ -4537,8 +4578,11 @@
           </div>
         `;
       }).join('');
+      const didChangeMsgs = setHtmlIfChanged(container, nextMsgsHtml);
       msgs.forEach(m => animatedMsgIds.add(m.id));
-      container.scrollTop = (switched || nearBottom || mineNew) ? container.scrollHeight : prevTop;
+      if (didChangeMsgs || switched) {
+        container.scrollTop = (switched || nearBottom || mineNew) ? container.scrollHeight : prevTop;
+      }
       markActiveChatAsRead();
       markChannelPostsViewed(chat, msgs);
     }
@@ -5152,9 +5196,10 @@
       saveSettings();
     };
 
+    let __lastInfoPanelSig = '';
     function renderInfoPanel() {
       const c = document.getElementById('rightInfoContent');
-      if (!infoTarget) return;
+      if (!infoTarget) { __lastInfoPanelSig = ''; return; }
 
       if (infoTarget.type === 'user') {
         const u = usersMap[infoTarget.id];
@@ -6392,7 +6437,7 @@
       }
       updateActiveChatHeaderStatus();
       renderChatList();
-      if (infoTarget && infoTarget.type === 'user') renderInfoPanel();
+      /* rightInfoPanel updates reactively on data snapshots without 1.5s DOM rebuild flicker */
     }, 1500);
 
     msgInputEl.addEventListener('keydown', (e) => {
@@ -6674,10 +6719,14 @@ function removeAccount(id){
   if(id===uid())return alert('Нельзя убрать активный аккаунт — сначала переключитесь.');
   LS.setItem(K,JSON.stringify(J(K,[]).filter(x=>x.userId!==id)));renderRail();
 }
-function renderRail(){
-  let r=$('#dcRail');if(!r){r=el('<nav id="dcRail"></nav>');$('#app').prepend(r)}
+let __lastRailSig='';
+function renderRail(force){
+  let r=$('#dcRail');if(!r){r=el('<nav id="dcRail"></nav>');$('#app').prepend(r);__lastRailSig='';}
   const list=J(K,[]),cur=uid();
   const feedOn = !$('#feedContainer')?.classList.contains('hidden');
+  const sig = JSON.stringify(list)+'|'+cur+'|'+(feedOn?1:0);
+  if(!force && sig===__lastRailSig)return;
+  __lastRailSig=sig;
   r.innerHTML=`<button class="dcb ${!feedOn?'on':''}" title="Чаты" id="dcHome">${!feedOn?'<span class="dcpill"></span>':''}${svg('home')}</button><button class="dcb ${feedOn?'on':''}" title="Лента постов" id="dcFeed">${feedOn?'<span class="dcpill"></span>':''}${svg('feed')}</button><div class="dcsep"></div>`;
   list.forEach(a=>{
     const b=el(`<button class="dcb ${a.userId===cur?'on':''}" title="${a.name} ${a.handle} (ПКМ — убрать)">${a.userId===cur?'<span class="dcpill"></span>':''}${avatarHtml(a)}</button>`);
@@ -6690,7 +6739,7 @@ function renderRail(){
   const g=el('<button class="dcb" title="Профиль и настройки">'+svg('gear')+'</button>');g.onclick=()=>{if(window.openSettingsModal)window.openSettingsModal('profile');else openDc();};r.appendChild(g);
   $('#dcHome').onclick=()=>{if(window.selectChat)window.selectChat(window.activeChatId||'global_chat');const b=$('#btnMobileBack');if(b)b.click()};
   $('#dcFeed').onclick=()=>{if(window.openFeedView)window.openFeedView()};
-  window.dcUpdateRailActive=renderRail;
+  window.dcUpdateRailActive=()=>renderRail(true);
 }
 function modal(html){
   const m=el('<div class="dcm"><div class="dcc">'+html+'</div></div>');
