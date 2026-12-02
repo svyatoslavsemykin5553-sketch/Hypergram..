@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru" class="dark">
 <head>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22/>" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <style id="hgBoot">html, body { background: #1e1f22; }
@@ -4489,20 +4490,26 @@
               <video src="${escapeHtml(msg.media.url)}" controls playsinline preload="metadata" class="max-w-full sm:max-w-md max-h-80 rounded-lg bg-black"></video>
             </div>
           ` : ''}
-          ${msg.voice?.url ? `
-            <div class="hg-voice-card">
-              <button type="button" data-voice-play onclick="window.__hgPlayVoice(this, ${JSON.stringify(msg.voice.url)}, 'vtime_${msg.id}', 'vfill_${msg.id}')" class="hg-voice-play">▶</button>
-              <div class="hg-voice-meta">
-                <div class="hg-voice-top">
-                  <span>Голосовое</span>
-                  <span id="vtime_${msg.id}">0:${String(Number(msg.voice.durationSec || 1)).padStart(2, '0')}</span>
-                </div>
-                <div class="hg-voice-track" onclick="window.__hgSeekVoice && window.__hgSeekVoice(event, 'vfill_${msg.id}')">
-                  <div id="vfill_${msg.id}" class="hg-voice-fill"></div>
+          ${msg.voice?.url ? (() => {
+            window.__hgVoiceUrls = window.__hgVoiceUrls || {};
+            window.__hgVoiceUrls[msg.id] = msg.voice.url;
+            const safeId = escapeHtml(msg.id);
+            const durSec = Number(msg.voice.durationSec || 1);
+            return `
+              <div class="hg-voice-card">
+                <button type="button" data-voice-play onclick="window.__hgPlayVoice(this, '${safeId}')" class="hg-voice-play">▶</button>
+                <div class="hg-voice-meta">
+                  <div class="hg-voice-top">
+                    <span>Голосовое</span>
+                    <span id="vtime_${safeId}">0:${String(durSec).padStart(2, '0')}</span>
+                  </div>
+                  <div class="hg-voice-track" onclick="window.__hgSeekVoice && window.__hgSeekVoice(event, '${safeId}')">
+                    <div id="vfill_${safeId}" class="hg-voice-fill"></div>
+                  </div>
                 </div>
               </div>
-            </div>
-          ` : ''}
+            `;
+          })() : ''}
           ${msg.fileAttachment?.url ? `
             <a href="${escapeHtml(msg.fileAttachment.url)}" download="${escapeHtml(msg.fileAttachment.name || 'file')}" class="inline-flex items-center gap-3 p-3 my-1 rounded-xl bg-slate-200/70 dark:bg-[#2b2d31] hover:bg-slate-300/70 dark:hover:bg-[#35373c] border border-slate-300/50 dark:border-white/5 transition max-w-sm">
               <span class="w-10 h-10 rounded-lg hg-accent-bg text-white flex items-center justify-center text-base flex-shrink-0">📄</span>
@@ -4859,10 +4866,25 @@
     };
 
     
-window.__hgPlayVoice = function(btn, url, timeId, fillId) {
+window.__hgVoiceUrls = window.__hgVoiceUrls || {};
+window.__hgPlayVoice = function(btn, msgId) {
+  let url = (window.__hgVoiceUrls && window.__hgVoiceUrls[msgId]) || '';
+  if (!url && Array.isArray(messagesList)) {
+    const found = messagesList.find(m => m.id === msgId);
+    if (found && found.voice && found.voice.url) {
+      url = found.voice.url;
+      window.__hgVoiceUrls[msgId] = url;
+    }
+  }
+  if (!url) {
+    if (window.showToast) window.showToast('Аудиофайл не найден', 'error');
+    return;
+  }
   if (!window.__hgVoiceEl) window.__hgVoiceEl = new Audio();
   const a = window.__hgVoiceEl;
-  const same = a.dataset.vsrc === url;
+  const timeId = 'vtime_' + msgId;
+  const fillId = 'vfill_' + msgId;
+  const same = a.dataset.vmsg === msgId;
   if (same && !a.paused) {
     a.pause();
     btn.textContent = '▶';
@@ -4870,8 +4892,7 @@ window.__hgPlayVoice = function(btn, url, timeId, fillId) {
   }
   document.querySelectorAll('[data-voice-play]').forEach(b => { b.textContent = '▶'; });
   document.querySelectorAll('[id^="vfill_"]').forEach(f => { f.style.width = '0%'; });
-  a.dataset.vsrc = url;
-  a.dataset.vfill = fillId || '';
+  a.dataset.vmsg = msgId;
   a.src = url;
   a.currentTime = 0;
   btn.textContent = '❚❚';
@@ -4899,9 +4920,9 @@ window.__hgPlayVoice = function(btn, url, timeId, fillId) {
     btn.textContent = '▶';
   });
 };
-window.__hgSeekVoice = function(e, fillId) {
+window.__hgSeekVoice = function(e, msgId) {
   const a = window.__hgVoiceEl;
-  if (!a || !a.duration || !isFinite(a.duration) || a.dataset.vfill !== fillId) return;
+  if (!a || !a.duration || !isFinite(a.duration) || a.dataset.vmsg !== msgId) return;
   const rect = e.currentTarget.getBoundingClientRect();
   const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
   a.currentTime = ratio * a.duration;
