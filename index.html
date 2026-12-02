@@ -957,7 +957,7 @@
 
     let db = null;
     let auth = null;
-    let appId = typeof __app_id !== 'undefined' ? __app_id : 'hyperchat-default';
+    let appId = typeof __app_id !== 'undefined' ? __app_id : 'hypergram-default';
 
     const FIREBASE_CONFIG = {
       apiKey: 'AIzaSyBIKMAfnM-9Mt23btqTh0pxIi5o63w-P_Y',
@@ -2322,7 +2322,7 @@
         loginSuccess(matchedUser.id, true);
         return;
       }
-      if (useCloud && db && authoritative && !window.__hgSessionFetchTried) {
+      if (useCloud && db && !window.__hgSessionFetchTried) {
         window.__hgSessionFetchTried = true;
         try {
           const snap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'hg_users', sid));
