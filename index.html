@@ -4961,6 +4961,65 @@
       }
     };
 
+    const __voiceAudios = new Map();
+
+window.toggleVoicePlay = function(msgId, url) {
+  let entry = __voiceAudios.get(msgId);
+  if (!entry) {
+    const audio = new Audio(url);
+    entry = { audio, playing: false };
+    __voiceAudios.set(msgId, entry);
+
+    audio.addEventListener('timeupdate', () => {
+      const pct = audio.duration ? Math.min(100, (audio.currentTime / audio.duration) * 100) : 0;
+      const fill = document.getElementById('vfill_' + msgId);
+      const tm = document.getElementById('vtime_' + msgId);
+      if (fill) fill.style.width = pct + '%';
+      if (tm) {
+        const s = Math.floor(audio.currentTime || 0);
+        tm.textContent = `0:${String(s).padStart(2, '0')}`;
+      }
+    });
+
+    audio.addEventListener('ended', () => {
+      entry.playing = false;
+      const btn = document.getElementById('vplay_' + msgId);
+      const fill = document.getElementById('vfill_' + msgId);
+      if (btn) btn.textContent = '▶';
+      if (fill) fill.style.width = '0%';
+    });
+  }
+
+  // Останавливаем другие голосовые
+  __voiceAudios.forEach((other, id) => {
+    if (id !== msgId && other.playing) {
+      other.audio.pause();
+      other.playing = false;
+      const b = document.getElementById('vplay_' + id);
+      if (b) b.textContent = '▶';
+    }
+  });
+
+  const btn = document.getElementById('vplay_' + msgId);
+  if (entry.playing) {
+    entry.audio.pause();
+    entry.playing = false;
+    if (btn) btn.textContent = '▶';
+  } else {
+    entry.audio.play().catch(() => {});
+    entry.playing = true;
+    if (btn) btn.textContent = '❚❚';
+  }
+};
+
+window.seekVoiceMsg = function(e, msgId) {
+  const entry = __voiceAudios.get(msgId);
+  if (!entry || !entry.audio.duration) return;
+  const rect = e.currentTarget.getBoundingClientRect();
+  const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+  entry.audio.currentTime = ratio * entry.audio.duration;
+};
+
     window.mentionParticipantInComposer = function(username) {
       const inp = document.getElementById('messageInput');
       if (!inp) return;
