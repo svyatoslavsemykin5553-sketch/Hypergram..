@@ -13,7 +13,7 @@
       setTimeout(function () { var b = document.getElementById('hgBoot'); if (b) b.remove(); }, 2500);
     })();
   </script>
-  <title>HYPERGRAM — Мессенджер</title>
+  <title>HYPERCHAT — Мессенджер</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -142,7 +142,7 @@
   <div id="pinLockScreen" class="hidden fixed inset-0 z-[70] flex items-center justify-center p-4 chat-wallpaper-dark wp-lines">
     <div class="w-full max-w-xs bg-white dark:bg-[#1a1917] border border-slate-300 dark:border-[#36322e] p-6 space-y-5 text-center msg-animate">
       <div>
-        <div class="font-display text-3xl font-extrabold leading-none">hypergram<span class="hg-accent-text">.</span></div>
+        <div class="font-display text-3xl font-extrabold leading-none">hyperchat<span class="hg-accent-text">.</span></div>
         <p class="text-[11px] uppercase tracking-[0.14em] text-slate-500 dark:text-[#8d887c] mt-1.5">Введите PIN-код</p>
       </div>
 
@@ -178,7 +178,7 @@
   <div id="authScreen" class="fixed inset-0 z-50 flex items-center justify-center p-4 chat-wallpaper-dark wp-lines">
     <div class="w-full max-w-sm bg-white dark:bg-[#1a1917] border border-slate-300 dark:border-[#36322e] p-7 sm:p-9 space-y-7 msg-animate">
       <div class="space-y-1.5">
-        <div class="font-display text-4xl font-extrabold leading-none">hypergram<span class="hg-accent-text">.</span></div>
+        <div class="font-display text-4xl font-extrabold leading-none">hyperchat<span class="hg-accent-text">.</span></div>
         <p class="text-[11px] uppercase tracking-[0.14em] text-slate-500 dark:text-[#8d887c]">мессенджер в реальном времени</p>
       </div>
 
@@ -206,7 +206,7 @@
         <div id="authError" class="hidden p-3 rounded-xl bg-red-500/15 border border-red-500/30 text-red-400 text-xs font-medium text-center"></div>
 
         <button id="authSubmitBtn" type="submit" class="w-full py-3 rounded-xl hg-accent-bg text-white font-semibold text-sm tracking-wide transition active:translate-y-px">
-          Войти в HYPERGRAM
+          Войти в HYPERCHAT
         </button>
       </form>
 
@@ -223,7 +223,7 @@
 
   <!-- ОСНОВНОЙ ИНТЕРФЕЙС МЕССЕНДЖЕРА -->
   <div id="sessionLoader" class="hidden fixed inset-0 z-[55] flex items-center justify-center bg-[#121110]">
-    <div class="font-display text-4xl font-extrabold text-white">hypergram<span class="hg-accent-text">.</span></div>
+    <div class="font-display text-4xl font-extrabold text-white">hyperchat<span class="hg-accent-text">.</span></div>
   </div>
   <script>
     try {
@@ -248,10 +248,17 @@
 
         <div class="flex items-center gap-2 flex-1 min-w-0">
           <div class="truncate">
-            <div class="font-display font-extrabold text-xl leading-none">hypergram<span class="hg-accent-text">.</span></div>
+            <div class="font-display font-extrabold text-xl leading-none">hyperchat<span class="hg-accent-text">.</span></div>
             <div id="sidebarUserSubtitle" class="text-[11px] text-slate-500 dark:text-[#8d887c] truncate mt-1"></div>
           </div>
         </div>
+
+        <button id="btnHeaderFeed" onclick="openFeedView()" title="Лента постов" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-[#262421] hover:bg-slate-200 dark:hover:bg-[#322f2b] hg-accent-text flex items-center gap-1 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/>
+          </svg>
+          <span class="text-[11px] font-bold">Лента</span>
+        </button>
 
         <button id="btnHeaderAdmin" onclick="openAdminModal()" class="hidden px-2.5 py-1.5 rounded-xl border hg-accent-border hg-accent-text hover:text-white hover:bg-sky-500 flex items-center transition">
           <span class="uppercase tracking-wider text-[10px] font-bold">Админ</span>
@@ -298,7 +305,7 @@
     <!-- ЦЕНТРАЛЬНАЯ ОБЛАСТЬ ЧАТА -->
     <main id="chatArea" class="hidden md:flex flex-1 flex-col h-full relative min-w-0">
       <div id="emptyChatState" class="flex-1 flex flex-col items-center justify-center p-6 text-center chat-wallpaper-dark wp-lines">
-        <div class="font-display text-5xl font-extrabold mb-4">hypergram<span class="hg-accent-text">.</span></div>
+        <div class="font-display text-5xl font-extrabold mb-4">hyperchat<span class="hg-accent-text">.</span></div>
         <h2 class="text-lg font-bold">Выберите чат или откройте ленту</h2>
         <p class="text-xs text-slate-500 dark:text-[#8d887c] mt-1 max-w-xs">Откройте общий чат, ленту постов или найдите любого пользователя по @нику в поиске слева.</p>
         <button onclick="openFeedView()" class="mt-4 px-5 py-2.5 rounded-xl hg-accent-bg text-white text-xs font-bold transition">Открыть ленту постов</button>
@@ -315,7 +322,7 @@
             </button>
             <div>
               <div class="font-display font-extrabold text-base sm:text-lg leading-tight flex items-center gap-2">
-                <span>Лента HYPERGRAM</span>
+                <span>Лента HYPERCHAT</span>
                 <span id="feedTotalBadge" class="text-[11px] px-2 py-0.5 rounded-full hg-accent-soft hg-accent-text font-bold">0</span>
               </div>
               <div class="text-[11px] text-slate-500 dark:text-[#8d887c]">Публикации, фото и обсуждения</div>
@@ -448,23 +455,81 @@
 
           <div id="composerRestriction" class="hidden py-2.5 px-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-500 text-xs sm:text-sm font-medium text-center"></div>
 
-          <div id="composerControls" class="flex items-end gap-2">
+          <div id="composerControls" class="relative flex items-end gap-2">
             <input id="mediaFileInput" type="file" accept="image/*,video/*" class="hidden" onchange="handleChatMediaSelect(event)" />
-            <button type="button" onclick="triggerChatMediaSelect()" title="Прикрепить фото или видео" class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-[#262421] hover:bg-slate-200 dark:hover:bg-[#322f2b] text-slate-600 dark:text-slate-300 flex items-center justify-center transition flex-shrink-0">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/>
-              </svg>
-            </button>
-            <button type="button" onclick="openPollModal()" title="Создать опрос" class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-[#262421] hover:bg-slate-200 dark:hover:bg-[#322f2b] text-slate-600 dark:text-slate-300 flex items-center justify-center transition flex-shrink-0 text-sm">📊</button>
-            <button id="btnVoiceRecord" type="button" onclick="toggleVoiceRecording()" title="Голосовое сообщение" class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-[#262421] hover:bg-slate-200 dark:hover:bg-[#322f2b] text-slate-600 dark:text-slate-300 flex items-center justify-center transition flex-shrink-0 text-sm">🎤</button>
-            <div class="flex-1 relative">
-              <textarea id="messageInput" rows="1" placeholder="Написать сообщение..." class="w-full max-h-32 resize-none rounded-2xl bg-slate-100 dark:bg-[#262421] text-slate-900 dark:text-slate-100 placeholder-slate-400 px-4 py-2.5 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500/50 transition custom-scroll"></textarea>
-              <button id="btnEmoji" onclick="toggleEmojiPopover(event)" class="absolute right-2 bottom-1.5 p-1.5 rounded-lg hover:bg-slate-200/70 dark:hover:bg-[#36322e] text-slate-500 dark:text-[#8d887c]">😊</button>
-              <div id="emojiPopover" class="hidden absolute bottom-12 right-0 w-64 rounded-2xl bg-white dark:bg-[#211f1d] border border-slate-200 dark:border-[#36322e] shadow-2xl p-2.5 z-30">
-                <div id="emojiGrid" class="grid grid-cols-7 gap-1 text-lg"></div>
+            <input id="docFileInput" type="file" class="hidden" onchange="handleChatDocSelect(event)" />
+
+            <!-- Всплывающее меню вложений (+) -->
+            <div id="attachPlusPopover" class="hidden absolute bottom-14 left-0 w-64 rounded-2xl bg-[#1e1f22] border border-white/10 shadow-2xl p-2 z-30 space-y-1 msg-animate">
+              <button type="button" onclick="closeAttachPopover(); triggerChatMediaSelect();" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-[#313338] text-xs font-semibold text-left transition">
+                <span class="w-7 h-7 rounded-lg bg-sky-500/20 text-sky-400 flex items-center justify-center text-sm">🖼️</span>
+                <div>
+                  <div>Фото или видео</div>
+                  <div class="text-[10px] text-[#949ba4]">Галерея или камера</div>
+                </div>
+              </button>
+              <button type="button" onclick="closeAttachPopover(); triggerChatDocSelect();" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-[#313338] text-xs font-semibold text-left transition">
+                <span class="w-7 h-7 rounded-lg bg-indigo-500/20 text-indigo-400 flex items-center justify-center text-sm">📄</span>
+                <div>
+                  <div>Файл / Документ</div>
+                  <div class="text-[10px] text-[#949ba4]">PDF, ZIP, TXT, код и др.</div>
+                </div>
+              </button>
+              <button type="button" onclick="closeAttachPopover(); openPollModal();" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-[#313338] text-xs font-semibold text-left transition">
+                <span class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-sm">📊</span>
+                <div>
+                  <div>Создать опрос</div>
+                  <div class="text-[10px] text-[#949ba4]">Голосование в чате</div>
+                </div>
+              </button>
+              <button type="button" onclick="closeAttachPopover(); openCodeSnippetModal();" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-[#313338] text-xs font-semibold text-left transition">
+                <span class="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center text-sm">💻</span>
+                <div>
+                  <div>Блок кода</div>
+                  <div class="text-[10px] text-[#949ba4]">Форматированный фрагмент</div>
+                </div>
+              </button>
+              <button type="button" onclick="closeAttachPopover(); sendMyContactCard();" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-[#313338] text-xs font-semibold text-left transition">
+                <span class="w-7 h-7 rounded-lg bg-rose-500/20 text-rose-400 flex items-center justify-center text-sm">🪪</span>
+                <div>
+                  <div>Визитка профиля</div>
+                  <div class="text-[10px] text-[#949ba4]">Поделиться своим @ником</div>
+                </div>
+              </button>
+            </div>
+
+            <!-- Единая современная капсула ввода в стиле Discord / Telegram -->
+            <div class="flex-1 flex items-end gap-1.5 rounded-2xl bg-slate-100 dark:bg-[#383a40] px-2.5 py-1.5 border border-transparent focus-within:border-white/15 transition">
+              <button id="btnAttachPlus" type="button" onclick="toggleAttachPopover(event)" title="Добавить вложение" class="w-8 h-8 rounded-full bg-slate-200/80 dark:bg-[#2b2d31] hover:bg-slate-300 dark:hover:bg-[#1e1f22] text-slate-700 dark:text-[#dbdee1] flex items-center justify-center transition flex-shrink-0 mb-0.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m7-7H5"/>
+                </svg>
+              </button>
+
+              <textarea id="messageInput" rows="1" placeholder="Написать сообщение..." class="flex-1 max-h-32 resize-none bg-transparent text-slate-900 dark:text-slate-100 placeholder-slate-400 px-2 py-1.5 text-sm focus:outline-none custom-scroll" style="background: transparent !important;"></textarea>
+
+              <div class="flex items-center gap-1 flex-shrink-0 mb-0.5 relative">
+                <button id="btnEmoji" type="button" onclick="toggleEmojiPopover(event)" title="Эмодзи и стикеры" class="w-8 h-8 rounded-xl hover:bg-slate-200/70 dark:hover:bg-[#2b2d31] text-slate-500 dark:text-[#b5bac1] flex items-center justify-center transition text-base">😊</button>
+                <button id="btnVoiceRecord" type="button" onclick="toggleVoiceRecording()" title="Голосовое сообщение" class="w-8 h-8 rounded-xl hover:bg-slate-200/70 dark:hover:bg-[#2b2d31] text-slate-500 dark:text-[#b5bac1] flex items-center justify-center transition text-base">🎤</button>
+
+                <div id="emojiPopover" class="hidden absolute bottom-11 right-0 w-72 rounded-2xl bg-white dark:bg-[#1e1f22] border border-slate-200 dark:border-white/10 shadow-2xl p-3 z-30 space-y-2.5">
+                  <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Эмодзи</div>
+                  <div id="emojiGrid" class="grid grid-cols-7 gap-1 text-lg"></div>
+                  <div class="pt-2 border-t border-slate-200 dark:border-white/10">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Большие стикеры</div>
+                    <div class="grid grid-cols-5 gap-1.5 text-2xl">
+                      <button type="button" onclick="sendStickerMsg('🚀')" class="p-1.5 rounded-xl hover:bg-white/10 transition">🚀</button>
+                      <button type="button" onclick="sendStickerMsg('🔥')" class="p-1.5 rounded-xl hover:bg-white/10 transition">🔥</button>
+                      <button type="button" onclick="sendStickerMsg('👑')" class="p-1.5 rounded-xl hover:bg-white/10 transition">👑</button>
+                      <button type="button" onclick="sendStickerMsg('💎')" class="p-1.5 rounded-xl hover:bg-white/10 transition">💎</button>
+                      <button type="button" onclick="sendStickerMsg('🎉')" class="p-1.5 rounded-xl hover:bg-white/10 transition">🎉</button>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
-            <button onclick="sendMessage()" class="w-10 h-10 rounded-xl hg-accent-bg text-white flex items-center justify-center transition active:translate-y-px flex-shrink-0">
+
+            <button onclick="sendMessage()" title="Отправить" class="w-11 h-11 rounded-2xl hg-accent-bg text-white flex items-center justify-center transition active:scale-95 flex-shrink-0">
               <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
             </button>
           </div>
@@ -556,7 +621,7 @@
       <button id="ctxBtnDelete" onclick="ctxDelete()" class="w-full flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-red-500/10 text-red-500 text-xs font-medium text-left">Удалить</button>
     </div>
 
-    <!-- МОДАЛЬНОЕ ОКНО: НАСТРОЙКИ HYPERGRAM -->
+    <!-- МОДАЛЬНОЕ ОКНО: НАСТРОЙКИ HYPERCHAT -->
     <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
       <div class="w-full max-w-4xl h-[88vh] max-h-[720px] rounded-3xl bg-white dark:bg-[#1a1917] border border-slate-200 dark:border-[#36322e] shadow-2xl flex flex-col overflow-hidden msg-animate">
         <div class="px-5 py-4 bg-slate-100 dark:bg-[#262421] border-b border-slate-200 dark:border-[#2e2b28] flex items-center justify-between flex-shrink-0">
@@ -582,14 +647,14 @@
       </div>
     </div>
 
-    <!-- МОДАЛЬНОЕ ОКНО: АДМИН-ПАНЕЛЬ HYPERGRAM -->
+    <!-- МОДАЛЬНОЕ ОКНО: АДМИН-ПАНЕЛЬ HYPERCHAT -->
     <div id="adminModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
       <div class="w-full max-w-3xl max-h-[90vh] rounded-3xl bg-white dark:bg-[#1a1917] border border-slate-200 dark:border-[#36322e] shadow-2xl flex flex-col overflow-hidden">
         <div class="px-5 py-4 bg-slate-100 dark:bg-[#262421] border-b border-slate-200 dark:border-[#2e2b28] flex items-center justify-between">
           <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-xl hg-accent-bg flex items-center justify-center text-white font-display font-bold">A</div>
             <div>
-              <h3 class="font-bold text-base">Админ-панель Hypergram</h3>
+              <h3 class="font-bold text-base">Админ-панель Hyperchat</h3>
               <p class="text-xs text-slate-500 dark:text-[#8d887c]">Верификация, баны, титулы и новости</p>
             </div>
           </div>
@@ -631,7 +696,7 @@
     </div>
 
     <div id="bannedBanner" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 px-4 py-2.5 rounded-xl bg-red-600 text-white text-xs font-bold shadow-2xl flex items-center gap-2">
-      <span>Ваш аккаунт заблокирован администратором @Hypergram. Вы не можете отправлять сообщения.</span>
+      <span>Ваш аккаунт заблокирован администратором @Hyperchat. Вы не можете отправлять сообщения.</span>
     </div>
   </div>
 
@@ -691,7 +756,7 @@
   <div id="mediaLightbox" onclick="closeMediaLightbox()" class="hidden fixed inset-0 z-[80] bg-black/90 backdrop-blur-sm flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="relative max-w-4xl max-h-[90vh] flex flex-col items-center gap-3">
       <div class="flex items-center justify-end gap-2 w-full">
-        <a id="mediaLightboxDownload" href="#" download="hypergram-media.jpg" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition">Скачать</a>
+        <a id="mediaLightboxDownload" href="#" download="hyperchat-media.jpg" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition">Скачать</a>
         <button onclick="closeMediaLightbox()" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-sm transition">✕</button>
       </div>
       <img id="mediaLightboxImg" src="" alt="" class="max-w-full max-h-[80vh] rounded-xl object-contain" />
@@ -699,17 +764,45 @@
     </div>
   </div>
 
-  <!-- ОКНО ГОЛОСОВОГО ЗВОНКА -->
-  <div id="callOverlay" class="hidden fixed inset-0 z-[70] flex items-center justify-center bg-black/70 p-4">
-    <div class="w-full max-w-xs bg-white dark:bg-[#1a1917] border border-slate-300 dark:border-[#36322e] p-8 text-center space-y-5">
-      <div id="callAvatar"></div>
-      <div id="callName" class="font-display text-xl font-bold truncate"></div>
-      <div id="callStatus" class="text-sm text-slate-500 dark:text-[#8d887c]"></div>
-      <div class="flex justify-center gap-4 pt-2">
-        <button id="callBtnMute" onclick="toggleCallMute()" class="hidden w-14 h-14 rounded-full bg-slate-200 dark:bg-[#2a2724] text-xl">🎤</button>
-        <button id="callBtnAccept" onclick="acceptCall()" class="hidden w-14 h-14 rounded-full bg-emerald-500 text-white text-xl">📞</button>
-        <button onclick="endCall()" class="w-14 h-14 rounded-full bg-red-500 text-white text-xl">✕</button>
+  <!-- ОКНО АУДИО / ВИДЕО ЗВОНКА И ДЕМОНСТРАЦИИ ЭКРАНА -->
+  <div id="callOverlay" class="hidden fixed inset-0 z-[70] flex flex-col bg-[#111214]/95 backdrop-blur-md">
+    <div class="h-14 px-4 sm:px-6 flex items-center justify-between border-b border-white/10 flex-shrink-0">
+      <div class="flex items-center gap-3 min-w-0">
+        <div id="callAvatar"></div>
+        <div class="min-w-0">
+          <div id="callName" class="font-display text-base sm:text-lg font-bold text-white truncate"></div>
+          <div id="callStatus" class="text-xs text-[#949ba4]"></div>
+        </div>
       </div>
+      <span id="callModeBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-400">Звонок</span>
+    </div>
+
+    <div id="callVideoStage" class="flex-1 p-3 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 place-items-center overflow-hidden">
+      <!-- Карточка собеседника -->
+      <div id="remoteVideoBox" class="relative w-full h-full max-h-[70vh] rounded-2xl bg-[#1e1f22] border border-white/10 overflow-hidden flex items-center justify-center">
+        <video id="remoteVideoEl" autoplay playsinline class="hidden w-full h-full object-contain bg-black"></video>
+        <div id="remoteVideoPlaceholder" class="flex flex-col items-center gap-3 text-center p-4">
+          <div id="callStageAvatar"></div>
+          <div id="callStageName" class="text-sm font-bold text-white"></div>
+          <div class="text-xs text-[#949ba4]">Камера собеседника выключена</div>
+        </div>
+        <span id="remoteVideoLabel" class="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-black/65 text-white text-xs font-semibold">Собеседник</span>
+      </div>
+
+      <!-- Карточка локального видео / демонстрации экрана -->
+      <div id="localVideoBox" class="hidden relative w-full h-full max-h-[70vh] rounded-2xl bg-[#1e1f22] border border-white/10 overflow-hidden flex items-center justify-center">
+        <video id="localVideoEl" autoplay playsinline muted class="w-full h-full object-contain bg-black"></video>
+        <span id="localVideoLabel" class="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-black/65 text-white text-xs font-semibold">Вы</span>
+      </div>
+    </div>
+
+    <div class="py-4 px-4 bg-[#18191c] border-t border-white/10 flex items-center justify-center gap-3 sm:gap-4 flex-shrink-0">
+      <button id="callBtnMute" onclick="toggleCallMute()" title="Микрофон" class="hidden w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-[#2b2d31] hover:bg-[#383a40] text-white text-xl flex items-center justify-center transition">🎤</button>
+      <button id="callBtnCam" onclick="toggleCallCamera()" title="Камера" class="hidden w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-[#2b2d31] hover:bg-[#383a40] text-white text-xl flex items-center justify-center transition">📹</button>
+      <button id="callBtnScreen" onclick="toggleCallScreenShare()" title="Демонстрация экрана" class="hidden w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-[#2b2d31] hover:bg-[#383a40] text-white text-xl flex items-center justify-center transition">🖥️</button>
+      <button id="callBtnAccept" onclick="acceptCall(false)" title="Ответить (аудио)" class="hidden w-14 h-14 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white text-xl flex items-center justify-center transition">📞</button>
+      <button id="callBtnAcceptVideo" onclick="acceptCall(true)" title="Ответить с видео" class="hidden w-14 h-14 rounded-full bg-sky-500 hover:bg-sky-600 text-white text-xl flex items-center justify-center transition">📹</button>
+      <button onclick="endCall()" title="Завершить звонок" class="w-14 h-14 rounded-full bg-red-600 hover:bg-red-700 text-white text-xl flex items-center justify-center transition">✕</button>
     </div>
   </div>
   <audio id="callAudio" autoplay playsinline></audio>
@@ -825,10 +918,21 @@
 
     const DEFAULT_SETTINGS = {
       theme: 'dark',
-      accent: 'terracotta',
+      accent: 'indigo',
+      customAccentHex: '',
+      customOutBubbleHex: '',
+      customInBubbleHex: '',
+      customChatBgHex: '',
+      customSidebarBgHex: '',
+      customWallpaperUrl: '',
+      customTextHex: '',
+      fontFamily: 'Inter',
+      messageSpacing: 'normal',
+      avatarShape: 'round',
+      glassHeader: true,
       wallpaper: 'lines',
       fontSize: 14,
-      bubbleRadius: 8,
+      bubbleRadius: 10,
       compactMode: false,
       reduceMotion: false,
       sendOnEnter: true,
@@ -853,7 +957,7 @@
 
     let db = null;
     let auth = null;
-    let appId = typeof __app_id !== 'undefined' ? __app_id : 'hypergram-default';
+    let appId = typeof __app_id !== 'undefined' ? __app_id : 'hyperchat-default';
 
     const FIREBASE_CONFIG = {
       apiKey: 'AIzaSyBIKMAfnM-9Mt23btqTh0pxIi5o63w-P_Y',
@@ -1340,7 +1444,7 @@
     function canWriteToChat(chat, uid = currentUserId) {
       if (!chat || !uid) return { ok: false, reason: '' };
       const u = usersMap[uid];
-      if (u?.banned) return { ok: false, reason: '🚫 Ваш аккаунт заблокирован администратором @Hypergram.' };
+      if (u?.banned) return { ok: false, reason: '🚫 Ваш аккаунт заблокирован администратором @Hyperchat.' };
       if (chat.type === 'dm') {
         const peerId = (chat.participants || []).find(id => id !== uid);
         if (peerId && settings.blockedUsers.includes(peerId)) {
@@ -1353,7 +1457,7 @@
       }
       if (chat.type === 'channel') {
         if (chat.id === 'news_channel') {
-          return isAdmin() ? { ok: true, reason: '' } : { ok: false, reason: '📢 Писать в канал «Новости HYPERGRAM» может только администратор Hypergram.' };
+          return isAdmin() ? { ok: true, reason: '' } : { ok: false, reason: '📢 Писать в канал «Новости HYPERCHAT» может только администратор Hyperchat.' };
         }
         return isChatAdmin(chat, uid)
           ? { ok: true, reason: '' }
@@ -2010,17 +2114,85 @@
       }
     }
 
+    function hexToRgba(hex, alpha) {
+      const clean = String(hex || '').replace('#', '').trim();
+      if (!/^[0-9a-fA-F]{6}$/.test(clean)) return `rgba(88, 101, 242, ${alpha})`;
+      const r = parseInt(clean.slice(0, 2), 16);
+      const g = parseInt(clean.slice(2, 4), 16);
+      const b = parseInt(clean.slice(4, 6), 16);
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    window.resetCustomColorsOnly = function() {
+      settings.customAccentHex = '';
+      settings.customOutBubbleHex = '';
+      settings.customInBubbleHex = '';
+      settings.customChatBgHex = '';
+      settings.customSidebarBgHex = '';
+      settings.customTextHex = '';
+      saveSettings();
+      renderSettingsModal();
+      showToast('Свои цвета сброшены', 'success');
+    };
+
+    window.handleCustomWallpaperUpload = function(e) {
+      const file = e.target?.files?.[0];
+      if (!file || !file.type?.startsWith('image/')) return;
+      compressChatImage(file).then(url => {
+        setSetting('customWallpaperUrl', url);
+        showToast('Свои обои установлены!', 'success');
+      }).catch(() => showToast('Ошибка загрузки обоев', 'error'));
+    };
+
     function applySettings() {
       const isDark = settings.theme === 'dark';
       document.documentElement.classList.toggle('dark', isDark);
+      document.body.classList.toggle('dc-light', !isDark);
 
       const acc = ACCENT_PRESETS.find(a => a.id === settings.accent) || ACCENT_PRESETS[0];
-      document.documentElement.style.setProperty('--hg-accent', acc.main);
-      document.documentElement.style.setProperty('--hg-accent-hover', acc.hover);
-      document.documentElement.style.setProperty('--hg-accent-soft', acc.soft);
+      const mainHex = /^#[0-9a-fA-F]{6}$/.test(settings.customAccentHex || '') ? settings.customAccentHex : acc.main;
+      const hoverHex = /^#[0-9a-fA-F]{6}$/.test(settings.customAccentHex || '') ? settings.customAccentHex + 'dd' : acc.hover;
+      const softRgba = /^#[0-9a-fA-F]{6}$/.test(settings.customAccentHex || '') ? hexToRgba(settings.customAccentHex, 0.16) : acc.soft;
+
+      document.documentElement.style.setProperty('--hg-accent', mainHex);
+      document.documentElement.style.setProperty('--hg-accent-hover', hoverHex);
+      document.documentElement.style.setProperty('--hg-accent-soft', softRgba);
 
       document.documentElement.style.setProperty('--hg-msg-font', `${settings.fontSize}px`);
       document.documentElement.style.setProperty('--hg-bubble-radius', `${settings.bubbleRadius}px`);
+
+      let customStyleTag = document.getElementById('hcCustomVars');
+      if (!customStyleTag) {
+        customStyleTag = document.createElement('style');
+        customStyleTag.id = 'hcCustomVars';
+        document.head.appendChild(customStyleTag);
+      }
+      const fontMap = {
+        'Inter': "'Inter', system-ui, sans-serif",
+        'Mono': "'JetBrains Mono', 'Fira Code', monospace",
+        'Serif': "'Georgia', 'Times New Roman', serif",
+        'Rounded': "'Bricolage Grotesque', 'Instrument Sans', sans-serif"
+      };
+      const chosenFont = fontMap[settings.fontFamily] || fontMap['Inter'];
+      const outBubbleCss = settings.customOutBubbleHex ? `background-color: ${settings.customOutBubbleHex} !important; color: #ffffff !important; padding: 8px 13px !important;` : '';
+      const inBubbleCss = settings.customInBubbleHex ? `background-color: ${settings.customInBubbleHex} !important; padding: 8px 13px !important;` : '';
+      const chatBgCss = settings.customWallpaperUrl
+        ? `background-image: linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.45)), url('${settings.customWallpaperUrl}') !important; background-size: cover !important; background-position: center !important;`
+        : (settings.customChatBgHex ? `background: ${settings.customChatBgHex} !important; background-image: none !important;` : '');
+      const sidebarBgCss = settings.customSidebarBgHex ? `background: ${settings.customSidebarBgHex} !important;` : '';
+      const textColCss = settings.customTextHex ? `color: ${settings.customTextHex} !important;` : '';
+      const spacingGap = settings.messageSpacing === 'spacious' ? '0.85rem' : (settings.messageSpacing === 'tight' ? '0.2rem' : '0.5rem');
+      const avRadius = settings.avatarShape === 'square' ? '8px' : (settings.avatarShape === 'squircle' ? '14px' : '9999px');
+
+      customStyleTag.textContent = `
+        html, body, #app { font-family: ${chosenFont} !important; ${textColCss} }
+        #leftSidebar { ${sidebarBgCss} }
+        #messagesContainer, #emptyChatState, #feedScrollArea { ${chatBgCss} }
+        #messagesContainer { gap: ${spacingGap} !important; }
+        .hg-bubble-out { ${outBubbleCss} }
+        .hg-bubble:not(.hg-bubble-out) { ${inBubbleCss} }
+        #chatHeaderAvatar, #bottomUserAvatar, #feedComposerAvatar { border-radius: ${avRadius} !important; }
+      `;
 
       const wpClass = 'wp-' + (settings.wallpaper || 'lines');
       const addTheme = isDark ? 'chat-wallpaper-dark' : 'chat-wallpaper-light';
@@ -2241,15 +2413,15 @@
     async function runSeed() {
       await createIfMissing('hg_users', 'hypergram', {
         id: 'hypergram',
-        username: '@Hypergram',
-        displayName: 'Hypergram',
+        username: '@Hyperchat',
+        displayName: 'Hyperchat',
         passHash: ADMIN_HASH,
         salt: ADMIN_SALT,
         role: 'admin',
         avatarColor: 'from-sky-500 via-blue-500 to-indigo-600',
         initials: 'HG',
         avatarUrl: '',
-        bio: 'Официальный аккаунт команды HYPERGRAM.',
+        bio: 'Официальный аккаунт команды HYPERCHAT.',
         status: 'online',
         badges: { verified: true, scam: false },
         customTitle: 'Главный администратор',
@@ -2267,7 +2439,7 @@
         avatarColor: 'from-indigo-500 to-purple-600',
         initials: 'ДН',
         avatarUrl: '',
-        bio: 'Администратор HYPERGRAM.',
+        bio: 'Администратор HYPERCHAT.',
         status: 'online',
         badges: { verified: true, scam: false },
         customTitle: 'Администратор',
@@ -2278,8 +2450,8 @@
       await createIfMissing('hg_chats', 'global_chat', {
         id: 'global_chat',
         type: 'group',
-        title: 'HYPERGRAM Общий чат',
-        description: 'Главный глобальный чат всех пользователей HYPERGRAM',
+        title: 'HYPERCHAT Общий чат',
+        description: 'Главный глобальный чат всех пользователей HYPERCHAT',
         avatarColor: 'from-indigo-500 to-purple-600',
         initials: '🌐',
         badges: { verified: true, premium: false, staff: false, scam: false },
@@ -2289,8 +2461,8 @@
       const newsCreated = await createIfMissing('hg_chats', 'news_channel', {
         id: 'news_channel',
         type: 'channel',
-        title: 'Новости HYPERGRAM',
-        description: 'Официальный канал обновлений. Писать может только @Hypergram.',
+        title: 'Новости HYPERCHAT',
+        description: 'Официальный канал обновлений. Писать может только @Hyperchat.',
         avatarColor: 'from-sky-500 to-blue-600',
         initials: '📢',
         badges: { verified: true, scam: false },
@@ -2302,7 +2474,7 @@
           id: 'welcome_news_1',
           chatId: 'news_channel',
           senderId: 'hypergram',
-          text: 'Добро пожаловать в HYPERGRAM! Общайтесь в реальном времени, находите друзей по @username и настраивайте мессенджер под себя.',
+          text: 'Добро пожаловать в HYPERCHAT! Общайтесь в реальном времени, находите друзей по @username и настраивайте мессенджер под себя.',
           replyToId: null,
           reactions: { '🔥': ['hypergram'] },
           timestamp: Date.now(),
@@ -2313,7 +2485,7 @@
       await createIfMissing('hg_posts', 'welcome_post_1', {
         id: 'welcome_post_1',
         authorId: 'hypergram',
-        text: 'Добро пожаловать в обновлённую ленту HYPERGRAM! Публикуйте посты, прикрепляйте фото, ставьте лайки и общайтесь в комментариях.',
+        text: 'Добро пожаловать в обновлённую ленту HYPERCHAT! Публикуйте посты, прикрепляйте фото, ставьте лайки и общайтесь в комментариях.',
         imageUrl: '',
         likes: ['hypergram'],
         comments: [],
@@ -2372,7 +2544,7 @@
             console.warn('Сессия в облаке недоступна:', e);
             cloudSession = null;
           }
-          statusEl.textContent = '🟢 Подключено к облаку HYPERGRAM (Реальное время)';
+          statusEl.textContent = '🟢 Подключено к облаку HYPERCHAT (Реальное время)';
 
           onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'hg_users'), (snap) => {
             const next = {};
@@ -2635,7 +2807,7 @@
       document.getElementById('authError').classList.add('hidden');
       const isReg = mode === 'register';
       document.getElementById('registerNameField').classList.toggle('hidden', !isReg);
-      document.getElementById('authSubmitBtn').textContent = isReg ? 'Создать аккаунт' : 'Войти в HYPERGRAM';
+      document.getElementById('authSubmitBtn').textContent = isReg ? 'Создать аккаунт' : 'Войти в HYPERCHAT';
       document.getElementById('tabLogin').className = !isReg
         ? 'py-2 rounded-xl text-sm font-semibold hg-accent-bg text-white transition'
         : 'py-2 rounded-xl text-sm font-semibold text-slate-500 dark:text-[#8d887c] transition';
@@ -2827,16 +2999,80 @@
     function setCallUi(state) {
       const status = { calling: 'Вызов…', incoming: 'Входящий звонок', connecting: 'Соединение…', active: '00:00' }[state];
       document.getElementById('callStatus').textContent = status;
-      document.getElementById('callBtnAccept').classList.toggle('hidden', state !== 'incoming');
-      document.getElementById('callBtnMute').classList.toggle('hidden', !(state === 'connecting' || state === 'active'));
+      const isInc = state === 'incoming';
+      const inCall = state === 'connecting' || state === 'active' || state === 'calling';
+      document.getElementById('callBtnAccept').classList.toggle('hidden', !isInc);
+      document.getElementById('callBtnAcceptVideo').classList.toggle('hidden', !isInc);
+      document.getElementById('callBtnMute').classList.toggle('hidden', !inCall);
+      document.getElementById('callBtnCam').classList.toggle('hidden', !inCall);
+      document.getElementById('callBtnScreen').classList.toggle('hidden', !inCall);
     }
-    function showCallOverlay(peerId, state) {
+
+    function updateLocalVideoBox(stream, labelText) {
+      const box = document.getElementById('localVideoBox');
+      const vid = document.getElementById('localVideoEl');
+      const lbl = document.getElementById('localVideoLabel');
+      if (!box || !vid) return;
+      if (stream && stream.getVideoTracks().length > 0) {
+        vid.srcObject = stream;
+        vid.play().catch(() => {});
+        if (lbl) lbl.textContent = labelText || 'Вы';
+        box.classList.remove('hidden');
+      } else {
+        vid.srcObject = null;
+        box.classList.add('hidden');
+      }
+    }
+
+    function updateRemoteVideoBox(stream) {
+      const vid = document.getElementById('remoteVideoEl');
+      const ph = document.getElementById('remoteVideoPlaceholder');
+      if (!vid || !ph) return;
+      const hasLiveVideo = stream && stream.getVideoTracks().some(t => t.readyState === 'live' && !t.muted);
+      if (stream && stream.getVideoTracks().length > 0) {
+        vid.srcObject = stream;
+        vid.play().catch(() => {});
+        vid.classList.remove('hidden');
+        ph.classList.add('hidden');
+      } else {
+        vid.srcObject = null;
+        vid.classList.add('hidden');
+        ph.classList.remove('hidden');
+      }
+    }
+
+    function showCallOverlay(peerId, state, isVideoCall = false) {
       const peer = usersMap[peerId] || { displayName: 'Пользователь', initials: '?', avatarColor: 'from-slate-500 to-slate-600' };
-      applyAvatarEl(document.getElementById('callAvatar'), peer, 'w-24 h-24 rounded-full mx-auto flex items-center justify-center text-3xl font-bold text-white');
+      applyAvatarEl(document.getElementById('callAvatar'), peer, 'w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold text-white flex-shrink-0');
+      applyAvatarEl(document.getElementById('callStageAvatar'), peer, 'w-20 h-20 rounded-full mx-auto flex items-center justify-center text-2xl font-bold text-white');
       document.getElementById('callName').textContent = peer.displayName;
+      document.getElementById('callStageName').textContent = peer.displayName;
+      document.getElementById('remoteVideoLabel').textContent = peer.displayName;
+      document.getElementById('callModeBadge').textContent = isVideoCall ? 'Видеозвонок' : 'Аудиозвонок';
       document.getElementById('callBtnMute').textContent = '🎤';
+      document.getElementById('callBtnCam').classList.remove('hg-accent-bg');
+      document.getElementById('callBtnScreen').classList.remove('hg-accent-bg');
+      updateLocalVideoBox(null);
+      updateRemoteVideoBox(null);
       setCallUi(state);
       document.getElementById('callOverlay').classList.remove('hidden');
+    }
+
+    async function renegotiateCall() {
+      if (!call || !call.pc || !call.connectedAt) return;
+      try {
+        const offer = await call.pc.createOffer();
+        await call.pc.setLocalDescription(offer);
+        const rev = (call.renegRev || 0) + 1;
+        call.renegRev = rev;
+        await dbUpdate('hg_calls', call.id, {
+          renegOffer: JSON.stringify(call.pc.localDescription),
+          renegFrom: currentUserId,
+          renegRev: rev
+        });
+      } catch (e) {
+        console.warn('Renegotiate failed:', e);
+      }
     }
 
     function createPc() {
@@ -2848,9 +3084,32 @@
         dbSet('hg_call_ice', id, { callId: call.id, from: currentUserId, to: call.peerId, candidate: JSON.stringify(e.candidate), ts: Date.now() }).catch(() => {});
       };
       pc.ontrack = (e) => {
+        if (!call) return;
+        if (!call.remoteStream) call.remoteStream = new MediaStream();
+        const track = e.track;
+        if (!call.remoteStream.getTracks().some(t => t.id === track.id)) {
+          call.remoteStream.addTrack(track);
+        }
         const a = document.getElementById('callAudio');
-        a.srcObject = e.streams[0];
+        a.srcObject = call.remoteStream;
         a.play().catch(() => {});
+        if (track.kind === 'video') {
+          updateRemoteVideoBox(call.remoteStream);
+          track.onended = () => {
+            if (call && call.remoteStream) {
+              call.remoteStream.removeTrack(track);
+              updateRemoteVideoBox(call.remoteStream);
+            }
+          };
+          track.onmute = () => {
+            if (call && call.remoteStream && !call.remoteStream.getVideoTracks().some(t => !t.muted)) {
+              updateRemoteVideoBox(null);
+            }
+          };
+          track.onunmute = () => {
+            if (call && call.remoteStream) updateRemoteVideoBox(call.remoteStream);
+          };
+        }
       };
       pc.onconnectionstatechange = () => {
         if (!call) return;
@@ -2883,10 +3142,14 @@
       stopRing();
       document.getElementById('callOverlay').classList.add('hidden');
       document.getElementById('callAudio').srcObject = null;
+      updateLocalVideoBox(null);
+      updateRemoteVideoBox(null);
       if (!c) return;
       clearTimeout(c.ringTimeout); clearTimeout(c.incomingTimeout); clearInterval(c.timer);
       try { c.pc && c.pc.close(); } catch (e) {}
       try { c.stream && c.stream.getTracks().forEach(t => t.stop()); } catch (e) {}
+      try { c.camStream && c.camStream.getTracks().forEach(t => t.stop()); } catch (e) {}
+      try { c.screenStream && c.screenStream.getTracks().forEach(t => t.stop()); } catch (e) {}
       (c.iceIds || []).forEach(i => dbDelete('hg_call_ice', i).catch(() => {}));
       if (c.role === 'caller') setTimeout(() => dbDelete('hg_calls', c.id).catch(() => {}), 5000);
       if (msg) showToast(msg);
@@ -2908,23 +3171,133 @@
       document.getElementById('callBtnMute').textContent = on ? '🎤' : '🔇';
     };
 
-    window.startCall = async function(peerId) {
+    async function setCallVideoTrack(newTrack, labelText) {
+      if (!call || !call.pc) return;
+      if (call.videoSender) {
+        await call.videoSender.replaceTrack(newTrack);
+      } else if (newTrack) {
+        const ms = new MediaStream([newTrack]);
+        call.videoSender = call.pc.addTrack(newTrack, ms);
+        await renegotiateCall();
+      }
+      if (newTrack) {
+        updateLocalVideoBox(new MediaStream([newTrack]), labelText);
+      } else {
+        updateLocalVideoBox(null);
+      }
+    }
+
+    window.toggleCallCamera = async function() {
+      if (!call || !call.pc) return;
+      const btnCam = document.getElementById('callBtnCam');
+      const btnScr = document.getElementById('callBtnScreen');
+      if (call.camStream) {
+        call.camStream.getTracks().forEach(t => t.stop());
+        call.camStream = null;
+        btnCam?.classList.remove('hg-accent-bg');
+        await setCallVideoTrack(null);
+        return;
+      }
+      try {
+        if (call.screenStream) {
+          call.screenStream.getTracks().forEach(t => t.stop());
+          call.screenStream = null;
+          btnScr?.classList.remove('hg-accent-bg');
+        }
+        const cam = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 } } });
+        call.camStream = cam;
+        const vTrack = cam.getVideoTracks()[0];
+        btnCam?.classList.add('hg-accent-bg');
+        await setCallVideoTrack(vTrack, 'Вы (камера)');
+      } catch (e) {
+        showToast('Камера недоступна или доступ запрещён', 'error');
+      }
+    };
+
+    window.toggleCallScreenShare = async function() {
+      if (!call || !call.pc) return;
+      const btnScr = document.getElementById('callBtnScreen');
+      const btnCam = document.getElementById('callBtnCam');
+      if (call.screenStream) {
+        call.screenStream.getTracks().forEach(t => t.stop());
+        call.screenStream = null;
+        btnScr?.classList.remove('hg-accent-bg');
+        await setCallVideoTrack(null);
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+        showToast('Демонстрация экрана не поддерживается в этом браузере', 'error');
+        return;
+      }
+      try {
+        if (call.camStream) {
+          call.camStream.getTracks().forEach(t => t.stop());
+          call.camStream = null;
+          btnCam?.classList.remove('hg-accent-bg');
+        }
+        const scr = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 }, audio: false });
+        call.screenStream = scr;
+        const sTrack = scr.getVideoTracks()[0];
+        btnScr?.classList.add('hg-accent-bg');
+        sTrack.onended = () => {
+          if (call && call.screenStream) {
+            call.screenStream = null;
+            btnScr?.classList.remove('hg-accent-bg');
+            setCallVideoTrack(null);
+          }
+        };
+        await setCallVideoTrack(sTrack, 'Вы (демонстрация экрана)');
+        showToast('Демонстрация экрана запущена', 'success');
+      } catch (e) {
+        if (e && e.name !== 'NotAllowedError') {
+          showToast('Не удалось запустить демонстрацию экрана', 'error');
+        }
+      }
+    };
+
+    window.startCall = async function(peerId, withVideo = false, withScreen = false) {
       if (call) return showToast('Вы уже в звонке', 'error');
       if (!useCloud || !db) return showToast('Звонки работают только при подключении к облаку', 'error');
-      if (!window.isSecureContext || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) return showToast('Для звонков нужен https-адрес и доступ к микрофону', 'error');
+      if (!window.isSecureContext || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) return showToast('Для звонков нужен https-адрес и доступ к устройствам', 'error');
       if (settings.blockedUsers.includes(peerId)) return showToast('Пользователь в чёрном списке', 'error');
       if (!usersMap[peerId]) return;
       const id = 'call_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
-      const c = call = { id, role: 'caller', peerId, iceN: 0, iceIds: [], pc: null, stream: null };
-      showCallOverlay(peerId, 'calling');
+      const c = call = { id, role: 'caller', peerId, iceN: 0, iceIds: [], pc: null, stream: null, camStream: null, screenStream: null, videoSender: null };
+      showCallOverlay(peerId, 'calling', withVideo || withScreen);
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        if (call !== c) { stream.getTracks().forEach(t => t.stop()); return; }
-        c.stream = stream;
+        const audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        if (call !== c) { audioStream.getTracks().forEach(t => t.stop()); return; }
+        c.stream = audioStream;
         c.pc = createPc();
-        stream.getTracks().forEach(t => c.pc.addTrack(t, stream));
+        audioStream.getTracks().forEach(t => c.pc.addTrack(t, audioStream));
+
+        if (withScreen && navigator.mediaDevices.getDisplayMedia) {
+          try {
+            const scr = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 }, audio: false });
+            c.screenStream = scr;
+            const st = scr.getVideoTracks()[0];
+            c.videoSender = c.pc.addTrack(st, scr);
+            document.getElementById('callBtnScreen')?.classList.add('hg-accent-bg');
+            updateLocalVideoBox(scr, 'Вы (демонстрация экрана)');
+            st.onended = () => { if (call === c) toggleCallScreenShare(); };
+          } catch (err) {}
+        } else if (withVideo) {
+          try {
+            const cam = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 } } });
+            c.camStream = cam;
+            const vt = cam.getVideoTracks()[0];
+            c.videoSender = c.pc.addTrack(vt, cam);
+            document.getElementById('callBtnCam')?.classList.add('hg-accent-bg');
+            updateLocalVideoBox(cam, 'Вы (камера)');
+          } catch (err) {}
+        }
+
         await c.pc.setLocalDescription(await c.pc.createOffer());
-        await dbSet('hg_calls', id, { id, from: currentUserId, to: peerId, chatId: activeChatId, status: 'ringing', offer: JSON.stringify(c.pc.localDescription), createdAt: Date.now() });
+        await dbSet('hg_calls', id, {
+          id, from: currentUserId, to: peerId, chatId: activeChatId,
+          status: 'ringing', isVideo: !!(withVideo || withScreen),
+          offer: JSON.stringify(c.pc.localDescription), createdAt: Date.now()
+        });
         if (call !== c) return;
         startRing();
         c.ringTimeout = setTimeout(() => {
@@ -2936,24 +3309,37 @@
       }
     };
 
-    window.callActiveChat = function() {
+    window.callActiveChat = function(withVideo = false, withScreen = false) {
       const chat = chatsMap[activeChatId];
       const peerId = chat && chat.type === 'dm' ? (chat.participants || []).find(id => id !== currentUserId) : null;
       if (!peerId) return showToast('Звонить можно только в личном чате', 'error');
-      startCall(peerId);
+      startCall(peerId, withVideo, withScreen);
     };
 
-    window.acceptCall = async function() {
+    window.acceptCall = async function(withVideo = false) {
       const c = call;
       if (!c || c.role !== 'callee' || c.pc) return;
       stopRing();
       clearTimeout(c.incomingTimeout);
       setCallUi('connecting');
       try {
-        c.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        if (call !== c) { c.stream.getTracks().forEach(t => t.stop()); return; }
+        const audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        if (call !== c) { audioStream.getTracks().forEach(t => t.stop()); return; }
+        c.stream = audioStream;
         c.pc = createPc();
-        c.stream.getTracks().forEach(t => c.pc.addTrack(t, c.stream));
+        audioStream.getTracks().forEach(t => c.pc.addTrack(t, audioStream));
+
+        if (withVideo) {
+          try {
+            const cam = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 } } });
+            c.camStream = cam;
+            const vt = cam.getVideoTracks()[0];
+            c.videoSender = c.pc.addTrack(vt, cam);
+            document.getElementById('callBtnCam')?.classList.add('hg-accent-bg');
+            updateLocalVideoBox(cam, 'Вы (камера)');
+          } catch (err) {}
+        }
+
         await c.pc.setRemoteDescription(JSON.parse(c.offer));
         flushIce();
         await c.pc.setLocalDescription(await c.pc.createAnswer());
@@ -2971,8 +3357,8 @@
       if (!call) {
         if (d.to !== currentUserId || d.status !== 'ringing' || !fresh) return;
         if (settings.blockedUsers.includes(d.from)) return;
-        const c = call = { id: d.id, role: 'callee', peerId: d.from, offer: d.offer, iceN: 0, iceIds: [], pc: null, stream: null };
-        showCallOverlay(d.from, 'incoming');
+        const c = call = { id: d.id, role: 'callee', peerId: d.from, offer: d.offer, iceN: 0, iceIds: [], pc: null, stream: null, camStream: null, screenStream: null, videoSender: null };
+        showCallOverlay(d.from, 'incoming', !!d.isVideo);
         startRing();
         if (navigator.vibrate) { try { navigator.vibrate([300, 200, 300]); } catch (e) {} }
         c.incomingTimeout = setTimeout(() => { if (call === c && !c.pc) finishCall(); }, CALL_RING_MS);
@@ -2989,6 +3375,25 @@
           flushIce();
           setCallUi('connecting');
         } catch (e) { console.warn(e); }
+      }
+      // Handle mid-call renegotiation (camera / screen share toggled)
+      if (d.renegOffer && d.renegFrom && d.renegFrom !== currentUserId && d.renegRev && d.renegRev !== call.lastHandledRenegRev && call.pc) {
+        call.lastHandledRenegRev = d.renegRev;
+        try {
+          await call.pc.setRemoteDescription(JSON.parse(d.renegOffer));
+          const ans = await call.pc.createAnswer();
+          await call.pc.setLocalDescription(ans);
+          await dbUpdate('hg_calls', call.id, {
+            renegAnswer: JSON.stringify(call.pc.localDescription),
+            renegAnsRev: d.renegRev
+          });
+        } catch (e) { console.warn('Reneg answer error:', e); }
+      }
+      if (d.renegAnswer && d.renegAnsRev && d.renegAnsRev === call.renegRev && d.renegAnsRev !== call.lastHandledRenegAns && call.pc) {
+        call.lastHandledRenegAns = d.renegAnsRev;
+        try {
+          await call.pc.setRemoteDescription(JSON.parse(d.renegAnswer));
+        } catch (e) { console.warn('Reneg set answer error:', e); }
       }
       if (CALL_END_TEXT[d.status]) finishCall(CALL_END_TEXT[d.status]);
     }
@@ -3071,7 +3476,7 @@
       applyAvatarEl(document.getElementById('drawerAvatar'), u, 'w-14 h-14 rounded-2xl bg-white/20 flex items-center justify-center text-xl font-bold mb-3');
       document.getElementById('drawerName').innerHTML = `<span>${escapeHtml(u.displayName)}</span>${renderBadges(u.badges, true)}`;
       document.getElementById('drawerUsername').textContent = u.username;
-      document.getElementById('drawerTitle').textContent = u.customTitle || u.bio || (admin ? 'Главный администратор' : 'Пользователь HYPERGRAM');
+      document.getElementById('drawerTitle').textContent = u.customTitle || u.bio || (admin ? 'Главный администратор' : 'Пользователь HYPERCHAT');
     }
 
     function getChatMeta(chat) {
@@ -3966,6 +4371,30 @@
                 <div class="space-y-1 py-0.5">
                   <div class="text-[11px] font-semibold">🎤 Голосовое • ${Number(msg.voice.durationSec || 1)} сек</div>
                   <audio src="${escapeHtml(msg.voice.url)}" controls preload="metadata" class="max-w-[240px] h-8"></audio>
+                </div>
+              ` : ''}
+              ${msg.fileAttachment?.url ? `
+                <a href="${escapeHtml(msg.fileAttachment.url)}" download="${escapeHtml(msg.fileAttachment.name || 'file')}" class="flex items-center gap-3 p-2.5 rounded-xl bg-black/15 hover:bg-black/25 transition my-1">
+                  <span class="w-9 h-9 rounded-lg hg-accent-bg text-white flex items-center justify-center text-base flex-shrink-0">📄</span>
+                  <div class="min-w-0 flex-1">
+                    <div class="text-xs font-bold truncate">${escapeHtml(msg.fileAttachment.name || 'Документ')}</div>
+                    <div class="text-[10px] opacity-75">${escapeHtml(msg.fileAttachment.sizeLabel || 'Скачать файл')}</div>
+                  </div>
+                </a>
+              ` : ''}
+              ${msg.sticker ? `
+                <div class="text-5xl leading-none py-1 select-none">${escapeHtml(msg.sticker)}</div>
+              ` : ''}
+              ${msg.codeBlock ? `
+                <pre class="p-3 rounded-xl bg-[#111214] text-emerald-300 text-xs font-mono overflow-x-auto custom-scroll my-1 border border-white/10"><code>${escapeHtml(msg.codeBlock)}</code></pre>
+              ` : ''}
+              ${msg.contactCard ? `
+                <div onclick="openUserProfile('${escapeHtml(msg.contactCard.id)}')" class="flex items-center gap-3 p-2.5 rounded-xl bg-black/15 hover:bg-black/25 cursor-pointer transition my-1">
+                  <div class="w-10 h-10 rounded-full hg-accent-bg text-white font-bold flex items-center justify-center text-xs flex-shrink-0">${escapeHtml(msg.contactCard.initials || 'HC')}</div>
+                  <div class="min-w-0">
+                    <div class="text-xs font-bold truncate">${escapeHtml(msg.contactCard.displayName || '')}</div>
+                    <div class="text-[11px] hg-accent-text truncate">${escapeHtml(msg.contactCard.username || '')}</div>
+                  </div>
                 </div>
               ` : ''}
               ${msg.poll ? (() => {
@@ -5028,56 +5457,134 @@
       }
 
       if (settingsTab === 'appearance') {
+        const curAccentVal = /^#[0-9a-fA-F]{6}$/.test(settings.customAccentHex || '') ? settings.customAccentHex : '#5865f2';
         body.innerHTML = `
           <div class="space-y-5">
-            <div class="p-4 rounded-2xl border border-slate-200 dark:border-[#36322e] ${settings.theme === 'dark' ? 'chat-wallpaper-dark' : 'chat-wallpaper-light'} wp-${settings.wallpaper} space-y-2">
+            <div class="p-4 rounded-2xl border border-slate-200 dark:border-[#36322e] ${settings.theme === 'dark' ? 'chat-wallpaper-dark' : 'chat-wallpaper-light'} wp-${settings.wallpaper} space-y-2" style="${settings.customChatBgHex ? 'background:' + settings.customChatBgHex + ' !important;' : ''}">
               <div class="flex justify-start">
-                <div class="hg-bubble px-3 py-1.5 bg-white dark:bg-[#1e1c1a] text-slate-900 dark:text-slate-100 border border-slate-200/70 dark:border-[#2e2b28] max-w-[75%]">
-                  <div class="hg-msg-text">Привет! Как тебе обновлённый HYPERGRAM?</div>
+                <div class="hg-bubble px-3 py-1.5 bg-white dark:bg-[#1e1c1a] text-slate-900 dark:text-slate-100 border border-slate-200/70 dark:border-[#2e2b28] max-w-[75%]" style="${settings.customInBubbleHex ? 'background:' + settings.customInBubbleHex + ' !important;' : ''}">
+                  <div class="hg-msg-text">Привет! Как тебе кастомизация HYPERCHAT?</div>
                 </div>
               </div>
               <div class="flex justify-end">
-                <div class="hg-bubble hg-bubble-out px-3 py-1.5 max-w-[75%]">
-                  <div class="hg-msg-text">Выглядит отлично, настройки работают мгновенно!</div>
+                <div class="hg-bubble hg-bubble-out px-3 py-1.5 max-w-[75%]" style="${settings.customOutBubbleHex ? 'background:' + settings.customOutBubbleHex + ' !important;' : ''}">
+                  <div class="hg-msg-text">Огонь! Можно выбрать любые цвета, обои, шрифты и форму аватарок!</div>
                 </div>
               </div>
             </div>
 
             <div>
-              <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-[#8d887c] mb-2">Тема интерфейса</div>
-              <div class="grid grid-cols-2 gap-2">
-                <button onclick="setSetting('theme','dark')" class="p-3 rounded-xl border text-xs font-semibold flex items-center justify-between transition ${settings.theme === 'dark' ? 'hg-accent-border hg-accent-soft' : 'border-slate-200 dark:border-[#36322e]'}">
-                  <span>Тёмная</span>
-                  <span class="w-4 h-4 rounded bg-[#1a1917] border border-[#36322e]"></span>
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-[#8d887c] mb-2">Базовая тема интерфейса</div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <button onclick="setSetting('theme','dark'); document.body.classList.remove('dc-ash','dc-onyx','dc-light');" class="p-2.5 rounded-xl border text-xs font-semibold flex items-center justify-between transition ${settings.theme === 'dark' ? 'hg-accent-border hg-accent-soft' : 'border-slate-200 dark:border-[#36322e]'}">
+                  <span>Dark</span>
+                  <span class="w-4 h-4 rounded bg-[#313338] border border-[#1e1f22]"></span>
                 </button>
-                <button onclick="setSetting('theme','light')" class="p-3 rounded-xl border text-xs font-semibold flex items-center justify-between transition ${settings.theme === 'light' ? 'hg-accent-border hg-accent-soft' : 'border-slate-200 dark:border-[#36322e]'}">
+                <button onclick="setSetting('theme','dark'); document.body.classList.remove('dc-onyx','dc-light'); document.body.classList.add('dc-ash');" class="p-2.5 rounded-xl border text-xs font-semibold flex items-center justify-between transition border-slate-200 dark:border-[#36322e]">
+                  <span>Ash</span>
+                  <span class="w-4 h-4 rounded bg-[#2c2c32] border border-[#1a1a1e]"></span>
+                </button>
+                <button onclick="setSetting('theme','dark'); document.body.classList.remove('dc-ash','dc-light'); document.body.classList.add('dc-onyx');" class="p-2.5 rounded-xl border text-xs font-semibold flex items-center justify-between transition border-slate-200 dark:border-[#36322e]">
+                  <span>AMOLED</span>
+                  <span class="w-4 h-4 rounded bg-[#000000] border border-[#222]"></span>
+                </button>
+                <button onclick="setSetting('theme','light')" class="p-2.5 rounded-xl border text-xs font-semibold flex items-center justify-between transition ${settings.theme === 'light' ? 'hg-accent-border hg-accent-soft' : 'border-slate-200 dark:border-[#36322e]'}">
                   <span>Светлая</span>
-                  <span class="w-4 h-4 rounded bg-[#faf7f0] border border-[#bdb7a6]"></span>
+                  <span class="w-4 h-4 rounded bg-[#ffffff] border border-[#bdb7a6]"></span>
                 </button>
               </div>
             </div>
 
             <div>
-              <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-[#8d887c] mb-2">Акцентный цвет</div>
-              <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-[#8d887c] mb-2">Акцентный цвет (готовые + свой HEX)</div>
+              <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 mb-2.5">
                 ${ACCENT_PRESETS.map(a => `
-                  <button onclick="setSetting('accent','${a.id}')" class="p-2 rounded-xl border text-center transition ${settings.accent === a.id ? 'hg-accent-border hg-accent-soft' : 'border-slate-200 dark:border-[#36322e]'}">
+                  <button onclick="settings.customAccentHex=''; setSetting('accent','${a.id}')" class="p-2 rounded-xl border text-center transition ${settings.accent === a.id && !settings.customAccentHex ? 'hg-accent-border hg-accent-soft' : 'border-slate-200 dark:border-[#36322e]'}">
                     <div class="w-full h-6 rounded-md mb-1.5" style="background:${a.main}"></div>
                     <div class="text-[11px] font-semibold truncate">${a.name}</div>
                   </button>
                 `).join('')}
               </div>
+              <div class="p-3 rounded-xl bg-slate-100/80 dark:bg-[#262421] flex items-center justify-between gap-3 flex-wrap">
+                <div class="flex items-center gap-2.5">
+                  <input type="color" value="${curAccentVal}" onchange="setSetting('customAccentHex', this.value)" class="w-9 h-9 rounded-lg cursor-pointer p-0 border-0" />
+                  <div>
+                    <div class="text-xs font-semibold">Свой акцентный цвет</div>
+                    <div class="text-[11px] text-slate-500 dark:text-[#8d887c]">${settings.customAccentHex || 'Выбран пресет'}</div>
+                  </div>
+                </div>
+                ${settings.customAccentHex ? `<button onclick="setSetting('customAccentHex','')" class="px-3 py-1.5 rounded-lg bg-red-500/15 text-red-400 text-xs font-semibold">Сбросить</button>` : ''}
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-slate-100/70 dark:bg-[#262421] border border-slate-200 dark:border-[#36322e] space-y-3">
+              <div class="flex items-center justify-between">
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-[#8d887c]">Палитра своих цветов</div>
+                <button onclick="resetCustomColorsOnly()" class="text-[11px] hg-accent-text font-semibold hover:underline">Сбросить цвета</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white/60 dark:bg-[#1a1917] cursor-pointer">
+                  <span class="text-xs font-semibold">Мои сообщения (пузыри)</span>
+                  <input type="color" value="${settings.customOutBubbleHex || '#4752c4'}" onchange="setSetting('customOutBubbleHex', this.value)" class="w-8 h-8 rounded cursor-pointer p-0" />
+                </label>
+                <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white/60 dark:bg-[#1a1917] cursor-pointer">
+                  <span class="text-xs font-semibold">Входящие сообщения</span>
+                  <input type="color" value="${settings.customInBubbleHex || '#2b2d31'}" onchange="setSetting('customInBubbleHex', this.value)" class="w-8 h-8 rounded cursor-pointer p-0" />
+                </label>
+                <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white/60 dark:bg-[#1a1917] cursor-pointer">
+                  <span class="text-xs font-semibold">Фон области чата</span>
+                  <input type="color" value="${settings.customChatBgHex || '#313338'}" onchange="setSetting('customChatBgHex', this.value)" class="w-8 h-8 rounded cursor-pointer p-0" />
+                </label>
+                <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white/60 dark:bg-[#1a1917] cursor-pointer">
+                  <span class="text-xs font-semibold">Фон списка чатов</span>
+                  <input type="color" value="${settings.customSidebarBgHex || '#2b2d31'}" onchange="setSetting('customSidebarBgHex', this.value)" class="w-8 h-8 rounded cursor-pointer p-0" />
+                </label>
+              </div>
             </div>
 
             <div>
-              <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-[#8d887c] mb-2">Фон чата</div>
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-[#8d887c] mb-2">Фон и обои чата</div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-2.5">
                 ${WALLPAPER_PRESETS.map(w => `
-                  <button onclick="setSetting('wallpaper','${w.id}')" class="p-2.5 rounded-xl border text-xs font-semibold transition ${settings.wallpaper === w.id ? 'hg-accent-border hg-accent-soft' : 'border-slate-200 dark:border-[#36322e]'}">
+                  <button onclick="settings.customWallpaperUrl=''; setSetting('wallpaper','${w.id}')" class="p-2.5 rounded-xl border text-xs font-semibold transition ${settings.wallpaper === w.id && !settings.customWallpaperUrl ? 'hg-accent-border hg-accent-soft' : 'border-slate-200 dark:border-[#36322e]'}">
                     <div class="w-full h-9 rounded-md mb-1.5 border border-slate-300/60 dark:border-[#36322e] ${settings.theme === 'dark' ? 'chat-wallpaper-dark' : 'chat-wallpaper-light'} wp-${w.id}"></div>
                     ${w.name}
                   </button>
                 `).join('')}
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <input id="customWallpaperFile" type="file" accept="image/*" class="hidden" onchange="handleCustomWallpaperUpload(event)" />
+                <button type="button" onclick="document.getElementById('customWallpaperFile').click()" class="px-3.5 py-2 rounded-xl hg-accent-bg text-white text-xs font-bold transition">Загрузить свои обои</button>
+                ${settings.customWallpaperUrl ? `<button type="button" onclick="setSetting('customWallpaperUrl','')" class="px-3 py-2 rounded-xl bg-red-500/15 text-red-400 text-xs font-semibold">Убрать обои</button>` : ''}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="p-3 rounded-2xl bg-slate-100/80 dark:bg-[#262421]">
+                <div class="text-[11px] font-bold uppercase text-slate-500 dark:text-[#8d887c] mb-2">Шрифт</div>
+                <div class="grid grid-cols-2 gap-1.5">
+                  ${['Inter', 'Rounded', 'Mono', 'Serif'].map(fn => `
+                    <button onclick="setSetting('fontFamily','${fn}')" class="px-2 py-1.5 rounded-lg text-xs font-semibold border ${settings.fontFamily === fn ? 'hg-accent-border hg-accent-soft hg-accent-text' : 'border-transparent bg-white/50 dark:bg-[#1a1917]'}">${fn}</button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="p-3 rounded-2xl bg-slate-100/80 dark:bg-[#262421]">
+                <div class="text-[11px] font-bold uppercase text-slate-500 dark:text-[#8d887c] mb-2">Форма аватарок</div>
+                <div class="grid grid-cols-3 gap-1">
+                  ${[['round','Круг'],['squircle','Скругл.'],['square','Квадрат']].map(([k,lbl]) => `
+                    <button onclick="setSetting('avatarShape','${k}')" class="px-1.5 py-1.5 rounded-lg text-[11px] font-semibold border ${settings.avatarShape === k ? 'hg-accent-border hg-accent-soft hg-accent-text' : 'border-transparent bg-white/50 dark:bg-[#1a1917]'}">${lbl}</button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="p-3 rounded-2xl bg-slate-100/80 dark:bg-[#262421]">
+                <div class="text-[11px] font-bold uppercase text-slate-500 dark:text-[#8d887c] mb-2">Отступы чата</div>
+                <div class="grid grid-cols-3 gap-1">
+                  ${[['tight','Плотно'],['normal','Обычно'],['spacious','Просторно']].map(([k,lbl]) => `
+                    <button onclick="setSetting('messageSpacing','${k}')" class="px-1.5 py-1.5 rounded-lg text-[11px] font-semibold border ${settings.messageSpacing === k ? 'hg-accent-border hg-accent-soft hg-accent-text' : 'border-transparent bg-white/50 dark:bg-[#1a1917]'}">${lbl}</button>
+                  `).join('')}
+                </div>
               </div>
             </div>
 
@@ -5087,7 +5594,7 @@
                   <span>Размер шрифта сообщений</span>
                   <span class="hg-accent-text">${settings.fontSize} px</span>
                 </div>
-                <input type="range" min="12" max="18" step="1" value="${settings.fontSize}" oninput="setSetting('fontSize', Number(this.value))" class="w-full accent-[#e2461f]" />
+                <input type="range" min="12" max="20" step="1" value="${settings.fontSize}" oninput="setSetting('fontSize', Number(this.value))" class="w-full accent-[#5865f2]" />
               </div>
 
               <div class="p-3.5 rounded-2xl bg-slate-100/80 dark:bg-[#262421] border border-slate-200 dark:border-[#36322e]">
@@ -5095,7 +5602,7 @@
                   <span>Скругление пузырей</span>
                   <span class="hg-accent-text">${settings.bubbleRadius} px</span>
                 </div>
-                <input type="range" min="0" max="16" step="2" value="${settings.bubbleRadius}" oninput="setSetting('bubbleRadius', Number(this.value))" class="w-full accent-[#e2461f]" />
+                <input type="range" min="0" max="20" step="2" value="${settings.bubbleRadius}" oninput="setSetting('bubbleRadius', Number(this.value))" class="w-full accent-[#5865f2]" />
               </div>
             </div>
 
@@ -5500,7 +6007,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `hypergram-export-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `hyperchat-export-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
       showToast('Экспорт чатов скачан', 'success');
@@ -5570,7 +6077,7 @@
       if (adminTab === 'broadcast') {
         body.innerHTML = `
           <div class="space-y-3">
-            <div class="p-3 rounded-2xl hg-accent-soft border hg-accent-border text-xs">📢 Сообщение будет опубликовано от имени <b>Hypergram</b> в канале «Новости HYPERGRAM».</div>
+            <div class="p-3 rounded-2xl hg-accent-soft border hg-accent-border text-xs">📢 Сообщение будет опубликовано от имени <b>Hyperchat</b> в канале «Новости HYPERCHAT».</div>
             <textarea id="broadcastInput" rows="4" placeholder="Введите текст новости или объявления..." class="w-full p-3.5 rounded-xl bg-slate-100 dark:bg-[#262421] text-sm focus:outline-none focus:ring-2 focus:ring-sky-500/60"></textarea>
             <button onclick="sendAdminBroadcast()" class="w-full py-3 rounded-xl hg-accent-bg text-white font-semibold text-sm">Опубликовать в Новости</button>
           </div>
@@ -5810,6 +6317,137 @@
       if (!e.target.closest('#emojiPopover') && !e.target.closest('#btnEmoji')) document.getElementById('emojiPopover').classList.add('hidden');
     });
 
+    window.toggleAttachPopover = function(e) {
+      e.stopPropagation();
+      document.getElementById('emojiPopover')?.classList.add('hidden');
+      document.getElementById('attachPlusPopover')?.classList.toggle('hidden');
+    };
+    window.closeAttachPopover = function() {
+      document.getElementById('attachPlusPopover')?.classList.add('hidden');
+    };
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#attachPlusPopover') && !e.target.closest('#btnAttachPlus')) {
+        document.getElementById('attachPlusPopover')?.classList.add('hidden');
+      }
+    });
+
+    window.triggerChatDocSelect = function() {
+      const inp = document.getElementById('docFileInput');
+      if (inp) { inp.value = ''; inp.click(); }
+    };
+
+    window.handleChatDocSelect = async function(e) {
+      const file = e.target?.files?.[0];
+      if (!file || !activeChatId || !currentUserId) return;
+      if (file.size > 700 * 1024) {
+        showToast('Максимальный размер документа — 700 КБ', 'error');
+        return;
+      }
+      const chat = chatsMap[activeChatId];
+      const perm = canWriteToChat(chat);
+      if (!perm.ok) { if (perm.reason && perm.reason !== 'NOT_MEMBER') showToast(perm.reason, 'error'); return; }
+      try {
+        const dataUrl = await readFileAsDataUrl(file);
+        const id = 'm_doc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+        await dbSet('hg_messages', id, {
+          id,
+          chatId: activeChatId,
+          senderId: currentUserId,
+          text: '',
+          fileAttachment: { name: file.name, url: dataUrl, sizeLabel: formatFileSize(file.size) },
+          replyToId: replyToMsgId,
+          reactions: {},
+          timestamp: Date.now(),
+          readBy: [currentUserId],
+          views: chat?.type === 'channel' ? [currentUserId] : []
+        });
+        cancelReply();
+        playSound('send');
+        triggerPushWorkerForMessage(id);
+        showToast('Файл отправлен', 'success');
+      } catch (err) {
+        showToast('Не удалось отправить файл', 'error');
+      }
+    };
+
+    window.sendStickerMsg = async function(sticker) {
+      document.getElementById('emojiPopover')?.classList.add('hidden');
+      if (!activeChatId || !currentUserId) return;
+      const chat = chatsMap[activeChatId];
+      const perm = canWriteToChat(chat);
+      if (!perm.ok) { if (perm.reason && perm.reason !== 'NOT_MEMBER') showToast(perm.reason, 'error'); return; }
+      const id = 'm_stk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      await dbSet('hg_messages', id, {
+        id,
+        chatId: activeChatId,
+        senderId: currentUserId,
+        text: '',
+        sticker,
+        replyToId: replyToMsgId,
+        reactions: {},
+        timestamp: Date.now(),
+        readBy: [currentUserId],
+        views: chat?.type === 'channel' ? [currentUserId] : []
+      });
+      cancelReply();
+      playSound('send');
+      triggerPushWorkerForMessage(id);
+    };
+
+    window.openCodeSnippetModal = async function() {
+      const code = prompt('Вставьте фрагмент кода для отправки в чат:');
+      if (!code || !code.trim() || !activeChatId || !currentUserId) return;
+      const chat = chatsMap[activeChatId];
+      const perm = canWriteToChat(chat);
+      if (!perm.ok) { if (perm.reason && perm.reason !== 'NOT_MEMBER') showToast(perm.reason, 'error'); return; }
+      const id = 'm_code_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      await dbSet('hg_messages', id, {
+        id,
+        chatId: activeChatId,
+        senderId: currentUserId,
+        text: '',
+        codeBlock: code.slice(0, 2000),
+        replyToId: replyToMsgId,
+        reactions: {},
+        timestamp: Date.now(),
+        readBy: [currentUserId],
+        views: chat?.type === 'channel' ? [currentUserId] : []
+      });
+      cancelReply();
+      playSound('send');
+      triggerPushWorkerForMessage(id);
+    };
+
+    window.sendMyContactCard = async function() {
+      const cur = getCurrentUser();
+      if (!cur || !activeChatId) return;
+      const chat = chatsMap[activeChatId];
+      const perm = canWriteToChat(chat);
+      if (!perm.ok) { if (perm.reason && perm.reason !== 'NOT_MEMBER') showToast(perm.reason, 'error'); return; }
+      const id = 'm_card_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      await dbSet('hg_messages', id, {
+        id,
+        chatId: activeChatId,
+        senderId: currentUserId,
+        text: '',
+        contactCard: {
+          id: cur.id,
+          displayName: cur.displayName,
+          username: cur.username,
+          initials: cur.initials
+        },
+        replyToId: replyToMsgId,
+        reactions: {},
+        timestamp: Date.now(),
+        readBy: [currentUserId],
+        views: chat?.type === 'channel' ? [currentUserId] : []
+      });
+      cancelReply();
+      playSound('send');
+      triggerPushWorkerForMessage(id);
+      showToast('Визитка профиля отправлена', 'success');
+    };
+
     applySettings();
     probeStorage();
     prefillLastLogin();
@@ -5930,7 +6568,7 @@ function renderRail(){
   });
   if(list.length<3){const b=el('<button class="dcb dcadd" title="Добавить аккаунт">'+svg('plus')+'</button>');b.onclick=addAccount;r.appendChild(b)}
   const sp=el('<div style="flex:1"></div>');r.appendChild(sp);
-  const g=el('<button class="dcb" title="Настройки Discord-стиля">'+svg('gear')+'</button>');g.onclick=openDc;r.appendChild(g);
+  const g=el('<button class="dcb" title="Профиль и настройки">'+svg('gear')+'</button>');g.onclick=()=>{if(window.openSettingsModal)window.openSettingsModal('profile');else openDc();};r.appendChild(g);
   $('#dcHome').onclick=()=>{if(window.selectChat)window.selectChat(window.activeChatId||'global_chat');const b=$('#btnMobileBack');if(b)b.click()};
   $('#dcFeed').onclick=()=>{if(window.openFeedView)window.openFeedView()};
   window.dcUpdateRailActive=renderRail;
@@ -5986,34 +6624,20 @@ function openDc(){
   m.querySelector('#dcSet').onclick=()=>{m.remove();window.openSettingsModal&&window.openSettingsModal('profile')};
 }
 
-let loc={},tiles={};
-async function startCall(){
-  if(!navigator.mediaDevices)return alert('Нужен https и доступ к устройствам');
-  const o=el(`<div id="dcCall"><div id="dcGrid"></div><div id="dcBar"></div></div>`);document.body.appendChild(o);
-  const grid=o.querySelector('#dcGrid');
-  const tile=(id,label,stream)=>{let t=tiles[id];if(!t){t=el(`<div class="dct"><video autoplay playsinline ${id==='me'?'muted':''}></video><b>${label}</b></div>`);grid.appendChild(t);tiles[id]=t}
-    t.querySelector('video').srcObject=stream};
-  const drop=id=>{if(tiles[id]){tiles[id].remove();delete tiles[id]}};
-  loc={mic:true,cam:false,scr:false,streams:{}};
-  const bar=o.querySelector('#dcBar');
-  const btn=(ic,t,fn)=>{const b=el(`<button class="dcb" title="${t}">${svg(ic)}</button>`);b.onclick=()=>fn(b);bar.appendChild(b);return b};
-  try{loc.streams.mic=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){loc.mic=false}
-  const hasAudio=()=>loc.streams.mic;
-  btn('mic','Микрофон',b=>{const s=hasAudio();if(!s)return;const on=s.getAudioTracks()[0].enabled=!s.getAudioTracks()[0].enabled;b.classList.toggle('off',!on)});
-  btn('cam','Камера',async b=>{
-    if(loc.streams.cam){loc.streams.cam.getTracks().forEach(t=>t.stop());delete loc.streams.cam;drop('cam');b.classList.remove('off');return}
-    try{loc.streams.cam=await navigator.mediaDevices.getUserMedia({video:true});tile('cam','Вы (камера)',loc.streams.cam);b.classList.add('off')}catch(e){alert('Камера недоступна')}});
-  btn('scr','Демонстрация экрана',async b=>{
-    if(loc.streams.scr){loc.streams.scr.getTracks().forEach(t=>t.stop());delete loc.streams.scr;drop('scr');b.classList.remove('off');return}
-    try{const s=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:30},audio:true,monitorTypeSurfaces:'include',surfaceSwitching:'include'});
-      loc.streams.scr=s;tile('scr','Вы (экран)',s);b.classList.add('off');s.getVideoTracks()[0].onended=()=>b.click&&loc.streams.scr&&b.click()}catch(e){}});
-  const end=btn('end','Завершить',()=>{Object.values(loc.streams).forEach(s=>s.getTracks().forEach(t=>t.stop()));tiles={};o.remove()});end.style.background='#da373c';
-  tile('me',(($('#bottomUserName')||{}).textContent||'Вы'),new MediaStream());
-}
 function hook(){
   const b=$('#btnCall');
   if(b&&!b.dataset.dc){b.dataset.dc=1;
-    const v=el('<button title="Видео / экран" class="p-2 rounded-xl" style="color:var(--dc-m)">'+svg('cam')+'</button>');v.onclick=startCall;b.after(v)}
+    const v=el('<button id="btnVideoCall" title="Видеозвонок" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-[#2a2724] text-slate-500 dark:text-slate-300 transition">'+svg('cam')+'</button>');
+    v.onclick=()=>{window.callActiveChat&&window.callActiveChat(true,false)};
+    const s=el('<button id="btnScreenCall" title="Демонстрация экрана" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-[#2a2724] text-slate-500 dark:text-slate-300 transition">'+svg('scr')+'</button>');
+    s.onclick=()=>{window.callActiveChat&&window.callActiveChat(false,true)};
+    b.after(s);b.after(v);
+  }
+  const syncCallBtns=()=>{
+    const bc=$('#btnCall'),bv=$('#btnVideoCall'),bs=$('#btnScreenCall');
+    if(bc&&bv&&bs){const hid=bc.classList.contains('hidden');bv.classList.toggle('hidden',hid);bs.classList.toggle('hidden',hid);}
+  };
+  syncCallBtns();
   const t=$('#chatHeaderTitle');if(t&&!t.dataset.dc){t.dataset.dc=1;t.style.cursor='pointer';t.onclick=()=>{window.openChatInfoPanel&&window.openChatInfoPanel()}}
 }
 function init(){
