@@ -147,6 +147,61 @@
       width: 14px;
       background-color: #ffffff;
     }
+
+    .hg-voice-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  margin: 4px 0;
+  border-radius: 8px;
+  background: var(--dc-2, #2b2d31);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  min-width: 220px;
+  max-width: 300px;
+}
+.hg-voice-play {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--dc-4, #383a40);
+  color: #dbdee1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  font-size: 12px;
+}
+.hg-voice-play:hover {
+  background: var(--hg-accent, #5865f2);
+  color: #fff;
+}
+.hg-voice-meta {
+  flex: 1;
+  min-width: 0;
+}
+.hg-voice-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #949ba4;
+  margin-bottom: 5px;
+}
+.hg-voice-track {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+  cursor: pointer;
+}
+.hg-voice-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--hg-accent, #5865f2);
+  transition: width 0.1s linear;
+}
   </style>
 </head>
 
