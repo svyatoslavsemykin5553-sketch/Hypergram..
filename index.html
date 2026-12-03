@@ -109,8 +109,7 @@ body:not(.hg-no-anim) .hg-voice-play:active {
   gap: 2.5px;
   overflow: hidden;
   padding: 0 4px;
-  mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 96%, transparent 100%);
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 96%, transparent 100%);
+  
 }
 .hg-rec-bar-item {
   width: 3px;
@@ -1096,12 +1095,12 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
     let fbStorage = null, storageModRef = null;
 
     const AVATAR_GRADIENTS = [
-      'from-sky-500 to-indigo-600',
-      'from-emerald-500 to-teal-600',
-      'from-fuchsia-500 to-purple-600',
-      'from-amber-500 to-orange-600',
-      'from-rose-500 to-pink-600',
-      'from-cyan-500 to-blue-600'
+      'bg-indigo-500',
+      'bg-emerald-500',
+      'bg-purple-600',
+      'bg-amber-500',
+      'bg-rose-500',
+      'bg-cyan-500'
     ];
 
     const ACCENT_PRESETS = [
@@ -1676,7 +1675,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
     let createChatTab = 'group';
     let createChatDraft = {
       title: '', handle: '', description: '', isPublic: true,
-      avatarColor: 'from-indigo-500 to-purple-600', initials: '💬', avatarUrl: '',
+      avatarColor: 'bg-indigo-500', initials: '💬', avatarUrl: '',
       signPosts: true, slowModeSec: 0, selectedMembers: [], memberSearch: ''
     };
     let infoPanelMode = 'overview';
@@ -1777,7 +1776,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
       createChatTab = tab;
       createChatDraft = {
         title: '', handle: '', description: '', isPublic: true,
-        avatarColor: tab === 'channel' ? 'from-sky-500 to-blue-600' : 'from-indigo-500 to-purple-600',
+        avatarColor: tab === 'channel' ? 'bg-sky-500' : 'bg-indigo-500',
         initials: tab === 'channel' ? '📢' : '💬',
         avatarUrl: '', signPosts: true, slowModeSec: 0, selectedMembers: [], memberSearch: ''
       };
@@ -1918,7 +1917,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
               </div>
             </div>
             <div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-200 dark:border-[#36322e]">
-              ${AVATAR_GRADIENTS.map(g => `<button type="button" onclick="ccUpdateDraft('avatarColor','${g}'); renderCreateChatModal();" class="w-7 h-7 rounded-lg bg-gradient-to-tr ${g} ${d.avatarColor === g ? 'ring-2 ring-slate-900 dark:ring-white' : 'opacity-75'}"></button>`).join('')}
+              ${AVATAR_GRADIENTS.map(g => `<button type="button" onclick="ccUpdateDraft('avatarColor','${g}'); renderCreateChatModal();" class="w-7 h-7 rounded-lg ${g} ${d.avatarColor === g ? 'ring-2 ring-slate-900 dark:ring-white' : 'opacity-75'}"></button>`).join('')}
             </div>
           </div>
 
@@ -2027,7 +2026,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
         signPosts: type === 'channel' ? !!d.signPosts : true,
         slowModeSec: type === 'group' ? (Number(d.slowModeSec) || 0) : 0,
         pinnedMessageId: '',
-        avatarColor: d.avatarColor || 'from-indigo-500 to-purple-600',
+        avatarColor: d.avatarColor || 'bg-indigo-500',
         avatarUrl: d.avatarUrl || '',
         initials: d.initials || title.slice(0, 2).toUpperCase(),
         badges: { verified: false, premium: false, staff: false, scam: false },
@@ -2459,8 +2458,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
       const chosenFont = fontMap[settings.fontFamily] || fontMap['Inter'];
       const outBubbleCss = settings.customOutBubbleHex ? `background-color: ${settings.customOutBubbleHex} !important; color: #ffffff !important; padding: 8px 13px !important;` : '';
       const inBubbleCss = settings.customInBubbleHex ? `background-color: ${settings.customInBubbleHex} !important; padding: 8px 13px !important;` : '';
-      const chatBgCss = settings.customWallpaperUrl
-        ? `background-image: linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.45)), url('${settings.customWallpaperUrl}') !important; background-size: cover !important; background-position: center !important;`
+      const chatBgCss = settings.customWallpaperUrl ? `background-image: url('${settings.customWallpaperUrl}') !important; background-size: cover !important; background-position: center !important;`
         : (settings.customChatBgHex ? `background: ${settings.customChatBgHex} !important; background-image: none !important;` : '');
       const sidebarBgCss = settings.customSidebarBgHex ? `background: ${settings.customSidebarBgHex} !important;` : '';
       const textColCss = settings.customTextHex ? `color: ${settings.customTextHex} !important;` : '';
@@ -2777,7 +2775,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
         passHash: ADMIN_HASH,
         salt: ADMIN_SALT,
         role: 'admin',
-        avatarColor: 'from-sky-500 via-blue-500 to-indigo-600',
+        avatarColor: 'bg-indigo-600',
         initials: 'HG',
         avatarUrl: '',
         bio: 'Официальный аккаунт команды HYPERCHAT.',
@@ -2795,7 +2793,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
         passHash: DANYA_HASH,
         salt: DANYA_SALT,
         role: 'admin',
-        avatarColor: 'from-indigo-500 to-purple-600',
+        avatarColor: 'bg-indigo-500',
         initials: 'ДН',
         avatarUrl: '',
         bio: 'Администратор HYPERCHAT.',
@@ -2811,7 +2809,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
         type: 'group',
         title: 'HYPERCHAT Общий чат',
         description: 'Главный глобальный чат всех пользователей HYPERCHAT',
-        avatarColor: 'from-indigo-500 to-purple-600',
+        avatarColor: 'bg-indigo-500',
         initials: '🌐',
         badges: { verified: true, premium: false, staff: false, scam: false },
         createdAt: Date.now()
@@ -2822,7 +2820,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
         type: 'channel',
         title: 'Новости HYPERCHAT',
         description: 'Официальный канал обновлений. Писать может только @Hyperchat.',
-        avatarColor: 'from-sky-500 to-blue-600',
+        avatarColor: 'bg-sky-500',
         initials: '📢',
         badges: { verified: true, scam: false },
         createdAt: Date.now()
@@ -2992,14 +2990,13 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
     function applyAvatarElStable(el, entity, baseClasses) {
       if (!el) return;
       const hasImg = !!(entity?.avatarUrl && /^(data:image\/|https?:\/\/)/i.test(entity.avatarUrl));
-      const bg = hasImg ? 'bg-slate-800' : `bg-gradient-to-tr ${entity?.avatarColor || 'from-slate-500 to-slate-600'}`;
+      const bg = hasImg ? 'bg-slate-800' : `${entity?.avatarColor || 'bg-slate-600'}`;
       const cls = `${baseClasses} overflow-hidden ${bg}`;
       const inner = avatarContent(entity?.avatarUrl, entity?.initials);
       const mood = entity?.mood || ''; const prem = hgIsPremium(entity?.badges) ? '1' : ''; const sig = cls + '||' + inner + '||' + mood + prem;
       if (__domAttrCache.get(el) === sig) return;
       __domAttrCache.set(el, sig);
       el.className = cls;
-      el.dataset.mood = mood;
       el.dataset.prem = prem;
       el.innerHTML = inner;
     }
@@ -3010,15 +3007,15 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
     function _origApplyAvatarEl(el, entity, baseClasses) {
       if (!el) return;
       const hasImg = !!(entity?.avatarUrl && /^(data:image\/|https?:\/\/)/i.test(entity.avatarUrl));
-      const bg = hasImg ? 'bg-slate-800' : `bg-gradient-to-tr ${entity?.avatarColor || 'from-slate-500 to-slate-600'}`;
+      const bg = hasImg ? 'bg-slate-800' : `${entity?.avatarColor || 'bg-slate-600'}`;
       el.className = `${baseClasses} overflow-hidden ${bg}`;
       el.innerHTML = avatarContent(entity?.avatarUrl, entity?.initials);
     }
 
     function avatarBoxHtml(entity, sizeClasses, extraAttrs = '') {
       const hasImg = !!(entity?.avatarUrl && /^(data:image\/|https?:\/\/)/i.test(entity.avatarUrl));
-      const bg = hasImg ? 'bg-slate-800' : `bg-gradient-to-tr ${entity?.avatarColor || 'from-slate-500 to-slate-600'}`;
-      return `<div ${extraAttrs} data-mood="${entity?.mood || ''}" data-prem="${hgIsPremium(entity?.badges) ? 1 : ''}" class="${sizeClasses} overflow-hidden ${bg} flex items-center justify-center font-bold text-white flex-shrink-0">${avatarContent(entity?.avatarUrl, entity?.initials)}</div>`;
+      const bg = hasImg ? 'bg-slate-800' : `${entity?.avatarColor || 'bg-slate-600'}`;
+      return `<div ${extraAttrs} data-prem="${hgIsPremium(entity?.badges) ? 1 : ''}" class="${sizeClasses} overflow-hidden ${bg} flex items-center justify-center font-bold text-white flex-shrink-0">${avatarContent(entity?.avatarUrl, entity?.initials)}</div>`;
     }
 
     function formatTime(ts) {
@@ -3087,7 +3084,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
         html += `<span title="Верифицирован" class="inline-flex items-center flex-shrink-0"><svg class="${sz} text-sky-400" viewBox="0 0 24 24" fill="currentColor"><path d="M22.5 12.5c0-1.58-.875-2.95-2.148-3.6.154-.435.238-.905.238-1.4 0-2.21-1.71-3.998-3.818-3.998-.47 0-.92.084-1.336.25C14.818 2.415 13.51 1.5 12 1.5s-2.816.917-3.437 2.25c-.415-.165-.866-.25-1.336-.25-2.11 0-3.818 1.79-3.818 4 0 .494.083.964.237 1.4-1.272.65-2.147 2.018-2.147 3.6 0 1.495.782 2.798 1.942 3.486-.02.17-.032.34-.032.514 0 2.21 1.708 4 3.818 4 .47 0 .92-.086 1.335-.25.62 1.334 1.926 2.25 3.437 2.25 1.512 0 2.818-.916 3.437-2.25.415.163.865.248 1.336.248 2.11 0 3.818-1.79 3.818-4 0-.174-.012-.344-.033-.513 1.158-.687 1.943-1.99 1.943-3.484zm-6.616-3.334l-4.334 6.5c-.145.217-.382.334-.625.334-.143 0-.288-.04-.416-.126l-.115-.094-2.415-2.415c-.293-.293-.293-.768 0-1.06s.768-.294 1.06 0l1.77 1.767 3.825-5.74c.23-.345.696-.436 1.04-.207.346.23.44.696.21 1.04z"/></svg></span>`;
       }
       if (hgIsPremium(badges)) {
-        html += `<span title="Premium" class="hg-prem-badge">✦</span>`;
+        html += `<span title="Premium" class="hg-prem-badge"><svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1.5L9.75 6.25L14.5 8L9.75 9.75L8 14.5L6.25 9.75L1.5 8L6.25 6.25L8 1.5Z"/></svg></span>`;
       }
       if (badges.scam) {
         html += `<span title="SCAM / Мошенник" class="px-1.5 py-0.2 rounded text-[9px] font-extrabold bg-red-500/20 text-red-500 border border-red-500/40 uppercase flex-shrink-0">SCAM</span>`;
@@ -3477,7 +3474,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
     }
 
     function showCallOverlay(peerId, state, isVideoCall = false) {
-      const peer = usersMap[peerId] || { displayName: 'Пользователь', initials: '?', avatarColor: 'from-slate-500 to-slate-600' };
+      const peer = usersMap[peerId] || { displayName: 'Пользователь', initials: '?', avatarColor: 'bg-slate-600' };
       applyAvatarEl(document.getElementById('callAvatar'), peer, 'w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold text-white flex-shrink-0');
       applyAvatarEl(document.getElementById('callStageAvatar'), peer, 'w-20 h-20 rounded-full mx-auto flex items-center justify-center text-2xl font-bold text-white');
       document.getElementById('callName').textContent = peer.displayName;
@@ -3973,7 +3970,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
           return {
             title: 'Избранное',
             subtitle: 'Личные заметки и сохранённые сообщения',
-            avatarColor: chat.avatarColor || 'from-sky-500 to-indigo-600',
+            avatarColor: chat.avatarColor || 'bg-indigo-500',
             avatarUrl: '',
             initials: '★',
             badges: {},
@@ -3981,7 +3978,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
           };
         }
         const peerId = (chat.participants || []).find(id => id !== currentUserId) || currentUserId;
-        const peer = usersMap[peerId] || { displayName: 'Пользователь', username: '@user', initials: '?', avatarColor: 'from-slate-500 to-slate-600', badges: {} };
+        const peer = usersMap[peerId] || { displayName: 'Пользователь', username: '@user', initials: '?', avatarColor: 'bg-slate-600', badges: {} };
         const st = getUserDisplayStatus(peer);
         const customSt = peer.customStatusText ? ` • ${peer.customStatusText}` : '';
         const isBlocked = settings.blockedUsers.includes(peerId);
@@ -4548,7 +4545,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
           displayName: 'Пользователь',
           username: '@' + (post.authorId || 'user'),
           initials: '?',
-          avatarColor: 'from-slate-500 to-slate-600',
+          avatarColor: 'bg-slate-600',
           badges: {}
         };
         const likes = Array.isArray(post.likes) ? post.likes : [];
@@ -4624,7 +4621,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
                 ${comments.length ? `
                   <div class="space-y-2 max-h-60 overflow-y-auto custom-scroll pr-1">
                     ${comments.map(c => {
-                      const cAuthor = usersMap[c.authorId] || { id: c.authorId, displayName: 'Пользователь', initials: '?', avatarColor: 'from-slate-500 to-slate-600', badges: {} };
+                      const cAuthor = usersMap[c.authorId] || { id: c.authorId, displayName: 'Пользователь', initials: '?', avatarColor: 'bg-slate-600', badges: {} };
                       const canDelCmt = c.authorId === currentUserId || post.authorId === currentUserId || isAdmin();
                       return `
                         <div class="flex items-start gap-2 text-xs">
@@ -4795,7 +4792,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
       const nextMsgsHtml = msgs.map((msg, idx) => {
         const isNewMsg = !animatedMsgIds.has(msg.id);
         const isOut = msg.senderId === currentUserId && chat.type !== 'channel';
-        const sender = usersMap[msg.senderId] || { id: msg.senderId, displayName: 'Пользователь', initials: '?', avatarColor: 'from-slate-500 to-slate-600', badges: {} };
+        const sender = usersMap[msg.senderId] || { id: msg.senderId, displayName: 'Пользователь', initials: '?', avatarColor: 'bg-slate-600', badges: {} };
 
         const prevMsg = idx > 0 ? msgs[idx - 1] : null;
         const curDateStr = msg.timestamp ? new Date(msg.timestamp).toDateString() : '';
@@ -4830,7 +4827,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
         if (msg.replyToId) {
           const orig = msgs.find(m => m.id === msg.replyToId);
           if (orig) {
-            const origSender = usersMap[orig.senderId] || { id: orig.senderId, displayName: 'Пользователь', initials: '?', avatarColor: 'from-slate-500 to-slate-600' };
+            const origSender = usersMap[orig.senderId] || { id: orig.senderId, displayName: 'Пользователь', initials: '?', avatarColor: 'bg-slate-600' };
             replyHtml = `
               <div onclick="scrollToMsg('${orig.id}')" class="flex items-center gap-1.5 mb-1 pl-2 text-xs text-slate-500 dark:text-[#b5bac1] cursor-pointer hover:text-slate-900 dark:hover:text-white transition">
                 <span class="w-4 h-3 border-l-2 border-t-2 border-slate-400/60 dark:border-[#4e5058] rounded-tl-md inline-block flex-shrink-0 -mb-1"></span>
@@ -5045,7 +5042,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
           ownerId: currentUserId,
           title: 'Избранное',
           participants: [currentUserId],
-          avatarColor: cur.avatarColor || 'from-sky-500 to-indigo-600',
+          avatarColor: cur.avatarColor || 'bg-indigo-500',
           initials: '★',
           createdAt: Date.now()
         };
@@ -5070,7 +5067,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
         ownerId: currentUserId,
         title: 'Избранное',
         participants: [currentUserId],
-        avatarColor: cur.avatarColor || 'from-sky-500 to-indigo-600',
+        avatarColor: cur.avatarColor || 'bg-indigo-500',
         initials: '★',
         createdAt: chatsMap[sid]?.createdAt || Date.now()
       };
@@ -6204,7 +6201,7 @@ window.__hgSeekVoice = function(e, msgId) {
                 <label class="block text-xs font-semibold text-slate-500 dark:text-[#8d887c] mb-1.5">Цвет аватара <span class="font-normal opacity-75">(если фото не загружено)</span></label>
                 <div class="flex flex-wrap gap-2">
                   ${AVATAR_GRADIENTS.map(g => `
-                    <button type="button" onclick="saveAvatarColor('${g}')" class="w-9 h-9 rounded-xl bg-gradient-to-tr ${g} flex items-center justify-center text-white text-xs font-bold transition ${u.avatarColor === g ? 'ring-2 ring-offset-2 ring-offset-white dark:ring-offset-[#1a1917] ring-slate-900 dark:ring-white' : 'opacity-80 hover:opacity-100'}">
+                    <button type="button" onclick="saveAvatarColor('${g}')" class="w-9 h-9 rounded-xl ${g} flex items-center justify-center text-white text-xs font-bold transition ${u.avatarColor === g ? 'ring-2 ring-offset-2 ring-offset-white dark:ring-offset-[#1a1917] ring-slate-900 dark:ring-white' : 'opacity-80 hover:opacity-100'}">
                       ${u.avatarColor === g ? '✓' : ''}
                     </button>
                   `).join('')}
@@ -6242,7 +6239,7 @@ window.__hgSeekVoice = function(e, msgId) {
               <h3 class="m3h">Цвет темы</h3>
               <div class="flex flex-wrap items-center gap-3">
                 ${seeds.map(c => `<button type="button" onclick="m3Set('accent','${c}')" class="m3sw ${P.accent === c ? 'on' : ''}" style="background:${c}"></button>`).join('')}
-                ${(window.__hg && window.__hg.isPremium()) ? `<input type="color" value="${P.accent}" onchange="m3Set('accent',this.value)" class="m3col" title="Свой цвет">` : `<button type="button" class="m3col lock" onclick="openPremium()" title="Любой цвет — в Premium">✦</button>`}
+                ${(window.__hg && window.__hg.isPremium()) ? `<input type="color" value="${P.accent}" onchange="m3Set('accent',this.value)" class="m3col" title="Свой цвет">` : `<button type="button" class="m3col lock" onclick="openPremium()" title="Любой цвет — в Premium"><svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1.5L9.75 6.25L14.5 8L9.75 9.75L8 14.5L6.25 9.75L1.5 8L6.25 6.25L8 1.5Z"/></svg></button>`}
               </div>
             </section>
             <section>
@@ -7127,7 +7124,7 @@ window.__hgSeekVoice = function(e, msgId) {
 html,body{font-family:'Roboto Flex','Roboto',system-ui,sans-serif!important;background:var(--md-s)!important;color:var(--md-os);letter-spacing:0!important;-webkit-font-smoothing:antialiased}
 .font-display{font-family:'Roboto Flex',system-ui,sans-serif!important;letter-spacing:-.01em!important;font-weight:600!important}
 ::selection{background:var(--md-pc)!important;color:var(--md-opc)!important}
-*{clip-path:none!important}
+*{clip-path:none!important;background-image:none!important}
 .custom-scroll::-webkit-scrollbar{width:8px;height:8px}.custom-scroll::-webkit-scrollbar-thumb{background:var(--md-olv)!important;border-radius:99px;border:2px solid transparent;background-clip:content-box}
 /* surfaces */
 #app{background:var(--md-s)!important;color:var(--md-os)!important}
@@ -7323,37 +7320,18 @@ div:has(>#messageInput){background:var(--md-s3)!important;border:0!important;bor
 #chatColorPop .cc-in{width:32px!important;height:32px;padding:0!important;border-radius:50%!important;overflow:hidden;cursor:pointer;background:transparent!important}
 #chatColorPop .cc-auto{margin-top:12px;width:100%;height:36px;border-radius:999px!important;background:var(--md-sc)!important;color:var(--md-osc)!important;font-size:13px;font-weight:500}
 
-/* mood ring */
-[data-mood]:not([data-mood=""]){box-shadow:0 0 0 2px var(--md-s1),0 0 0 4px var(--mood,transparent)}
-[data-mood="free"]{--mood:#4ade80}[data-mood="calm"]{--mood:#60a5fa}[data-mood="busy"]{--mood:#f87171}[data-mood="focus"]{--mood:#fbbf24}[data-mood="rest"]{--mood:#c084fc}
-#moodBtn{width:36px;height:36px;border-radius:999px!important;display:inline-flex;align-items:center;justify-content:center;background:transparent!important;flex:none}
-#moodBtn:hover{background:var(--md-s3)!important}#moodBtn .md-dot{width:16px;height:16px;border-radius:50%;box-shadow:0 0 0 2px var(--md-s1),0 0 0 4px color-mix(in srgb,currentColor 30%,transparent)}
-#moodPop{position:fixed;left:12px;bottom:72px;z-index:300;width:220px;padding:12px;border-radius:24px;background:var(--md-s3);box-shadow:var(--md-sh3);color:var(--md-os)}
-#moodPop .cc-t{font-size:13px;font-weight:500;color:var(--md-p);margin:2px 8px 8px}
-#moodPop button{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:14px!important;font-size:14px;background:transparent;color:var(--md-os);text-align:left}
-#moodPop button:hover{background:var(--md-s4)}#moodPop i{width:16px;height:16px;border-radius:50%;flex:none}
-/* peer time + night sheet */
-#peerLocalTime{font-size:12px;color:var(--md-osv);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#peerLocalTime.night{color:var(--md-p)}
-#nightSheet{position:fixed;inset:0;z-index:400;background:color-mix(in srgb,#000 45%,transparent);display:flex;align-items:center;justify-content:center;padding:16px}
-.ns-card{width:min(360px,100%);padding:24px;border-radius:28px;background:var(--md-s3);box-shadow:var(--md-sh3);color:var(--md-os);display:flex;flex-direction:column;gap:8px}
-.ns-t{font-size:20px;font-weight:600}.ns-s{font-size:14px;color:var(--md-osv);margin-bottom:12px}
-.ns-b{height:44px;border-radius:999px!important;font-size:14px;font-weight:500}
-.ns-b.f{background:var(--md-p)!important;color:var(--md-op)!important}.ns-b.t{background:var(--md-sc)!important;color:var(--md-osc)!important}.ns-b.o{background:transparent!important;border:1px solid var(--md-ol)!important;color:var(--md-os)!important}
-
 /* premium */
-.hg-prem-badge{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:linear-gradient(135deg,var(--md-p),#f0a)!important;color:#fff;font-size:11px;line-height:1;flex:none}
-[data-prem="1"]{box-shadow:0 0 0 2px var(--md-s1),0 0 0 4px var(--md-p)}
-.hg-pn{background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:pn 6s linear infinite}
-@keyframes pn{to{background-position:200% 0}}
-.hg-pn-aurora{background-image:linear-gradient(90deg,#7c4dff,#00e5ff,#7c4dff)}.hg-pn-sunset{background-image:linear-gradient(90deg,#ff7a18,#ff3d81,#ff7a18)}
-.hg-pn-ocean{background-image:linear-gradient(90deg,#00c6ff,#0072ff,#00c6ff)}.hg-pn-candy{background-image:linear-gradient(90deg,#ff9a9e,#a18cd1,#ff9a9e)}.hg-pn-gold{background-image:linear-gradient(90deg,#f6d365,#fda085,#f6d365)}
+.hg-prem-badge{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:var(--md-p)!important;color:var(--md-op)!important;flex:none}
+[data-prem="1"]{box-shadow:0 0 0 2px var(--md-s1),0 0 0 3px var(--md-p)}
+.hg-pn{font-weight:600}
+.hg-pn-aurora{color:#7c4dff!important}.hg-pn-sunset{color:#ff5722!important}
+.hg-pn-ocean{color:#0288d1!important}.hg-pn-candy{color:#ab47bc!important}.hg-pn-gold{color:#d4a017!important}
 .hg-pn-em{margin-left:4px}
 .adm-prem-b{padding:4px 10px;border-radius:999px!important;font-size:11px;font-weight:600;background:var(--md-sc)!important;color:var(--md-osc)!important;border:0!important}.adm-prem-b.off{background:var(--md-ec)!important;color:var(--md-oec)!important}
 #pmModal{position:fixed;inset:0;z-index:420;background:color-mix(in srgb,#000 45%,transparent);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
 .pm-card{width:min(420px,100%);padding:24px;border-radius:28px;background:var(--md-s3);box-shadow:var(--md-sh3);color:var(--md-os);display:flex;flex-direction:column;gap:12px}
 .pm-hero{display:flex;align-items:center;gap:14px;padding:14px;border-radius:20px;background:var(--md-pc);color:var(--md-opc)}
-.pm-star{width:48px;height:48px;border-radius:16px;background:linear-gradient(135deg,var(--md-p),#f0a);color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px}
+.pm-star{width:44px;height:44px;border-radius:14px;background:var(--md-p);color:var(--md-op);display:flex;align-items:center;justify-content:center}
 .pm-t{font-size:20px;font-weight:600}.pm-s{font-size:13px;opacity:.8}.pm-s.on{opacity:1;font-weight:600}
 .pm-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:14px}.pm-list li::before{content:'✓';margin-right:10px;color:var(--md-p);font-weight:700}
 .pm-h{font-size:13px;font-weight:500;color:var(--md-p);margin-top:6px}.pm-prev{padding:12px 16px;border-radius:16px;background:var(--md-s1);font-size:18px;font-weight:600}
@@ -7578,24 +7556,10 @@ function wrap(){if(!window.sendMessage||window.sendMessage.__w)return;orig=windo
  const w=function(){const inp=$('messageInput');const peer=H()&&H().peer();
   if(!bypass&&peer&&peer.tz&&inp&&inp.value.trim()&&night(peer.tz)){sheet(peer,()=>{bypass=true;try{orig.apply(window,[])}finally{bypass=false}});return}
   return orig.apply(this,arguments)};w.__w=1;window.sendMessage=w}
-/* header chip: peer local time + mood */
-function chip(){const st=$('chatHeaderStatus');if(!st)return;let c=$('peerLocalTime');
- if(!c){c=document.createElement('div');c.id='peerLocalTime';st.parentNode.insertBefore(c,st.nextSibling)}
- const peer=H()&&H().peer(),n=peer&&peer.tz&&tzNow(peer.tz);
- if(!n){c.style.display='none';return}
- const md=peer.mood&&MOODS[peer.mood];c.style.display='';c.className=night(peer.tz)?'night':'';
- c.textContent='Там '+n.txt+(night(peer.tz)?' · ночь':'')+(md?' · '+md[0]:'')}
-/* own timezone + mood picker */
+/* own timezone sync only */
 let tzSent=false;
-function mine(){const u=H()&&H().user();if(!u)return;const tz=Intl.DateTimeFormat().resolvedOptions().timeZone;if(!tzSent&&u.tz!==tz){tzSent=true;H().setTz(tz)}
- const bar=$('bottomProfileBar');if(!bar||$('moodBtn'))return;const b=document.createElement('button');b.id='moodBtn';b.type='button';b.title='Настроение';
- b.innerHTML='<span class="md-dot"></span>';bar.insertBefore(b,bar.lastElementChild);
- b.onclick=e=>{e.stopPropagation();const o=$('moodPop');if(o){o.remove();return}
-  const pop=document.createElement('div');pop.id='moodPop';pop.innerHTML='<div class="cc-t">Настроение</div>'+Object.entries(MOODS).map(([k,v])=>`<button type="button" data-k="${k}"><i style="background:${v[1]}"></i>${v[0]}</button>`).join('')+'<button type="button" data-k=""><i style="background:transparent;border:2px dashed var(--md-ol)"></i>Без кольца</button>';
-  document.body.appendChild(pop);pop.onclick=ev=>{const x=ev.target.closest('[data-k]');if(!x)return;H().setMood(x.dataset.k);pop.remove()};
-  setTimeout(()=>document.addEventListener('click',function f(ev){if(!pop.contains(ev.target)){pop.remove();document.removeEventListener('click',f)}}),0)}}
-function dot(){const u=H()&&H().user(),d=document.querySelector('#moodBtn .md-dot');if(d)d.style.background=(u&&u.mood&&MOODS[u.mood])?MOODS[u.mood][1]:'var(--md-ol)'}
-setInterval(()=>{wrap();chip();mine();dot()},1000);})();</script>
+function mine(){const u=H()&&H().user();if(!u)return;const tz=Intl.DateTimeFormat().resolvedOptions().timeZone;if(!tzSent&&u.tz!==tz){tzSent=true;H().setTz(tz)}}
+setInterval(()=>{wrap();mine()},1000);})();</script>
 <script id="premiumUi">(function(){
 const G=[['','Без стиля'],['aurora','Аврора'],['sunset','Закат'],['ocean','Океан'],['candy','Леденец'],['gold','Золото']];
 const EM=['✨','🔥','👑','💎','🚀','🌙'];
@@ -7605,7 +7569,7 @@ window.openPremium=function(){const old=$('pmModal');if(old)old.remove();
  const u=H()&&H().user()||{},b=u.badges||{},on=H()&&H().isPremium(),st=u.premiumStyle||{};let grad=st.grad||'',emoji=st.emoji||'';
  const status=on?(b.premiumUntil?'Активен до '+new Date(b.premiumUntil).toLocaleDateString('ru-RU'):'Активен навсегда'):'Не активен';
  const el=document.createElement('div');el.id='pmModal';
- el.innerHTML=`<div class="pm-card"><div class="pm-hero"><div class="pm-star">✦</div><div><div class="pm-t">Hyperchat Premium</div><div class="pm-s ${on?'on':''}">${status}</div></div></div>
+ el.innerHTML=`<div class="pm-card"><div class="pm-hero"><div class="pm-star"><svg class="w-6 h-6" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1.5L9.75 6.25L14.5 8L9.75 9.75L8 14.5L6.25 9.75L1.5 8L6.25 6.25L8 1.5Z"/></svg></div><div><div class="pm-t">Hyperchat Premium</div><div class="pm-s ${on?'on':''}">${status}</div></div></div>
  <ul class="pm-list"><li>Значок ✦ рядом с именем</li><li>Градиентное имя и эмодзи после него</li><li>Кольцо Premium вокруг аватарки</li><li>Свой цвет для каждого чата</li><li>Любой цвет темы приложения</li></ul>
  ${on?`<div class="pm-h">Оформление профиля</div><div id="pmPrev" class="pm-prev"></div>
  <div class="pm-row">${G.map(g=>`<button type="button" class="m3chip" data-g="${g[0]}">${g[1]}</button>`).join('')}</div>
@@ -7621,7 +7585,7 @@ window.openPremium=function(){const old=$('pmModal');if(old)old.remove();
   if(e.target.id==='pmSave'){H().saveStyle({grad,emoji});el.remove()}};
  const inp=$('pmEmoji');if(inp)inp.oninput=()=>{emoji=inp.value.trim();prev()}};
 function drawer(){const nav=document.querySelector('#mainDrawer nav');if(!nav||$('drawerPremium'))return;const f=nav.querySelector('button');if(!f)return;
- const b=document.createElement('button');b.id='drawerPremium';b.type='button';b.className=f.className.replace('hidden','');b.innerHTML='<span style="font-size:18px;width:20px;text-align:center">✦</span><span>Premium</span>';
+ const b=document.createElement('button');b.id='drawerPremium';b.type='button';b.className=f.className.replace('hidden','');b.innerHTML='<span class="inline-flex items-center justify-center w-5"><svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1.5L9.75 6.25L14.5 8L9.75 9.75L8 14.5L6.25 9.75L1.5 8L6.25 6.25L8 1.5Z"/></svg></span><span>Premium</span>';
  b.onclick=()=>{const d=$('mainDrawer');if(window.closeDrawer)window.closeDrawer();window.openPremium()};nav.insertBefore(b,nav.firstChild)}
 setInterval(drawer,1000);})();</script>
 
