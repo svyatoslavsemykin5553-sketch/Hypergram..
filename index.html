@@ -2675,11 +2675,12 @@
       const bg = hasImg ? 'bg-slate-800' : `bg-gradient-to-tr ${entity?.avatarColor || 'from-slate-500 to-slate-600'}`;
       const cls = `${baseClasses} overflow-hidden ${bg}`;
       const inner = avatarContent(entity?.avatarUrl, entity?.initials);
-      const mood = entity?.mood || ''; const sig = cls + '||' + inner + '||' + mood;
+      const mood = entity?.mood || ''; const prem = hgIsPremium(entity?.badges) ? '1' : ''; const sig = cls + '||' + inner + '||' + mood + prem;
       if (__domAttrCache.get(el) === sig) return;
       __domAttrCache.set(el, sig);
       el.className = cls;
       el.dataset.mood = mood;
+      el.dataset.prem = prem;
       el.innerHTML = inner;
     }
 
@@ -2697,7 +2698,7 @@
     function avatarBoxHtml(entity, sizeClasses, extraAttrs = '') {
       const hasImg = !!(entity?.avatarUrl && /^(data:image\/|https?:\/\/)/i.test(entity.avatarUrl));
       const bg = hasImg ? 'bg-slate-800' : `bg-gradient-to-tr ${entity?.avatarColor || 'from-slate-500 to-slate-600'}`;
-      return `<div ${extraAttrs} data-mood="${entity?.mood || ''}" class="${sizeClasses} overflow-hidden ${bg} flex items-center justify-center font-bold text-white flex-shrink-0">${avatarContent(entity?.avatarUrl, entity?.initials)}</div>`;
+      return `<div ${extraAttrs} data-mood="${entity?.mood || ''}" data-prem="${hgIsPremium(entity?.badges) ? 1 : ''}" class="${sizeClasses} overflow-hidden ${bg} flex items-center justify-center font-bold text-white flex-shrink-0">${avatarContent(entity?.avatarUrl, entity?.initials)}</div>`;
     }
 
     function formatTime(ts) {
@@ -2713,7 +2714,9 @@
       user: () => usersMap[currentUserId] || null,
       peer: () => { const c = chatsMap[activeChatId]; if (!c || c.type !== 'dm') return null; const id = (c.participants || []).find(i => i !== currentUserId); return id ? (usersMap[id] || null) : null; },
       setMood: m => dbUpdate('hg_users', currentUserId, { mood: m }),
-      setTz: tz => dbUpdate('hg_users', currentUserId, { tz })
+      setTz: tz => dbUpdate('hg_users', currentUserId, { tz }),
+      isPremium: () => hgIsPremium((usersMap[currentUserId] || {}).badges),
+      saveStyle: st => hgIsPremium((usersMap[currentUserId] || {}).badges) ? dbUpdate('hg_users', currentUserId, { premiumStyle: { grad: String(st.grad || '').slice(0, 12), emoji: String(st.emoji || '').slice(0, 4) } }) : Promise.resolve()
     };
     window.__sendMode = null;
     window.__takeSendMode = () => { const m = window.__sendMode; window.__sendMode = null; return m || {}; };
@@ -2746,11 +2749,25 @@
         .replace(/:ok:/g, '👍');
     }
 
+    function hgIsPremium(b) { return !!(b && b.premium && (!b.premiumUntil || b.premiumUntil > Date.now())); }
+    window.hgIsPremium = hgIsPremium;
+    function hgNameHtml(u) {
+      const n = escapeHtml(u.displayName || '');
+      if (!hgIsPremium(u.badges)) return n;
+      const st = u.premiumStyle || {};
+      const g = /^[a-z]{1,12}$/.test(st.grad || '') ? st.grad : '';
+      const em = String(st.emoji || '').slice(0, 4);
+      return (g ? `<span class="hg-pn hg-pn-${g}">${n}</span>` : n) + (em ? `<span class="hg-pn-em">${escapeHtml(em)}</span>` : '');
+    }
+
     function renderBadges(badges = {}, compact = false) {
       let html = '';
       const sz = compact ? 'w-3.5 h-3.5' : 'w-4 h-4';
       if (badges.verified) {
         html += `<span title="Верифицирован" class="inline-flex items-center flex-shrink-0"><svg class="${sz} text-sky-400" viewBox="0 0 24 24" fill="currentColor"><path d="M22.5 12.5c0-1.58-.875-2.95-2.148-3.6.154-.435.238-.905.238-1.4 0-2.21-1.71-3.998-3.818-3.998-.47 0-.92.084-1.336.25C14.818 2.415 13.51 1.5 12 1.5s-2.816.917-3.437 2.25c-.415-.165-.866-.25-1.336-.25-2.11 0-3.818 1.79-3.818 4 0 .494.083.964.237 1.4-1.272.65-2.147 2.018-2.147 3.6 0 1.495.782 2.798 1.942 3.486-.02.17-.032.34-.032.514 0 2.21 1.708 4 3.818 4 .47 0 .92-.086 1.335-.25.62 1.334 1.926 2.25 3.437 2.25 1.512 0 2.818-.916 3.437-2.25.415.163.865.248 1.336.248 2.11 0 3.818-1.79 3.818-4 0-.174-.012-.344-.033-.513 1.158-.687 1.943-1.99 1.943-3.484zm-6.616-3.334l-4.334 6.5c-.145.217-.382.334-.625.334-.143 0-.288-.04-.416-.126l-.115-.094-2.415-2.415c-.293-.293-.293-.768 0-1.06s.768-.294 1.06 0l1.77 1.767 3.825-5.74c.23-.345.696-.436 1.04-.207.346.23.44.696.21 1.04z"/></svg></span>`;
+      }
+      if (hgIsPremium(badges)) {
+        html += `<span title="Premium" class="hg-prem-badge">✦</span>`;
       }
       if (badges.scam) {
         html += `<span title="SCAM / Мошенник" class="px-1.5 py-0.2 rounded text-[9px] font-extrabold bg-red-500/20 text-red-500 border border-red-500/40 uppercase flex-shrink-0">SCAM</span>`;
@@ -4185,7 +4202,7 @@
                 ${avatarBoxHtml(author, 'w-10 h-10 rounded-full text-xs')}
                 <div class="min-w-0">
                   <div class="flex items-center gap-1 flex-wrap">
-                    <span class="text-sm font-bold truncate group-hover:underline">${escapeHtml(author.displayName)}</span>
+                    <span class="text-sm font-bold truncate group-hover:underline">${hgNameHtml(author)}</span>
                     ${renderBadges(author.badges, true)}
                     ${author.customTitle ? `<span class="text-[10px] px-1.5 py-0.2 rounded hg-accent-soft hg-accent-text font-semibold">${escapeHtml(author.customTitle)}</span>` : ''}
                   </div>
@@ -4602,7 +4619,7 @@
               </div>
               <div class="min-w-0 flex-1">
                 <div class="flex items-baseline gap-1.5 flex-wrap leading-tight mb-0.5">
-                  <span onclick="openUserProfile('${sender.id}')" class="text-[15px] font-semibold cursor-pointer hover:underline ${isOut ? 'text-white' : 'text-slate-900 dark:text-white'}">${escapeHtml(headerName)}</span>
+                  <span onclick="openUserProfile('${sender.id}')" class="text-[15px] font-semibold cursor-pointer hover:underline ${isOut ? 'text-white' : 'text-slate-900 dark:text-white'}">${(chat.type !== 'channel' && sender && sender.badges) ? hgNameHtml({ displayName: headerName, badges: sender.badges, premiumStyle: sender.premiumStyle }) : escapeHtml(headerName)}</span>
                   ${renderBadges(headerBadges, true)}
                   ${(chat.type !== 'channel' && sender.customTitle) ? `<span class="text-[10px] px-1.5 py-0.2 rounded hg-accent-soft hg-accent-text font-bold uppercase tracking-wide">${escapeHtml(sender.customTitle)}</span>` : ''}
                   ${headerTime ? `<span class="text-[11px] text-slate-400 dark:text-[#949ba4] font-medium ml-0.5">${headerTime}</span>` : ''}
@@ -5734,7 +5751,7 @@ window.__hgSeekVoice = function(e, msgId) {
               <h3 class="m3h">Цвет темы</h3>
               <div class="flex flex-wrap items-center gap-3">
                 ${seeds.map(c => `<button type="button" onclick="m3Set('accent','${c}')" class="m3sw ${P.accent === c ? 'on' : ''}" style="background:${c}"></button>`).join('')}
-                <input type="color" value="${P.accent}" onchange="m3Set('accent',this.value)" class="m3col" title="Свой цвет">
+                ${(window.__hg && window.__hg.isPremium()) ? `<input type="color" value="${P.accent}" onchange="m3Set('accent',this.value)" class="m3col" title="Свой цвет">` : `<button type="button" class="m3col lock" onclick="openPremium()" title="Любой цвет — в Premium">✦</button>`}
               </div>
             </section>
             <section>
@@ -6250,6 +6267,14 @@ window.__hgSeekVoice = function(e, msgId) {
                   <button onclick="adminToggleBadge('${u.id}','scam')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${b.scam ? 'bg-red-500 text-white border-red-500' : 'border-slate-300 dark:border-[#403b36]'}">⚠️ SCAM</button>
                 </div>
 
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-[11px] font-semibold ${hgIsPremium(b) ? 'hg-accent-text' : ''}">✦ Premium${hgIsPremium(b) ? (b.premiumUntil ? ' до ' + new Date(b.premiumUntil).toLocaleDateString('ru-RU') : ' навсегда') : ''}</span>
+                  <button onclick="adminSetPremium('${u.id}',30)" class="adm-prem-b">+30 дней</button>
+                  <button onclick="adminSetPremium('${u.id}',365)" class="adm-prem-b">+1 год</button>
+                  <button onclick="adminSetPremium('${u.id}',0)" class="adm-prem-b">Навсегда</button>
+                  <button onclick="adminSetPremium('${u.id}',-1)" class="adm-prem-b off">Снять</button>
+                </div>
+
                 <div class="flex gap-2">
                   <input id="title_${u.id}" type="text" value="${escapeHtml(u.customTitle || '')}" placeholder="Кастомный титул (например: VIP Партнер)" class="flex-1 px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-[#1a1917] border border-slate-200 dark:border-[#36322e] focus:outline-none" />
                   <button onclick="adminSaveTitle('${u.id}')" class="px-3 py-1.5 rounded-xl hg-accent-bg text-white text-xs font-semibold">ОК</button>
@@ -6272,6 +6297,19 @@ window.__hgSeekVoice = function(e, msgId) {
       badges[badgeKey] = !badges[badgeKey];
       await dbUpdate('hg_chats', chatId, { badges });
       showToast('Значок чата обновлён', 'success');
+    };
+
+    window.adminSetPremium = async function(userId, days) {
+      if (!isAdmin() || !usersMap[userId]) return;
+      const badges = { ...(usersMap[userId].badges || {}) };
+      if (days === -1) { delete badges.premium; delete badges.premiumUntil; }
+      else {
+        badges.premium = true;
+        const base = (badges.premiumUntil && badges.premiumUntil > Date.now()) ? badges.premiumUntil : Date.now();
+        badges.premiumUntil = days === 0 ? 0 : base + days * 86400000;
+      }
+      await dbUpdate('hg_users', userId, { badges });
+      showToast(days === -1 ? 'Premium снят' : 'Premium выдан', 'success');
     };
 
     window.adminToggleBadge = async function(userId, badgeKey) {
@@ -6811,6 +6849,27 @@ div:has(>#messageInput){background:var(--md-s3)!important;border:0!important;bor
 .ns-t{font-size:20px;font-weight:600}.ns-s{font-size:14px;color:var(--md-osv);margin-bottom:12px}
 .ns-b{height:44px;border-radius:999px!important;font-size:14px;font-weight:500}
 .ns-b.f{background:var(--md-p)!important;color:var(--md-op)!important}.ns-b.t{background:var(--md-sc)!important;color:var(--md-osc)!important}.ns-b.o{background:transparent!important;border:1px solid var(--md-ol)!important;color:var(--md-os)!important}
+
+/* premium */
+.hg-prem-badge{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:linear-gradient(135deg,var(--md-p),#f0a)!important;color:#fff;font-size:11px;line-height:1;flex:none}
+[data-prem="1"]{box-shadow:0 0 0 2px var(--md-s1),0 0 0 4px var(--md-p)}
+.hg-pn{background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:pn 6s linear infinite}
+@keyframes pn{to{background-position:200% 0}}
+.hg-pn-aurora{background-image:linear-gradient(90deg,#7c4dff,#00e5ff,#7c4dff)}.hg-pn-sunset{background-image:linear-gradient(90deg,#ff7a18,#ff3d81,#ff7a18)}
+.hg-pn-ocean{background-image:linear-gradient(90deg,#00c6ff,#0072ff,#00c6ff)}.hg-pn-candy{background-image:linear-gradient(90deg,#ff9a9e,#a18cd1,#ff9a9e)}.hg-pn-gold{background-image:linear-gradient(90deg,#f6d365,#fda085,#f6d365)}
+.hg-pn-em{margin-left:4px}
+.adm-prem-b{padding:4px 10px;border-radius:999px!important;font-size:11px;font-weight:600;background:var(--md-sc)!important;color:var(--md-osc)!important;border:0!important}.adm-prem-b.off{background:var(--md-ec)!important;color:var(--md-oec)!important}
+#pmModal{position:fixed;inset:0;z-index:420;background:color-mix(in srgb,#000 45%,transparent);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+.pm-card{width:min(420px,100%);padding:24px;border-radius:28px;background:var(--md-s3);box-shadow:var(--md-sh3);color:var(--md-os);display:flex;flex-direction:column;gap:12px}
+.pm-hero{display:flex;align-items:center;gap:14px;padding:14px;border-radius:20px;background:var(--md-pc);color:var(--md-opc)}
+.pm-star{width:48px;height:48px;border-radius:16px;background:linear-gradient(135deg,var(--md-p),#f0a);color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px}
+.pm-t{font-size:20px;font-weight:600}.pm-s{font-size:13px;opacity:.8}.pm-s.on{opacity:1;font-weight:600}
+.pm-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:14px}.pm-list li::before{content:'✓';margin-right:10px;color:var(--md-p);font-weight:700}
+.pm-h{font-size:13px;font-weight:500;color:var(--md-p);margin-top:6px}.pm-prev{padding:12px 16px;border-radius:16px;background:var(--md-s1);font-size:18px;font-weight:600}
+.pm-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.pm-em{width:40px;height:40px;border-radius:12px!important;background:var(--md-s4)!important;font-size:20px}
+.pm-in{width:84px!important;height:40px;text-align:center}.pm-note{padding:14px;border-radius:16px;background:var(--md-s1);font-size:14px;color:var(--md-osv)}
+.m3col.lock{display:inline-flex;align-items:center;justify-content:center;background:var(--md-sc)!important;color:var(--md-osc)!important;font-size:18px}
+#chatColorPop .cc-lock{font-size:13px;color:var(--md-osv);margin-bottom:10px}#chatColorPop .cc-pm{width:100%;height:36px;border-radius:999px!important;background:var(--md-p)!important;color:var(--md-op)!important;font-size:13px;font-weight:500}
 </style>
 
   <script id="dcAddon">(function(){
@@ -6985,7 +7044,7 @@ const SW=['#6750a4','#006a6a','#0b6bcb','#386a20','#a8452a','#984061','#7d5700',
 const hex=(h,s,l)=>{const a=s*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12,c=l-a*Math.max(Math.min(k-3,9-k,1),-1);return Math.round(255*c).toString(16).padStart(2,'0')};return'#'+f(0)+f(8)+f(4)};
 const hue=id=>{let h=5381;for(const ch of String(id))h=((h<<5)+h+ch.charCodeAt(0))>>>0;return h%360};
 const get=id=>{try{return localStorage.getItem('hg_chat_color_'+id)}catch(e){return null}};
-const seedFor=id=>get(id)||hex(hue(id),.6,.5);
+const seedFor=id=>((window.__hg&&window.__hg.isPremium&&window.__hg.isPremium())&&get(id))||hex(hue(id),.6,.5);
 let last='',area=null;
 function ensureUi(){const hd=document.querySelector('#activeChatContainer>header');if(!hd||document.getElementById('chatColorBtn'))return;
  if(getComputedStyle(hd).position==='static')hd.style.position='relative';
@@ -6994,8 +7053,8 @@ function ensureUi(){const hd=document.querySelector('#activeChatContainer>header
  const side=hd.lastElementChild&&hd.lastElementChild.tagName==='DIV'?hd.lastElementChild:hd;side.insertBefore(b,side.firstChild);
  b.onclick=e=>{e.stopPropagation();const old=document.getElementById('chatColorPop');if(old){old.remove();return}
   const id=window.activeChatId,pop=document.createElement('div');pop.id='chatColorPop';
-  pop.innerHTML='<div class="cc-t">Цвет этого чата</div><div class="cc-row">'+SW.map(c=>`<button type="button" class="cc-dot" data-c="${c}" style="background:${c}"></button>`).join('')+'<input type="color" class="cc-in" value="'+seedFor(id)+'"></div><button type="button" class="cc-auto">Авто</button>';
-  hd.appendChild(pop);
+  pop.innerHTML=(window.__hg&&window.__hg.isPremium&&window.__hg.isPremium())?'<div class="cc-t">Цвет этого чата</div><div class="cc-row">'+SW.map(c=>`<button type="button" class="cc-dot" data-c="${c}" style="background:${c}"></button>`).join('')+'<input type="color" class="cc-in" value="'+seedFor(id)+'"></div><button type="button" class="cc-auto">Авто</button>':'<div class="cc-t">Цвет этого чата</div><div class="cc-lock">✦ Свой цвет для каждого чата — в Premium</div><button type="button" class="cc-pm">Что даёт Premium</button><input class="cc-in" type="hidden"><button type="button" class="cc-auto" style="display:none">Авто</button>';
+  hd.appendChild(pop);pop.querySelectorAll('.cc-pm').forEach(x=>x.onclick=()=>{pop.remove();window.openPremium&&window.openPremium()});
   const set=c=>{try{c?localStorage.setItem('hg_chat_color_'+id,c):localStorage.removeItem('hg_chat_color_'+id)}catch(e){}tick();};
   pop.querySelectorAll('.cc-dot').forEach(d=>d.onclick=()=>set(d.dataset.c));
   pop.querySelector('.cc-in').onchange=e=>set(e.target.value);pop.querySelector('.cc-auto').onclick=()=>{set(null);pop.remove()};
@@ -7046,5 +7105,33 @@ function mine(){const u=H()&&H().user();if(!u)return;const tz=Intl.DateTimeForma
   setTimeout(()=>document.addEventListener('click',function f(ev){if(!pop.contains(ev.target)){pop.remove();document.removeEventListener('click',f)}}),0)}}
 function dot(){const u=H()&&H().user(),d=document.querySelector('#moodBtn .md-dot');if(d)d.style.background=(u&&u.mood&&MOODS[u.mood])?MOODS[u.mood][1]:'var(--md-ol)'}
 setInterval(()=>{wrap();chip();mine();dot()},1000);})();</script>
+<script id="premiumUi">(function(){
+const G=[['','Без стиля'],['aurora','Аврора'],['sunset','Закат'],['ocean','Океан'],['candy','Леденец'],['gold','Золото']];
+const EM=['✨','🔥','👑','💎','🚀','🌙'];
+const $=id=>document.getElementById(id),H=()=>window.__hg;
+const esc=t=>String(t).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
+window.openPremium=function(){const old=$('pmModal');if(old)old.remove();
+ const u=H()&&H().user()||{},b=u.badges||{},on=H()&&H().isPremium(),st=u.premiumStyle||{};let grad=st.grad||'',emoji=st.emoji||'';
+ const status=on?(b.premiumUntil?'Активен до '+new Date(b.premiumUntil).toLocaleDateString('ru-RU'):'Активен навсегда'):'Не активен';
+ const el=document.createElement('div');el.id='pmModal';
+ el.innerHTML=`<div class="pm-card"><div class="pm-hero"><div class="pm-star">✦</div><div><div class="pm-t">Hyperchat Premium</div><div class="pm-s ${on?'on':''}">${status}</div></div></div>
+ <ul class="pm-list"><li>Значок ✦ рядом с именем</li><li>Градиентное имя и эмодзи после него</li><li>Кольцо Premium вокруг аватарки</li><li>Свой цвет для каждого чата</li><li>Любой цвет темы приложения</li></ul>
+ ${on?`<div class="pm-h">Оформление профиля</div><div id="pmPrev" class="pm-prev"></div>
+ <div class="pm-row">${G.map(g=>`<button type="button" class="m3chip" data-g="${g[0]}">${g[1]}</button>`).join('')}</div>
+ <div class="pm-row">${EM.map(e=>`<button type="button" class="pm-em" data-e="${e}">${e}</button>`).join('')}<input id="pmEmoji" class="pm-in" maxlength="4" placeholder="свой" value="${esc(emoji)}"></div>
+ <button type="button" id="pmSave" class="ns-b f" style="width:100%">Сохранить</button>`:`<div class="pm-note">Premium пока выдаёт администратор. Напиши ему, если хочешь попробовать.</div>`}
+ <button type="button" id="pmClose" class="ns-b o" style="width:100%;margin-top:8px">Закрыть</button></div>`;
+ document.body.appendChild(el);
+ const prev=()=>{const p=$('pmPrev');if(!p)return;p.innerHTML=`<span class="${grad?'hg-pn hg-pn-'+grad:''}">${esc(u.displayName||'Имя')}</span>${emoji?`<span class="hg-pn-em">${esc(emoji)}</span>`:''}`;
+  el.querySelectorAll('[data-g]').forEach(x=>x.classList.toggle('on',x.dataset.g===grad))};prev();
+ el.onclick=e=>{if(e.target===el||e.target.id==='pmClose')return el.remove();
+  const g=e.target.closest('[data-g]');if(g){grad=g.dataset.g;prev()}
+  const m=e.target.closest('[data-e]');if(m){emoji=m.dataset.e;$('pmEmoji').value=emoji;prev()}
+  if(e.target.id==='pmSave'){H().saveStyle({grad,emoji});el.remove()}};
+ const inp=$('pmEmoji');if(inp)inp.oninput=()=>{emoji=inp.value.trim();prev()}};
+function drawer(){const nav=document.querySelector('#mainDrawer nav');if(!nav||$('drawerPremium'))return;const f=nav.querySelector('button');if(!f)return;
+ const b=document.createElement('button');b.id='drawerPremium';b.type='button';b.className=f.className.replace('hidden','');b.innerHTML='<span style="font-size:18px;width:20px;text-align:center">✦</span><span>Premium</span>';
+ b.onclick=()=>{const d=$('mainDrawer');if(window.closeDrawer)window.closeDrawer();window.openPremium()};nav.insertBefore(b,nav.firstChild)}
+setInterval(drawer,1000);})();</script>
 </body>
 </html>
