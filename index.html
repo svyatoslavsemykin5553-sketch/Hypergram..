@@ -1037,14 +1037,6 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
         </div>
       </div>
       <div class="flex items-center gap-2">
-        <div id="callRecIndicator" class="hidden hg-call-rec-pill" title="Идёт запись звонка">
-          <span class="hg-call-rec-dot"></span>
-          <span class="hg-call-rec-label">REC</span>
-          <span id="callRecTimer" class="hg-call-rec-time">00:00</span>
-          <div class="hg-call-rec-eq">
-            <span></span><span></span><span></span><span></span><span></span>
-          </div>
-        </div>
         <span id="callDiagBadge" title="Диагностика WebRTC" class="px-2 py-1 rounded-lg text-[10px] font-mono bg-white/5 text-[#949ba4] border border-white/10">ICE: 0 | SIG: init</span>
         <span id="callModeBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-400">Звонок</span>
       </div>
@@ -1073,7 +1065,6 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
       <button id="callBtnMute" onclick="toggleCallMute()" title="Микрофон" class="hidden w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-[#2b2d31] hover:bg-[#383a40] text-white text-xl flex items-center justify-center transition">🎤</button>
       <button id="callBtnCam" onclick="toggleCallCamera()" title="Камера" class="hidden w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-[#2b2d31] hover:bg-[#383a40] text-white text-xl flex items-center justify-center transition">📹</button>
       <button id="callBtnScreen" onclick="toggleCallScreenShare()" title="Демонстрация экрана" class="hidden w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-[#2b2d31] hover:bg-[#383a40] text-white text-xl flex items-center justify-center transition">🖥️</button>
-      <button id="callBtnRecord" onclick="toggleCallRecording()" title="Запись звонка" class="hidden w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-[#2b2d31] hover:bg-[#383a40] text-white text-xl flex items-center justify-center transition">⏺️</button>
       <button id="callBtnAccept" onclick="acceptCall(false)" title="Ответить (аудио)" class="hidden w-14 h-14 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white text-xl flex items-center justify-center transition">📞</button>
       <button id="callBtnAcceptVideo" onclick="acceptCall(true)" title="Ответить с видео" class="hidden w-14 h-14 rounded-full bg-sky-500 hover:bg-sky-600 text-white text-xl flex items-center justify-center transition">📹</button>
       <button onclick="endCall()" title="Завершить звонок" class="w-14 h-14 rounded-full bg-red-600 hover:bg-red-700 text-white text-xl flex items-center justify-center transition">✕</button>
@@ -3381,8 +3372,6 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
       document.getElementById('callBtnMute').classList.toggle('hidden', !inCall);
       document.getElementById('callBtnCam').classList.toggle('hidden', !inCall);
       document.getElementById('callBtnScreen').classList.toggle('hidden', !inCall);
-      const recBtn = document.getElementById('callBtnRecord');
-      if (recBtn) recBtn.classList.toggle('hidden', !inCall);
     }
 
     function updateLocalVideoBox(stream, labelText) {
@@ -3555,7 +3544,6 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
       const c = call;
       call = null;
       stopRing();
-      if (window.stopCallRecordingIfActive) window.stopCallRecordingIfActive(true);
       document.getElementById('callOverlay').classList.add('hidden');
       document.getElementById('callAudio').srcObject = null;
       updateLocalVideoBox(null);
@@ -7471,750 +7459,287 @@ window.__m3=m3;m3();document.addEventListener('DOMContentLoaded',()=>m3());})();
 <script id="m3Set">(function(){const g=()=>{try{return JSON.parse(localStorage.getItem('dc_prefs'))||{}}catch(e){return{}}},w=p=>localStorage.setItem('dc_prefs',JSON.stringify(p));
 window.m3Set=function(k,v){const p=g();p[k]=v;w(p);if(k==='theme'&&window.setSetting)window.setSetting('theme',v==='light'?'light':'dark');if(window.openSettingsModal)window.openSettingsModal('appearance')};
 window.m3Font=function(v){const p=g();p.font=+v;w(p);document.documentElement.style.setProperty('--hg-msg-font',v+'px');const e=document.getElementById('m3fv');if(e)e.textContent=v}})();</script>
+<script id="chatTheme">(function(){
+const KEYS=['p','op','pc','opc','sc','osc','s','s0','s1','s2','s3','s4','os','osv','ol','olv','er','ec','oec','is','ios'];
+try{KEYS.forEach(k=>CSS.registerProperty({name:'--md-'+k,syntax:'<color>',inherits:true,initialValue:'#000'}))}catch(e){}
+const SW=['#6750a4','#006a6a','#0b6bcb','#386a20','#a8452a','#984061','#7d5700','#b3261e'];
+const hex=(h,s,l)=>{const a=s*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12,c=l-a*Math.max(Math.min(k-3,9-k,1),-1);return Math.round(255*c).toString(16).padStart(2,'0')};return'#'+f(0)+f(8)+f(4)};
+const hue=id=>{let h=5381;for(const ch of String(id))h=((h<<5)+h+ch.charCodeAt(0))>>>0;return h%360};
+const get=id=>{try{return localStorage.getItem('hg_chat_color_'+id)}catch(e){return null}};
+const seedFor=id=>((window.__hg&&window.__hg.isPremium&&window.__hg.isPremium())&&get(id))||hex(hue(id),.6,.5);
+let last='',area=null;
+function ensureUi(){const hd=document.querySelector('#activeChatContainer>header');if(!hd||document.getElementById('chatColorBtn'))return;
+ if(getComputedStyle(hd).position==='static')hd.style.position='relative';
+ const b=document.createElement('button');b.id='chatColorBtn';b.type='button';b.title='Цвет чата';
+ b.innerHTML='<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3a9 9 0 100 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4a3.6 3.6 0 003.6-3.6C21 6.8 17 3 12 3z"/><circle cx="7.5" cy="11" r="1" fill="currentColor"/><circle cx="10.5" cy="7" r="1" fill="currentColor"/><circle cx="15" cy="7.5" r="1" fill="currentColor"/></svg>';
+ const side=hd.lastElementChild&&hd.lastElementChild.tagName==='DIV'?hd.lastElementChild:hd;side.insertBefore(b,side.firstChild);
+ b.onclick=e=>{e.stopPropagation();const old=document.getElementById('chatColorPop');if(old){old.remove();return}
+  const id=window.activeChatId,pop=document.createElement('div');pop.id='chatColorPop';
+  pop.innerHTML=(window.__hg&&window.__hg.isPremium&&window.__hg.isPremium())?'<div class="cc-t">Цвет этого чата</div><div class="cc-row">'+SW.map(c=>`<button type="button" class="cc-dot" data-c="${c}" style="background:${c}"></button>`).join('')+'<input type="color" class="cc-in" value="'+seedFor(id)+'"></div><button type="button" class="cc-auto">Авто</button>':'<div class="cc-t">Цвет этого чата</div><div class="cc-lock">✦ Свой цвет для каждого чата — в Premium</div><button type="button" class="cc-pm">Что даёт Premium</button><input class="cc-in" type="hidden"><button type="button" class="cc-auto" style="display:none">Авто</button>';
+  hd.appendChild(pop);pop.querySelectorAll('.cc-pm').forEach(x=>x.onclick=()=>{pop.remove();window.openPremium&&window.openPremium()});
+  const set=c=>{try{c?localStorage.setItem('hg_chat_color_'+id,c):localStorage.removeItem('hg_chat_color_'+id)}catch(e){}tick();};
+  pop.querySelectorAll('.cc-dot').forEach(d=>d.onclick=()=>set(d.dataset.c));
+  pop.querySelector('.cc-in').onchange=e=>set(e.target.value);pop.querySelector('.cc-auto').onclick=()=>{set(null);pop.remove()};
+  setTimeout(()=>document.addEventListener('click',function f(ev){if(!pop.contains(ev.target)){pop.remove();document.removeEventListener('click',f)}}),0)}}
+function tick(){area=area||document.getElementById('chatArea');if(!area||!window.__m3)return;
+ const cont=document.getElementById('activeChatContainer'),id=cont&&cont.offsetParent!==null?window.activeChatId:'';
+ if(id)ensureUi();
+ const key=id?id+'|'+seedFor(id)+'|'+(localStorage.getItem('dc_prefs')||'')+'|'+document.documentElement.className:'';
+ if(key===last)return;last=key;
+ if(!id){area.style.transition='';KEYS.forEach(k=>area.style.removeProperty('--md-'+k));['--hg-accent','--hg-accent-hover','--hg-accent-soft'].forEach(k=>area.style.removeProperty(k));return}
+ area.style.transition=KEYS.map(k=>'--md-'+k+' .5s ease').join(',');window.__m3(area,seedFor(id))}
+setInterval(tick,300);})();</script>
+<script id="softDelivery">(function(){
+const MOODS={free:['На связи','#4ade80'],calm:['Спокойно','#60a5fa'],busy:['Занят','#f87171'],focus:['В фокусе','#fbbf24'],rest:['Отдыхаю','#c084fc']};
+const $=id=>document.getElementById(id),H=()=>window.__hg;
+const tzNow=tz=>{try{const p=new Intl.DateTimeFormat('ru-RU',{timeZone:tz,hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date());const g=t=>+p.find(x=>x.type===t).value%24;return{h:g('hour'),m:g('minute'),txt:String(g('hour')).padStart(2,'0')+':'+String(g('minute')).padStart(2,'0')}}catch(e){return null}};
+const night=tz=>{const n=tz&&tzNow(tz);return !!n&&(n.h>=23||n.h<7)};
+function next8(tz){let t=Math.ceil(Date.now()/300000)*300000;for(let i=0;i<400;i++,t+=300000){const p=new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date(t));const h=+p.find(x=>x.type==='hour').value%24,m=+p.find(x=>x.type==='minute').value;if(h===8&&m===0)return t}return Date.now()+36e5}
+/* send gate */
+function sheet(peer,go){const old=$('nightSheet');if(old)old.remove();const el=document.createElement('div');el.id='nightSheet';
+ const name=(peer.displayName||'Собеседник').replace(/[<>&]/g,''),n=tzNow(peer.tz);
+ el.innerHTML=`<div class="ns-card"><div class="ns-t">У ${name} сейчас ${n.txt}</div><div class="ns-s">Похоже, ночь. Как доставить сообщение?</div><button class="ns-b f" data-m="at8">Доставить в 08:00</button><button class="ns-b t" data-m="quiet">Доставить тихо</button><button class="ns-b o" data-m="now">Отправить как обычно</button></div>`;
+ document.body.appendChild(el);
+ el.onclick=e=>{const b=e.target.closest('[data-m]');if(!b&&e.target!==el)return;el.remove();if(!b)return;const m=b.dataset.m;
+  if(m==='quiet')window.__sendMode={quiet:true};
+  if(m==='at8')window.__sendMode={quiet:true,deliverAt:next8(peer.tz)};
+  go()}}
+let orig=null,bypass=false;
+function wrap(){if(!window.sendMessage||window.sendMessage.__w)return;orig=window.sendMessage;
+ const w=function(){const inp=$('messageInput');const peer=H()&&H().peer();
+  if(!bypass&&peer&&peer.tz&&inp&&inp.value.trim()&&night(peer.tz)){sheet(peer,()=>{bypass=true;try{orig.apply(window,[])}finally{bypass=false}});return}
+  return orig.apply(this,arguments)};w.__w=1;window.sendMessage=w}
+/* header chip: peer local time + mood */
+function chip(){const st=$('chatHeaderStatus');if(!st)return;let c=$('peerLocalTime');
+ if(!c){c=document.createElement('div');c.id='peerLocalTime';st.parentNode.insertBefore(c,st.nextSibling)}
+ const peer=H()&&H().peer(),n=peer&&peer.tz&&tzNow(peer.tz);
+ if(!n){c.style.display='none';return}
+ const md=peer.mood&&MOODS[peer.mood];c.style.display='';c.className=night(peer.tz)?'night':'';
+ c.textContent='Там '+n.txt+(night(peer.tz)?' · ночь':'')+(md?' · '+md[0]:'')}
+/* own timezone + mood picker */
+let tzSent=false;
+function mine(){const u=H()&&H().user();if(!u)return;const tz=Intl.DateTimeFormat().resolvedOptions().timeZone;if(!tzSent&&u.tz!==tz){tzSent=true;H().setTz(tz)}
+ const bar=$('bottomProfileBar');if(!bar||$('moodBtn'))return;const b=document.createElement('button');b.id='moodBtn';b.type='button';b.title='Настроение';
+ b.innerHTML='<span class="md-dot"></span>';bar.insertBefore(b,bar.lastElementChild);
+ b.onclick=e=>{e.stopPropagation();const o=$('moodPop');if(o){o.remove();return}
+  const pop=document.createElement('div');pop.id='moodPop';pop.innerHTML='<div class="cc-t">Настроение</div>'+Object.entries(MOODS).map(([k,v])=>`<button type="button" data-k="${k}"><i style="background:${v[1]}"></i>${v[0]}</button>`).join('')+'<button type="button" data-k=""><i style="background:transparent;border:2px dashed var(--md-ol)"></i>Без кольца</button>';
+  document.body.appendChild(pop);pop.onclick=ev=>{const x=ev.target.closest('[data-k]');if(!x)return;H().setMood(x.dataset.k);pop.remove()};
+  setTimeout(()=>document.addEventListener('click',function f(ev){if(!pop.contains(ev.target)){pop.remove();document.removeEventListener('click',f)}}),0)}}
+function dot(){const u=H()&&H().user(),d=document.querySelector('#moodBtn .md-dot');if(d)d.style.background=(u&&u.mood&&MOODS[u.mood])?MOODS[u.mood][1]:'var(--md-ol)'}
+setInterval(()=>{wrap();chip();mine();dot()},1000);})();</script>
+<script id="premiumUi">(function(){
+const G=[['','Без стиля'],['aurora','Аврора'],['sunset','Закат'],['ocean','Океан'],['candy','Леденец'],['gold','Золото']];
+const EM=['✨','🔥','👑','💎','🚀','🌙'];
+const $=id=>document.getElementById(id),H=()=>window.__hg;
+const esc=t=>String(t).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
+window.openPremium=function(){const old=$('pmModal');if(old)old.remove();
+ const u=H()&&H().user()||{},b=u.badges||{},on=H()&&H().isPremium(),st=u.premiumStyle||{};let grad=st.grad||'',emoji=st.emoji||'';
+ const status=on?(b.premiumUntil?'Активен до '+new Date(b.premiumUntil).toLocaleDateString('ru-RU'):'Активен навсегда'):'Не активен';
+ const el=document.createElement('div');el.id='pmModal';
+ el.innerHTML=`<div class="pm-card"><div class="pm-hero"><div class="pm-star">✦</div><div><div class="pm-t">Hyperchat Premium</div><div class="pm-s ${on?'on':''}">${status}</div></div></div>
+ <ul class="pm-list"><li>Значок ✦ рядом с именем</li><li>Градиентное имя и эмодзи после него</li><li>Кольцо Premium вокруг аватарки</li><li>Свой цвет для каждого чата</li><li>Любой цвет темы приложения</li></ul>
+ ${on?`<div class="pm-h">Оформление профиля</div><div id="pmPrev" class="pm-prev"></div>
+ <div class="pm-row">${G.map(g=>`<button type="button" class="m3chip" data-g="${g[0]}">${g[1]}</button>`).join('')}</div>
+ <div class="pm-row">${EM.map(e=>`<button type="button" class="pm-em" data-e="${e}">${e}</button>`).join('')}<input id="pmEmoji" class="pm-in" maxlength="4" placeholder="свой" value="${esc(emoji)}"></div>
+ <button type="button" id="pmSave" class="ns-b f" style="width:100%">Сохранить</button>`:`<div class="pm-note">Premium пока выдаёт администратор. Напиши ему, если хочешь попробовать.</div>`}
+ <button type="button" id="pmClose" class="ns-b o" style="width:100%;margin-top:8px">Закрыть</button></div>`;
+ document.body.appendChild(el);
+ const prev=()=>{const p=$('pmPrev');if(!p)return;p.innerHTML=`<span class="${grad?'hg-pn hg-pn-'+grad:''}">${esc(u.displayName||'Имя')}</span>${emoji?`<span class="hg-pn-em">${esc(emoji)}</span>`:''}`;
+  el.querySelectorAll('[data-g]').forEach(x=>x.classList.toggle('on',x.dataset.g===grad))};prev();
+ el.onclick=e=>{if(e.target===el||e.target.id==='pmClose')return el.remove();
+  const g=e.target.closest('[data-g]');if(g){grad=g.dataset.g;prev()}
+  const m=e.target.closest('[data-e]');if(m){emoji=m.dataset.e;$('pmEmoji').value=emoji;prev()}
+  if(e.target.id==='pmSave'){H().saveStyle({grad,emoji});el.remove()}};
+ const inp=$('pmEmoji');if(inp)inp.oninput=()=>{emoji=inp.value.trim();prev()}};
+function drawer(){const nav=document.querySelector('#mainDrawer nav');if(!nav||$('drawerPremium'))return;const f=nav.querySelector('button');if(!f)return;
+ const b=document.createElement('button');b.id='drawerPremium';b.type='button';b.className=f.className.replace('hidden','');b.innerHTML='<span style="font-size:18px;width:20px;text-align:center">✦</span><span>Premium</span>';
+ b.onclick=()=>{const d=$('mainDrawer');if(window.closeDrawer)window.closeDrawer();window.openPremium()};nav.insertBefore(b,nav.firstChild)}
+setInterval(drawer,1000);})();</script>
 
+<style id="hgWebExpressiveAnim">
+  @keyframes hgBackdropFade {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  @keyframes hgModalSpring {
+    0%   { opacity: 0; transform: translateY(18px) scale(0.93); }
+    70%  { opacity: 1; transform: translateY(-2px) scale(1.006); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes hgMenuPop {
+    0%   { opacity: 0; transform: scale(0.86) translateY(8px); }
+    70%  { opacity: 1; transform: scale(1.02) translateY(-1px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  @keyframes hgDrawerSlideIn {
+    from { opacity: 0.4; transform: translateX(-100%); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes hgRightPanelSlideIn {
+    from { opacity: 0; transform: translateX(36px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes hgRippleSpread {
+    0%   { transform: translate(-50%, -50%) scale(0); opacity: 0.42; }
+    100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+  }
+  @keyframes hgTabSwitch {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
 
-<style id="hgPremiumSuiteCss">
-  /* === Animated Call Recording Pill & Equalizer === */
-  @keyframes hgCallRecPulse {
-    0%, 100% { transform: scale(1); opacity: 1; box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.75); }
-    50%      { transform: scale(1.22); opacity: 0.8; box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+  /* 1. Every modal & dialog backdrop + spring card entrance */
+  body:not(.hg-no-anim) #settingsModal:not(.hidden),
+  body:not(.hg-no-anim) #adminModal:not(.hidden),
+  body:not(.hg-no-anim) #createChatModal:not(.hidden),
+  body:not(.hg-no-anim) #forwardModal:not(.hidden),
+  body:not(.hg-no-anim) #pollModal:not(.hidden),
+  body:not(.hg-no-anim) #confirmChatModal:not(.hidden),
+  body:not(.hg-no-anim) #mediaLightbox:not(.hidden),
+  body:not(.hg-no-anim) #callOverlay:not(.hidden),
+  body:not(.hg-no-anim) #pinLockScreen:not(.hidden),
+  body:not(.hg-no-anim) #drawerOverlay:not(.hidden),
+  body:not(.hg-no-anim) #pmModal,
+  body:not(.hg-no-anim) #nightSheet,
+  body:not(.hg-no-anim) .dcm {
+    animation: hgBackdropFade 0.2s cubic-bezier(0.2, 0, 0, 1) both !important;
   }
-  @keyframes hgCallRecEq {
-    0%, 100% { height: 4px; }
-    50%      { height: 15px; }
+
+  body:not(.hg-no-anim) #settingsModal:not(.hidden) > div,
+  body:not(.hg-no-anim) #adminModal:not(.hidden) > div,
+  body:not(.hg-no-anim) #createChatModal:not(.hidden) > div,
+  body:not(.hg-no-anim) #forwardModal:not(.hidden) > div,
+  body:not(.hg-no-anim) #pollModal:not(.hidden) > div,
+  body:not(.hg-no-anim) #confirmChatModal:not(.hidden) > div,
+  body:not(.hg-no-anim) #mediaLightbox:not(.hidden) > div,
+  body:not(.hg-no-anim) #pinLockScreen:not(.hidden) > div,
+  body:not(.hg-no-anim) #pmModal > .pm-card,
+  body:not(.hg-no-anim) #nightSheet > .ns-card,
+  body:not(.hg-no-anim) .dcm > .dcc {
+    animation: hgModalSpring 0.34s cubic-bezier(0.34, 1.56, 0.64, 1) both !important;
   }
-  @keyframes hgCallRecGlow {
-    0%, 100% { border-color: rgba(239, 68, 68, 0.45); background: rgba(239, 68, 68, 0.16); }
-    50%      { border-color: rgba(248, 113, 113, 0.95); background: rgba(239, 68, 68, 0.28); }
+
+  /* 2. Side Drawer & Right Profile/Info Panel slide animations */
+  body:not(.hg-no-anim) #mainDrawer:not(.-translate-x-full) {
+    animation: hgDrawerSlideIn 0.28s cubic-bezier(0.2, 0, 0, 1) both !important;
   }
-  .hg-call-rec-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 4px 11px;
-    border-radius: 999px;
-    border: 1px solid rgba(239, 68, 68, 0.55);
-    background: rgba(239, 68, 68, 0.18);
-    color: #fecaca;
-    font-size: 11px;
-    font-weight: 800;
-    animation: hgCallRecGlow 1.6s ease-in-out infinite;
+  body:not(.hg-no-anim) #rightInfoPanel:not(.hidden) {
+    animation: hgRightPanelSlideIn 0.26s cubic-bezier(0.2, 0, 0, 1) both !important;
   }
-  .hg-call-rec-dot {
-    width: 8px;
-    height: 8px;
+
+  /* 3. Every dropdown, popover & context menu opening */
+  body:not(.hg-no-anim) #attachPlusPopover:not(.hidden),
+  body:not(.hg-no-anim) #emojiPopover:not(.hidden),
+  body:not(.hg-no-anim) #callMiniMenu:not(.hidden),
+  body:not(.hg-no-anim) #msgContextMenu:not(.hidden),
+  body:not(.hg-no-anim) #chatContextMenu:not(.hidden),
+  body:not(.hg-no-anim) #moodPop:not(.hidden),
+  body:not(.hg-no-anim) #chatColorPop:not(.hidden) {
+    transform-origin: bottom center;
+    animation: hgMenuPop 0.24s cubic-bezier(0.34, 1.56, 0.64, 1) both !important;
+  }
+  body:not(.hg-no-anim) #callMiniMenu:not(.hidden),
+  body:not(.hg-no-anim) #chatColorPop:not(.hidden) {
+    transform-origin: top right;
+  }
+  body:not(.hg-no-anim) #attachPlusPopover:not(.hidden) {
+    transform-origin: bottom left;
+  }
+  body:not(.hg-no-anim) #emojiPopover:not(.hidden) {
+    transform-origin: bottom right;
+  }
+
+  /* 4. Interactive click & hover micro-animations on ALL buttons, rows, tabs and cards */
+  body:not(.hg-no-anim) button,
+  body:not(.hg-no-anim) [role="button"],
+  body:not(.hg-no-anim) .hg-chat-row,
+  body:not(.hg-no-anim) .cm-item,
+  body:not(.hg-no-anim) .dcb,
+  body:not(.hg-no-anim) .m3chip,
+  body:not(.hg-no-anim) .m3sw {
+    position: relative;
+    overflow: hidden;
+    transition:
+      transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+      background-color 0.18s cubic-bezier(0.2, 0, 0, 1),
+      box-shadow 0.2s cubic-bezier(0.2, 0, 0, 1),
+      border-radius 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+      filter 0.18s ease !important;
+  }
+
+  body:not(.hg-no-anim) button:hover:not(:disabled),
+  body:not(.hg-no-anim) .dcb:hover,
+  body:not(.hg-no-anim) .m3chip:hover,
+  body:not(.hg-no-anim) .m3sw:hover {
+    transform: translateY(-1px);
+  }
+
+  body:not(.hg-no-anim) button:active:not(:disabled),
+  body:not(.hg-no-anim) [role="button"]:active,
+  body:not(.hg-no-anim) .hg-chat-row:active,
+  body:not(.hg-no-anim) .cm-item:active,
+  body:not(.hg-no-anim) .dcb:active,
+  body:not(.hg-no-anim) .m3chip:active,
+  body:not(.hg-no-anim) .m3sw:active {
+    transform: scale(0.93) !important;
+  }
+
+  /* Keep fixed/absolute floating popovers properly positioned when animated */
+  body:not(.hg-no-anim) #chatContextMenu,
+  body:not(.hg-no-anim) #msgContextMenu,
+  body:not(.hg-no-anim) #callMiniMenu,
+  body:not(.hg-no-anim) #attachPlusPopover,
+  body:not(.hg-no-anim) #emojiPopover,
+  body:not(.hg-no-anim) #moodPop,
+  body:not(.hg-no-anim) #chatColorPop {
+    overflow: visible !important;
+  }
+
+  /* Material 3 Ripple wave inside clicked elements */
+  .hg-ripple-wave {
+    position: absolute;
     border-radius: 50%;
-    background: #ef4444;
-    animation: hgCallRecPulse 1.15s ease-in-out infinite;
-  }
-  .hg-call-rec-label {
-    letter-spacing: 0.08em;
-    color: #fca5a5;
-  }
-  .hg-call-rec-time {
-    font-variant-numeric: tabular-nums;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    color: #fff;
-  }
-  .hg-call-rec-eq {
-    display: inline-flex;
-    align-items: center;
-    gap: 2px;
-    height: 16px;
-  }
-  .hg-call-rec-eq span {
-    width: 2.5px;
-    height: 5px;
-    border-radius: 999px;
-    background: #f87171;
-    animation: hgCallRecEq 0.65s ease-in-out infinite;
-  }
-  .hg-call-rec-eq span:nth-child(2) { animation-delay: 0.12s; }
-  .hg-call-rec-eq span:nth-child(3) { animation-delay: 0.24s; }
-  .hg-call-rec-eq span:nth-child(4) { animation-delay: 0.36s; }
-  .hg-call-rec-eq span:nth-child(5) { animation-delay: 0.18s; }
-  #callBtnRecord.is-rec {
-    background: #dc2626 !important;
-    color: #fff !important;
-    animation: hgCallRecPulse 1.3s ease-in-out infinite;
+    background: currentColor;
+    pointer-events: none;
+    animation: hgRippleSpread 0.55s cubic-bezier(0.2, 0, 0, 1) forwards;
+    z-index: 5;
   }
 
-  /* === 10 Telegram + Discord Premium Features CSS === */
-  @keyframes hgGradShift {
-    0%   { background-position: 0% 50%; }
-    50%  { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
+  /* Smooth content fade when switching tabs or chats */
+  body:not(.hg-no-anim) #settingsBody > *,
+  body:not(.hg-no-anim) #adminModalBody > *,
+  body:not(.hg-no-anim) #createChatBody > *,
+  body:not(.hg-no-anim) #rightInfoContent > * {
+    animation: hgTabSwitch 0.22s cubic-bezier(0.2, 0, 0, 1) both;
   }
-  @keyframes hgRingSpin {
-    0%   { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
-  }
-  @keyframes hgBadgeFloat {
-    0%, 100% { transform: translateY(0) scale(1); }
-    50%      { transform: translateY(-1.5px) scale(1.08); }
-  }
-  @keyframes hgStickerPop {
-    0%   { transform: scale(0.75) rotate(-6deg); }
-    60%  { transform: scale(1.1) rotate(3deg); }
-    100% { transform: scale(1) rotate(0deg); }
-  }
-
-  /* 1. Animated Premium Star Badge */
-  .hg-prem-badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 18px;
-    height: 18px;
-    border-radius: 999px;
-    font-size: 11px;
-    line-height: 1;
-    background: linear-gradient(135deg, #8b5cf6, #ec4899, #f59e0b);
-    background-size: 200% 200%;
-    color: #fff !important;
-    box-shadow: 0 2px 10px rgba(168, 85, 247, 0.55);
-    animation: hgGradShift 3s ease infinite, hgBadgeFloat 2.4s ease-in-out infinite;
-    flex-shrink: 0;
-  }
-
-  /* 2. Animated Gradient Nicknames */
-  .hg-pn {
-    -webkit-background-clip: text !important;
-    background-clip: text !important;
-    color: transparent !important;
-    background-size: 220% 220% !important;
-    animation: hgGradShift 4s ease infinite !important;
-    font-weight: 800 !important;
-  }
-  .hg-pn-sunset  { background-image: linear-gradient(90deg, #ff6b6b, #ffa94d, #f783ac, #ff6b6b); }
-  .hg-pn-aurora  { background-image: linear-gradient(90deg, #38bdf8, #818cf8, #c084fc, #38bdf8); }
-  .hg-pn-emerald { background-image: linear-gradient(90deg, #34d399, #22d3ee, #60a5fa, #34d399); }
-  .hg-pn-gold    { background-image: linear-gradient(90deg, #fde047, #f59e0b, #fb7185, #fde047); }
-  .hg-pn-cyber   { background-image: linear-gradient(90deg, #f43f5e, #a855f7, #06b6d4, #f43f5e); }
-
-  /* 3. Custom Emoji Status Tag next to name */
-  .hg-pn-em {
-    margin-left: 4px;
-    font-size: 1em;
-    display: inline-block;
-  }
-
-  /* 4. Discord Nitro-style Glowing Avatar Frame */
-  [data-prem="1"] {
-    box-shadow: 0 0 0 2px #a855f7, 0 0 12px rgba(236, 72, 153, 0.55) !important;
-  }
-  [data-prem-frame="fire"]    { box-shadow: 0 0 0 2.5px #f97316, 0 0 14px rgba(239, 68, 68, 0.7) !important; }
-  [data-prem-frame="neon"]    { box-shadow: 0 0 0 2.5px #06b6d4, 0 0 14px rgba(56, 189, 248, 0.75) !important; }
-  [data-prem-frame="gold"]    { box-shadow: 0 0 0 2.5px #eab308, 0 0 14px rgba(250, 204, 21, 0.7) !important; }
-  [data-prem-frame="rainbow"] { box-shadow: 0 0 0 2.5px #ec4899, 0 0 16px rgba(139, 92, 246, 0.8) !important; }
-
-  /* 5. Telegram Spoiler ||hidden text|| */
-  .hg-spoiler {
-    display: inline-block;
-    padding: 0 6px;
-    border-radius: 6px;
-    background: rgba(148, 163, 184, 0.28);
-    color: transparent !important;
-    text-shadow: 0 0 9px rgba(226, 232, 240, 0.9);
-    cursor: pointer;
-    user-select: none;
-    transition: all 0.22s ease;
-  }
-  .hg-spoiler.revealed {
-    background: rgba(139, 92, 246, 0.2);
-    color: inherit !important;
-    text-shadow: none;
-    user-select: text;
-  }
-
-  /* 6. Message Effect Badge & Animations */
-  .hg-fx-confetti { animation: hgStickerPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
-  .hg-fx-glow {
-    padding: 6px 10px;
-    border-radius: 12px;
-    background: linear-gradient(135deg, rgba(139, 92, 246, 0.22), rgba(236, 72, 153, 0.18));
-    border: 1px solid rgba(192, 132, 252, 0.45);
-    box-shadow: 0 4px 16px rgba(139, 92, 246, 0.22);
-  }
-
-  /* Premium Hub Modal */
-  #pmModal {
-    position: fixed;
-    inset: 0;
-    z-index: 98;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 12px;
-    background: rgba(0, 0, 0, 0.72);
-    backdrop-filter: blur(8px);
-  }
-  #pmModal .pm-card {
-    width: min(580px, 100%);
-    max-height: 90vh;
-    overflow-y: auto;
-    border-radius: 28px;
-    background: var(--md-s2, #211f26);
-    color: var(--md-os, #e6e0e9);
-    padding: 20px;
-    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.65);
-    border: 1px solid rgba(168, 85, 247, 0.28);
-  }
-  .pm-hero {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 14px 16px;
-    border-radius: 22px;
-    background: linear-gradient(135deg, rgba(139, 92, 246, 0.32), rgba(236, 72, 153, 0.24), rgba(245, 158, 11, 0.18));
-    margin-bottom: 14px;
-  }
-  .pm-star {
-    width: 50px;
-    height: 50px;
-    border-radius: 16px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 24px;
-    color: #fff;
-    background: linear-gradient(135deg, #8b5cf6, #ec4899, #f59e0b);
-    box-shadow: 0 6px 18px rgba(236, 72, 153, 0.45);
-    flex: none;
-  }
-  .pm-t { font-size: 19px; font-weight: 800; }
-  .pm-s { font-size: 12px; opacity: 0.9; margin-top: 2px; }
-  .pm-s.on { color: #86efac; font-weight: 700; }
-  .pm-tabs {
-    display: flex;
-    gap: 6px;
-    margin-bottom: 14px;
-    overflow-x: auto;
-    padding-bottom: 2px;
-  }
-  .pm-tab {
-    padding: 7px 14px;
-    border-radius: 999px;
-    border: 0;
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-    white-space: nowrap;
-    background: var(--md-s3, #2b2930);
-    color: var(--md-osv, #cac4d0);
-  }
-  .pm-tab.on {
-    background: linear-gradient(135deg, #8b5cf6, #ec4899);
-    color: #fff;
-  }
-  .pm-grid10 {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-    gap: 8px;
-    margin-bottom: 14px;
-  }
-  .pm-feat {
-    padding: 10px 12px;
-    border-radius: 16px;
-    background: var(--md-s3, #2b2930);
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    font-size: 12px;
-    line-height: 1.35;
-  }
-  .pm-feat b { display: block; font-size: 12.5px; margin-bottom: 2px; color: #f5d0fe; }
-  .pm-h { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.8; margin: 12px 0 6px; }
-  .pm-prev {
-    padding: 12px 14px;
-    border-radius: 18px;
-    background: var(--md-s3, #2b2930);
-    margin-bottom: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-  .pm-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 10px; }
-  .pm-em {
-    width: 34px; height: 34px; border-radius: 10px; border: 0;
-    background: var(--md-s3, #2b2930); color: inherit; font-size: 16px; cursor: pointer;
-  }
-  .pm-em.on { outline: 2px solid #ec4899; background: var(--md-sc, #4a4458); }
-  .pm-in { width: 105px; padding: 7px 10px; border-radius: 12px; font-size: 12px; }
-  .pm-btn {
-    padding: 10px 16px; border-radius: 999px; border: 0; font-weight: 700; font-size: 13px; cursor: pointer;
-  }
-  .pm-btn.pri { background: linear-gradient(135deg, #8b5cf6, #ec4899); color: #fff; }
-  .pm-btn.sec { background: var(--md-s3, #2b2930); color: var(--md-os, #e6e0e9); }
-  .pm-btn.ghost { background: transparent; color: var(--md-osv, #cac4d0); }
 </style>
-
-<script id="hgCallRecordingEngine">
+<script id="hgWebRippleEngine">
 (function () {
-  let callRecMediaRecorder = null;
-  let callRecChunks = [];
-  let callRecTimerId = null;
-  let callRecStartTs = 0;
-  let callRecAudioCtx = null;
-
-  function updateCallRecTimer() {
-    const el = document.getElementById('callRecTimer');
-    if (!el) return;
-    const sec = Math.max(0, Math.floor((Date.now() - callRecStartTs) / 1000));
-    const mm = String(Math.floor(sec / 60)).padStart(2, '0');
-    const ss = String(sec % 60).padStart(2, '0');
-    el.textContent = `${mm}:${ss}`;
+  function spawnRipple(target, clientX, clientY) {
+    if (!target || document.body.classList.contains('hg-no-anim')) return;
+    const rect = target.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const size = Math.max(rect.width, rect.height) * 2.1;
+    const x = (typeof clientX === 'number' && clientX > 0) ? (clientX - rect.left) : rect.width / 2;
+    const y = (typeof clientY === 'number' && clientY > 0) ? (clientY - rect.top) : rect.height / 2;
+    const wave = document.createElement('span');
+    wave.className = 'hg-ripple-wave';
+    wave.style.width = size + 'px';
+    wave.style.height = size + 'px';
+    wave.style.left = x + 'px';
+    wave.style.top = y + 'px';
+    target.appendChild(wave);
+    setTimeout(function () { wave.remove(); }, 580);
   }
 
-  window.stopCallRecordingIfActive = function (silent = false) {
-    if (callRecTimerId) { clearInterval(callRecTimerId); callRecTimerId = null; }
-    const ind = document.getElementById('callRecIndicator');
-    const btn = document.getElementById('callBtnRecord');
-    if (ind) ind.classList.add('hidden');
-    if (btn) btn.classList.remove('is-rec');
-    if (callRecMediaRecorder && callRecMediaRecorder.state !== 'inactive') {
-      try { callRecMediaRecorder.stop(); } catch (e) {}
-    }
-    if (callRecAudioCtx) {
-      try { callRecAudioCtx.close(); } catch (e) {}
-      callRecAudioCtx = null;
-    }
-    if (!silent && window.showToast) {
-      window.showToast('Запись звонка сохранена в файл', 'success');
-    }
-  };
-
-  window.toggleCallRecording = async function () {
-    if (callRecMediaRecorder && callRecMediaRecorder.state === 'recording') {
-      window.stopCallRecordingIfActive(false);
-      return;
-    }
-    if (typeof MediaRecorder === 'undefined') {
-      if (window.showToast) window.showToast('Запись звонков не поддерживается в этом браузере', 'error');
-      return;
-    }
-
-    try {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      const ctx = new AC();
-      callRecAudioCtx = ctx;
-      const dest = ctx.createMediaStreamDestination();
-      let hasAudioSource = false;
-
-      // Capture remote call audio element if active
-      const remoteAudio = document.getElementById('callAudio');
-      if (remoteAudio && remoteAudio.srcObject && remoteAudio.srcObject.getAudioTracks().length > 0) {
-        const remSrc = ctx.createMediaStreamSource(remoteAudio.srcObject);
-        remSrc.connect(dest);
-        hasAudioSource = true;
-      }
-
-      // Capture local microphone stream
-      try {
-        const micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        const micSrc = ctx.createMediaStreamSource(micStream);
-        micSrc.connect(dest);
-        hasAudioSource = true;
-        dest.stream._micTracks = micStream.getTracks();
-      } catch (e) {}
-
-      if (!hasAudioSource) {
-        if (window.showToast) window.showToast('Нет активного аудиопотока для записи', 'error');
-        return;
-      }
-
-      callRecChunks = [];
-      const rec = new MediaRecorder(dest.stream);
-      callRecMediaRecorder = rec;
-      callRecStartTs = Date.now();
-
-      rec.ondataavailable = ev => {
-        if (ev.data && ev.data.size > 0) callRecChunks.push(ev.data);
-      };
-      rec.onstop = () => {
-        if (dest.stream._micTracks) {
-          dest.stream._micTracks.forEach(t => t.stop());
-        }
-        const blob = new Blob(callRecChunks, { type: rec.mimeType || 'audio/webm' });
-        callRecChunks = [];
-        callRecMediaRecorder = null;
-        if (!blob.size) return;
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `hyperchat-call-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.webm`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 4000);
-      };
-
-      rec.start(250);
-      const ind = document.getElementById('callRecIndicator');
-      const btn = document.getElementById('callBtnRecord');
-      if (ind) ind.classList.remove('hidden');
-      if (btn) btn.classList.add('is-rec');
-      updateCallRecTimer();
-      callRecTimerId = setInterval(updateCallRecTimer, 500);
-      if (window.showToast) window.showToast('Запись звонка началась ⏺️', 'info');
-    } catch (err) {
-      if (window.showToast) window.showToast('Не удалось запустить запись звонка', 'error');
-    }
-  };
-})();
-</script>
-
-<script id="hgPremiumSuiteJs">
-(function () {
-  const $ = id => document.getElementById(id);
-  const esc = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-
-  window.hgIsPremium = function (b) {
-    return !!(b && b.premium && (!b.premiumUntil || b.premiumUntil > Date.now()));
-  };
-
-  window.hgNameHtml = function (u) {
-    const n = esc((u && u.displayName) || '');
-    if (!u || !window.hgIsPremium(u.badges)) return n;
-    const st = u.premiumStyle || {};
-    const g = /^[a-z]{1,12}$/.test(st.grad || '') ? st.grad : 'aurora';
-    const em = String(st.emoji || '✦').slice(0, 4);
-    return `<span class="hg-pn hg-pn-${g}">${n}</span>` + (em ? `<span class="hg-pn-em">${esc(em)}</span>` : '');
-  };
-
-  // Click to reveal Telegram-style ||spoilers||
-  document.addEventListener('click', function (e) {
-    const sp = e.target.closest('.hg-spoiler');
-    if (sp) {
-      e.stopPropagation();
-      sp.classList.toggle('revealed');
-    }
-  });
-
-  // Enhance message formatting: ||spoilers||, !glow! effect, and Premium Name rendering
-  const origFmt = window.formatMessageBodyHtml;
-  if (typeof origFmt === 'function') {
-    window.formatMessageBodyHtml = function (rawText) {
-      let text = String(rawText || '');
-      const hasGlow = text.startsWith('!glow ');
-      if (hasGlow) text = text.slice(6);
-      let html = origFmt(text);
-      html = html.replace(/\|\|([^|
-]{1,300})\|\|/g, function (_, inner) {
-        return `<span class="hg-spoiler" title="Нажмите, чтобы открыть спойлер">${inner}</span>`;
-      });
-      if (hasGlow) {
-        html = `<div class="hg-fx-glow hg-fx-confetti">${html}</div>`;
-      }
-      return html;
-    };
-  }
-
-  // Apply Premium styles (custom bubble color, frame, message font, accent) across UI
-  function applyPremiumVisuals() {
-    const u = (window.__hg && window.__hg.user && window.__hg.user()) || null;
-    if (!u) return;
-    const isPrem = window.hgIsPremium(u.badges);
-    const st = u.premiumStyle || {};
-
-    // Apply Nitro frame attribute to current user's avatars
-    document.querySelectorAll('#bottomUserAvatar, #drawerAvatar, #feedComposerAvatar').forEach(el => {
-      if (isPrem) {
-        el.dataset.prem = '1';
-        el.dataset.premFrame = st.frame || 'neon';
-      } else {
-        delete el.dataset.prem;
-        delete el.dataset.premFrame;
-      }
-    });
-
-    // Update bottom user name & drawer name with Premium gradient + emoji
-    const bName = $('bottomUserName');
-    if (bName && isPrem) {
-      const targetHtml = `${window.hgNameHtml(u)}<span class="hg-prem-badge">✦</span>`;
-      if (bName.innerHTML !== targetHtml) bName.innerHTML = targetHtml;
-    }
-
-    let styleTag = $('hgPremDynamicStyle');
-    if (!styleTag) {
-      styleTag = document.createElement('style');
-      styleTag.id = 'hgPremDynamicStyle';
-      document.head.appendChild(styleTag);
-    }
-    if (!isPrem) {
-      styleTag.textContent = '';
-      return;
-    }
-    const bubBg = /^#[0-9a-fA-F]{6}$/.test(st.bubbleHex || '') ? st.bubbleHex : '';
-    const accHex = /^#[0-9a-fA-F]{6}$/.test(st.accentHex || '') ? st.accentHex : '';
-    let css = '';
-    if (bubBg) {
-      css += `.hg-bubble-out { background: ${bubBg} !important; color: #ffffff !important; }
-`;
-    }
-    if (accHex) {
-      css += `:root { --hg-accent: ${accHex}; --hg-accent-hover: ${accHex}; }
-`;
-    }
-    styleTag.textContent = css;
-  }
-  setInterval(applyPremiumVisuals, 1100);
-
-  // Inject Premium Super-Reactions & Glow Effect into Emoji Popover
-  function injectPremiumEmojiExtras() {
-    const pop = $('emojiPopover');
-    if (!pop || $('hgPremEmojiPack')) return;
-    const box = document.createElement('div');
-    box.id = 'hgPremEmojiPack';
-    box.className = 'pt-2 border-t border-slate-200 dark:border-white/10 space-y-1.5';
-    box.innerHTML = `
-      <div class="flex items-center justify-between">
-        <span class="text-[10px] font-bold uppercase tracking-wider text-fuchsia-400">✦ Premium стикеры и эффекты</span>
-        <button type="button" onclick="window.openPremium && window.openPremium()" class="text-[10px] underline text-fuchsia-300">Настроить</button>
-      </div>
-      <div class="grid grid-cols-5 gap-1.5 text-2xl">
-        <button type="button" onclick="sendPremiumSticker('🦄')" class="p-1.5 rounded-xl hover:bg-white/10 transition">🦄</button>
-        <button type="button" onclick="sendPremiumSticker('🐉')" class="p-1.5 rounded-xl hover:bg-white/10 transition">🐉</button>
-        <button type="button" onclick="sendPremiumSticker('🛸')" class="p-1.5 rounded-xl hover:bg-white/10 transition">🛸</button>
-        <button type="button" onclick="sendPremiumSticker('💎')" class="p-1.5 rounded-xl hover:bg-white/10 transition">💎</button>
-        <button type="button" onclick="sendPremiumSticker('⚡')" class="p-1.5 rounded-xl hover:bg-white/10 transition">⚡</button>
-      </div>
-      <div class="flex gap-1.5 pt-1">
-        <button type="button" onclick="wrapSelectionSpoiler()" class="flex-1 py-1.5 px-2 rounded-lg bg-white/10 hover:bg-white/15 text-[11px] font-semibold">||Спойлер||</button>
-        <button type="button" onclick="prefixGlowEffect()" class="flex-1 py-1.5 px-2 rounded-lg bg-fuchsia-500/20 hover:bg-fuchsia-500/30 text-fuchsia-200 text-[11px] font-semibold">✨ Неон-эффект</button>
-      </div>
-    `;
-    pop.appendChild(box);
-  }
-  setInterval(injectPremiumEmojiExtras, 1200);
-
-  window.sendPremiumSticker = function (emoji) {
-    const u = (window.__hg && window.__hg.user && window.__hg.user()) || {};
-    if (!window.hgIsPremium(u.badges)) {
-      if (window.showToast) window.showToast('Эксклюзивные стикеры доступны в Hyperchat Premium ✦', 'info');
-      window.openPremium();
-      return;
-    }
-    if (window.sendStickerMsg) window.sendStickerMsg(emoji);
-  };
-
-  window.wrapSelectionSpoiler = function () {
-    const inp = $('messageInput');
-    if (!inp) return;
-    const val = inp.value;
-    if (!val.trim()) {
-      inp.value = '||Скрытый текст||';
-    } else if (!val.includes('||')) {
-      inp.value = `||${val}||`;
-    }
-    $('emojiPopover')?.classList.add('hidden');
-    inp.focus();
-  };
-
-  window.prefixGlowEffect = function () {
-    const u = (window.__hg && window.__hg.user && window.__hg.user()) || {};
-    if (!window.hgIsPremium(u.badges)) {
-      if (window.showToast) window.showToast('Эффекты сообщений доступны в Hyperchat Premium ✦', 'info');
-      window.openPremium();
-      return;
-    }
-    const inp = $('messageInput');
-    if (!inp) return;
-    if (!inp.value.startsWith('!glow ')) {
-      inp.value = '!glow ' + inp.value;
-    }
-    $('emojiPopover')?.classList.add('hidden');
-    inp.focus();
-  };
-
-  const PREMIUM_10_FEATURES = [
-    ['1. Переливающийся ник', '5 анимированных градиентов имени (Закат, Аврора, Изумруд, Золото, Киберпанк).'],
-    ['2. Статус-эмодзи у имени', 'Любой значок или эмодзи отображается рядом с вашим ником во всех чатах и ленте.'],
-    ['3. Рамка аватара Nitro', 'Светящиеся неоновые, огненные и золотые кольца вокруг вашей аватарки.'],
-    ['4. Значок ✦ Hyperchat Premium', 'Эксклюзивный анимированный бейдж в профиле, списке чатов и сообщениях.'],
-    ['5. Цвет исходящих сообщений', 'Любой цвет баблов сообщений через палитру без ограничений.'],
-    ['6. Акцентный цвет интерфейса', 'Персональный главный цвет кнопок и элементов всего мессенджера.'],
-    ['7. Неоновый эффект (!glow)', 'Выделение важных сообщений светящейся градиентной рамкой с анимацией.'],
-    ['8. Скрытый текст ||спойлеры||', 'Быстрая кнопка скрытия текста под вуаль до нажатия в меню эмодзи.'],
-    ['9. Эксклюзивный пак стикеров', 'Дополнительные крупные стикеры 🦄 🐉 🛸 💎 ⚡ для чатов.'],
-    ['10. Длинные посты и био', 'Расширенный лимит символов в постах ленты (до 1500) и описании профиля.']
-  ];
-
-  const GRADS = [
-    ['', 'Обычный'],
-    ['sunset', 'Закат'],
-    ['aurora', 'Аврора'],
-    ['emerald', 'Изумруд'],
-    ['gold', 'Золото'],
-    ['cyber', 'Киберпанк']
-  ];
-  const EMOJIS = ['✦', '⚡', '🔥', '👑', '💎', '🚀', '🌙', '🎧', '🦄', '🐉'];
-  const FRAMES = [
-    ['neon', 'Неон'],
-    ['fire', 'Огонь'],
-    ['gold', 'Золото'],
-    ['rainbow', 'Радуга']
-  ];
-  const BUBBLE_COLORS = ['', '#7c3aed', '#db2777', '#0284c7', '#059669', '#d97706', '#e11d48'];
-
-  let pmActiveTab = 'style';
-
-  window.openPremium = function () {
-    const old = $('pmModal');
-    if (old) old.remove();
-    const u = (window.__hg && window.__hg.user && window.__hg.user()) || { displayName: 'Пользователь', badges: {} };
-    const isPrem = window.hgIsPremium(u.badges);
-    const curSt = Object.assign({ grad: 'aurora', emoji: '✦', frame: 'neon', bubbleHex: '#7c3aed', accentHex: '' }, u.premiumStyle || {});
-    let grad = curSt.grad || '';
-    let emoji = curSt.emoji || '✦';
-    let frame = curSt.frame || 'neon';
-    let bubbleHex = curSt.bubbleHex || '';
-    let accentHex = curSt.accentHex || '';
-
-    const modal = document.createElement('div');
-    modal.id = 'pmModal';
-
-    const renderModal = () => {
-      modal.innerHTML = `
-        <div class="pm-card">
-          <div class="pm-hero">
-            <div class="pm-star">✦</div>
-            <div style="flex:1;min-width:0">
-              <div class="pm-t">Hyperchat Premium</div>
-              <div class="pm-s ${isPrem ? 'on' : ''}">${isPrem ? 'Активен • 10 эксклюзивных возможностей открыто' : 'Не активен • Откройте 10 возможностей Telegram & Discord'}</div>
-            </div>
-            <button type="button" id="pmTopClose" class="pm-btn ghost" style="padding:6px 10px">✕</button>
-          </div>
-
-          <div class="pm-tabs">
-            <button type="button" class="pm-tab ${pmActiveTab === 'style' ? 'on' : ''}" data-tab="style">🎨 Кастомизация</button>
-            <button type="button" class="pm-tab ${pmActiveTab === 'all10' ? 'on' : ''}" data-tab="all10">✦ Все 10 функций</button>
-          </div>
-
-          ${pmActiveTab === 'all10' ? `
-            <div class="pm-grid10">
-              ${PREMIUM_10_FEATURES.map(([t, d]) => `<div class="pm-feat"><b>${t}</b><span>${d}</span></div>`).join('')}
-            </div>
-          ` : `
-            <div class="pm-h">Живой предпросмотр</div>
-            <div class="pm-prev">
-              <div style="display:flex;align-items:center;gap:10px">
-                <div data-prem="1" data-prem-frame="${frame}" style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#ec4899);display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:13px">${esc((u.initials || 'HG').slice(0, 2))}</div>
-                <div id="pmPrevName"></div>
-              </div>
-              <span id="pmPrevBubble" class="hg-bubble hg-bubble-out" style="padding:6px 12px;font-size:12px;background:${bubbleHex || 'var(--md-pc)'}">Привет! ||Секрет||</span>
-            </div>
-
-            <div class="pm-h">1. Градиент имени</div>
-            <div class="pm-row">
-              ${GRADS.map(([k, lbl]) => `<button type="button" class="pm-btn ${grad === k ? 'pri' : 'sec'}" data-grad="${k}">${lbl}</button>`).join('')}
-            </div>
-
-            <div class="pm-h">2. Статус-эмодзи рядом с именем</div>
-            <div class="pm-row">
-              ${EMOJIS.map(e => `<button type="button" class="pm-em ${emoji === e ? 'on' : ''}" data-em="${e}">${e}</button>`).join('')}
-              <input id="pmCustomEm" type="text" maxlength="4" class="pm-in" placeholder="свой" value="${esc(emoji)}" />
-            </div>
-
-            <div class="pm-h">3. Светящаяся рамка аватара (Nitro)</div>
-            <div class="pm-row">
-              ${FRAMES.map(([k, lbl]) => `<button type="button" class="pm-btn ${frame === k ? 'pri' : 'sec'}" data-frame="${k}">${lbl}</button>`).join('')}
-            </div>
-
-            <div class="pm-h">4. Цвет исходящих сообщений и акцента</div>
-            <div class="pm-row">
-              ${BUBBLE_COLORS.map(c => `<button type="button" class="pm-em" data-bub="${c}" style="background:${c || 'var(--md-s3)'}">${c ? '●' : '✕'}</button>`).join('')}
-              <input id="pmCustomBub" type="color" value="${bubbleHex || '#7c3aed'}" title="Цвет пузырей" style="width:36px;height:34px;padding:2px;border-radius:10px;cursor:pointer" />
-              <input id="pmCustomAcc" type="color" value="${accentHex || '#a855f7'}" title="Акцентный цвет интерфейса" style="width:36px;height:34px;padding:2px;border-radius:10px;cursor:pointer" />
-            </div>
-          `}
-
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
-            ${isPrem
-              ? `<button type="button" id="pmSaveBtn" class="pm-btn pri" style="flex:1">Сохранить все настройки Premium</button>`
-              : `<button type="button" id="pmEnableSelfBtn" class="pm-btn pri" style="flex:1">✦ Активировать Premium бесплатно</button>`}
-            <button type="button" id="pmCloseBtn" class="pm-btn sec">Закрыть</button>
-          </div>
-        </div>
-      `;
-
-      const box = $('pmPrevName');
-      if (box) {
-        const namePart = grad ? `<span class="hg-pn hg-pn-${grad}">${esc(u.displayName || 'Имя')}</span>` : `<span>${esc(u.displayName || 'Имя')}</span>`;
-        const emPart = emoji ? `<span class="hg-pn-em">${esc(emoji)}</span>` : '';
-        box.innerHTML = `${namePart}${emPart} <span class="hg-prem-badge">✦</span>`;
-      }
-      const inpEm = $('pmCustomEm');
-      if (inpEm) inpEm.oninput = e => { emoji = e.target.value.trim().slice(0, 4); renderModal(); };
-      const inpBub = $('pmCustomBub');
-      if (inpBub) inpBub.oninput = e => { bubbleHex = e.target.value; renderModal(); };
-      const inpAcc = $('pmCustomAcc');
-      if (inpAcc) inpAcc.oninput = e => { accentHex = e.target.value; };
-    };
-
-    renderModal();
-    document.body.appendChild(modal);
-
-    modal.addEventListener('click', e => {
-      if (e.target === modal || e.target.id === 'pmCloseBtn' || e.target.id === 'pmTopClose') {
-        modal.remove();
-        return;
-      }
-      const tabBtn = e.target.closest('[data-tab]');
-      if (tabBtn) { pmActiveTab = tabBtn.dataset.tab; renderModal(); return; }
-      const gBtn = e.target.closest('[data-grad]');
-      if (gBtn) { grad = gBtn.dataset.grad; renderModal(); return; }
-      const eBtn = e.target.closest('[data-em]');
-      if (eBtn) { emoji = eBtn.dataset.em; renderModal(); return; }
-      const fBtn = e.target.closest('[data-frame]');
-      if (fBtn) { frame = fBtn.dataset.frame; renderModal(); return; }
-      const bBtn = e.target.closest('[data-bub]');
-      if (bBtn) { bubbleHex = bBtn.dataset.bub; renderModal(); return; }
-
-      if (e.target.id === 'pmSaveBtn') {
-        const nextStyle = { grad, emoji, frame, bubbleHex, accentHex };
-        if (window.dbUpdate && u.id) {
-          window.dbUpdate('hg_users', u.id, { premiumStyle: nextStyle }).catch(() => {});
-        }
-        // Expand feed textarea maxLength for premium
-        const feedInp = $('feedPostInput');
-        if (feedInp) feedInp.maxLength = 1500;
-        if (window.showToast) window.showToast('Все настройки Premium сохранены! ✦', 'success');
-        modal.remove();
-      }
-      if (e.target.id === 'pmEnableSelfBtn') {
-        if (window.dbUpdate && u.id) {
-          const nextBadges = Object.assign({}, u.badges || {}, { premium: true });
-          const nextStyle = { grad: grad || 'aurora', emoji: emoji || '✦', frame: frame || 'neon', bubbleHex: bubbleHex || '#7c3aed', accentHex };
-          window.dbUpdate('hg_users', u.id, { badges: nextBadges, premiumStyle: nextStyle }).catch(() => {});
-          const feedInp = $('feedPostInput');
-          if (feedInp) feedInp.maxLength = 1500;
-          if (window.showToast) window.showToast('Hyperchat Premium активирован! ✦', 'success');
-        }
-        modal.remove();
-      }
-    });
-  };
-
-  function injectDrawerPremium() {
-    const nav = document.querySelector('#mainDrawer nav');
-    if (!nav || $('drawerPremiumBtn')) return;
-    const first = nav.querySelector('button');
-    if (!first) return;
-    const btn = document.createElement('button');
-    btn.id = 'drawerPremiumBtn';
-    btn.type = 'button';
-    btn.className = first.className;
-    btn.style.background = 'linear-gradient(135deg, rgba(139,92,246,0.22), rgba(236,72,153,0.18))';
-    btn.style.border = '1px solid rgba(192,132,252,0.35)';
-    btn.innerHTML = '<span style="width:16px;text-align:center;font-size:15px;color:#e879f9">✦</span><span style="font-weight:700;color:#f5d0fe">Hyperchat Premium</span>';
-    btn.onclick = () => {
-      if (window.closeDrawer) window.closeDrawer();
-      window.openPremium();
-    };
-    nav.insertBefore(btn, nav.firstChild);
-  }
-  setInterval(injectDrawerPremium, 1000);
+  document.addEventListener('pointerdown', function (e) {
+    const el = e.target.closest('button, [role="button"], .hg-chat-row, .cm-item, .dcb, .m3chip, .m3sw, .hg-tg-wave');
+    if (!el || el.disabled) return;
+    // Avoid breaking overflow:visible containers
+    const id = el.id || '';
+    if (id.endsWith('Popover') || id.endsWith('Menu') || id === 'moodPop' || id === 'chatColorPop') return;
+    spawnRipple(el, e.clientX, e.clientY);
+  }, { passive: true });
 })();
 </script>
 
