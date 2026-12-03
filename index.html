@@ -318,8 +318,13 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
 
     body.hg-no-anim *, body.hg-no-anim .msg-animate { animation: none !important; transition: none !important; }
 
-    @keyframes fadeSlideUp { from { opacity: 1; transform: none; } to { opacity: 1; transform: none; } }
-    .msg-animate { animation: none !important; }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .msg-animate {
+      animation: fadeSlideUp 0.28s cubic-bezier(0.2, 0, 0, 1) both;
+    }
 
     @keyframes highlightFlash { 0% { background-color: var(--hg-accent-soft); } 100% { background-color: transparent; } }
     .msg-highlight { animation: highlightFlash 1.4s ease-out; border-radius: 8px; }
@@ -7504,5 +7509,193 @@ function drawer(){const nav=document.querySelector('#mainDrawer nav');if(!nav||$
  const b=document.createElement('button');b.id='drawerPremium';b.type='button';b.className=f.className.replace('hidden','');b.innerHTML='<span style="font-size:18px;width:20px;text-align:center">✦</span><span>Premium</span>';
  b.onclick=()=>{const d=$('mainDrawer');if(window.closeDrawer)window.closeDrawer();window.openPremium()};nav.insertBefore(b,nav.firstChild)}
 setInterval(drawer,1000);})();</script>
+
+<style id="hgWebExpressiveAnim">
+  @keyframes hgBackdropFade {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  @keyframes hgModalSpring {
+    0%   { opacity: 0; transform: translateY(18px) scale(0.93); }
+    70%  { opacity: 1; transform: translateY(-2px) scale(1.006); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes hgMenuPop {
+    0%   { opacity: 0; transform: scale(0.86) translateY(8px); }
+    70%  { opacity: 1; transform: scale(1.02) translateY(-1px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  @keyframes hgDrawerSlideIn {
+    from { opacity: 0.4; transform: translateX(-100%); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes hgRightPanelSlideIn {
+    from { opacity: 0; transform: translateX(36px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes hgRippleSpread {
+    0%   { transform: translate(-50%, -50%) scale(0); opacity: 0.42; }
+    100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+  }
+  @keyframes hgTabSwitch {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* 1. Every modal & dialog backdrop + spring card entrance */
+  body:not(.hg-no-anim) #settingsModal:not(.hidden),
+  body:not(.hg-no-anim) #adminModal:not(.hidden),
+  body:not(.hg-no-anim) #createChatModal:not(.hidden),
+  body:not(.hg-no-anim) #forwardModal:not(.hidden),
+  body:not(.hg-no-anim) #pollModal:not(.hidden),
+  body:not(.hg-no-anim) #confirmChatModal:not(.hidden),
+  body:not(.hg-no-anim) #mediaLightbox:not(.hidden),
+  body:not(.hg-no-anim) #callOverlay:not(.hidden),
+  body:not(.hg-no-anim) #pinLockScreen:not(.hidden),
+  body:not(.hg-no-anim) #drawerOverlay:not(.hidden),
+  body:not(.hg-no-anim) #pmModal,
+  body:not(.hg-no-anim) #nightSheet,
+  body:not(.hg-no-anim) .dcm {
+    animation: hgBackdropFade 0.2s cubic-bezier(0.2, 0, 0, 1) both !important;
+  }
+
+  body:not(.hg-no-anim) #settingsModal:not(.hidden) > div,
+  body:not(.hg-no-anim) #adminModal:not(.hidden) > div,
+  body:not(.hg-no-anim) #createChatModal:not(.hidden) > div,
+  body:not(.hg-no-anim) #forwardModal:not(.hidden) > div,
+  body:not(.hg-no-anim) #pollModal:not(.hidden) > div,
+  body:not(.hg-no-anim) #confirmChatModal:not(.hidden) > div,
+  body:not(.hg-no-anim) #mediaLightbox:not(.hidden) > div,
+  body:not(.hg-no-anim) #pinLockScreen:not(.hidden) > div,
+  body:not(.hg-no-anim) #pmModal > .pm-card,
+  body:not(.hg-no-anim) #nightSheet > .ns-card,
+  body:not(.hg-no-anim) .dcm > .dcc {
+    animation: hgModalSpring 0.34s cubic-bezier(0.34, 1.56, 0.64, 1) both !important;
+  }
+
+  /* 2. Side Drawer & Right Profile/Info Panel slide animations */
+  body:not(.hg-no-anim) #mainDrawer:not(.-translate-x-full) {
+    animation: hgDrawerSlideIn 0.28s cubic-bezier(0.2, 0, 0, 1) both !important;
+  }
+  body:not(.hg-no-anim) #rightInfoPanel:not(.hidden) {
+    animation: hgRightPanelSlideIn 0.26s cubic-bezier(0.2, 0, 0, 1) both !important;
+  }
+
+  /* 3. Every dropdown, popover & context menu opening */
+  body:not(.hg-no-anim) #attachPlusPopover:not(.hidden),
+  body:not(.hg-no-anim) #emojiPopover:not(.hidden),
+  body:not(.hg-no-anim) #callMiniMenu:not(.hidden),
+  body:not(.hg-no-anim) #msgContextMenu:not(.hidden),
+  body:not(.hg-no-anim) #chatContextMenu:not(.hidden),
+  body:not(.hg-no-anim) #moodPop:not(.hidden),
+  body:not(.hg-no-anim) #chatColorPop:not(.hidden) {
+    transform-origin: bottom center;
+    animation: hgMenuPop 0.24s cubic-bezier(0.34, 1.56, 0.64, 1) both !important;
+  }
+  body:not(.hg-no-anim) #callMiniMenu:not(.hidden),
+  body:not(.hg-no-anim) #chatColorPop:not(.hidden) {
+    transform-origin: top right;
+  }
+  body:not(.hg-no-anim) #attachPlusPopover:not(.hidden) {
+    transform-origin: bottom left;
+  }
+  body:not(.hg-no-anim) #emojiPopover:not(.hidden) {
+    transform-origin: bottom right;
+  }
+
+  /* 4. Interactive click & hover micro-animations on ALL buttons, rows, tabs and cards */
+  body:not(.hg-no-anim) button,
+  body:not(.hg-no-anim) [role="button"],
+  body:not(.hg-no-anim) .hg-chat-row,
+  body:not(.hg-no-anim) .cm-item,
+  body:not(.hg-no-anim) .dcb,
+  body:not(.hg-no-anim) .m3chip,
+  body:not(.hg-no-anim) .m3sw {
+    position: relative;
+    overflow: hidden;
+    transition:
+      transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+      background-color 0.18s cubic-bezier(0.2, 0, 0, 1),
+      box-shadow 0.2s cubic-bezier(0.2, 0, 0, 1),
+      border-radius 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+      filter 0.18s ease !important;
+  }
+
+  body:not(.hg-no-anim) button:hover:not(:disabled),
+  body:not(.hg-no-anim) .dcb:hover,
+  body:not(.hg-no-anim) .m3chip:hover,
+  body:not(.hg-no-anim) .m3sw:hover {
+    transform: translateY(-1px);
+  }
+
+  body:not(.hg-no-anim) button:active:not(:disabled),
+  body:not(.hg-no-anim) [role="button"]:active,
+  body:not(.hg-no-anim) .hg-chat-row:active,
+  body:not(.hg-no-anim) .cm-item:active,
+  body:not(.hg-no-anim) .dcb:active,
+  body:not(.hg-no-anim) .m3chip:active,
+  body:not(.hg-no-anim) .m3sw:active {
+    transform: scale(0.93) !important;
+  }
+
+  /* Keep fixed/absolute floating popovers properly positioned when animated */
+  body:not(.hg-no-anim) #chatContextMenu,
+  body:not(.hg-no-anim) #msgContextMenu,
+  body:not(.hg-no-anim) #callMiniMenu,
+  body:not(.hg-no-anim) #attachPlusPopover,
+  body:not(.hg-no-anim) #emojiPopover,
+  body:not(.hg-no-anim) #moodPop,
+  body:not(.hg-no-anim) #chatColorPop {
+    overflow: visible !important;
+  }
+
+  /* Material 3 Ripple wave inside clicked elements */
+  .hg-ripple-wave {
+    position: absolute;
+    border-radius: 50%;
+    background: currentColor;
+    pointer-events: none;
+    animation: hgRippleSpread 0.55s cubic-bezier(0.2, 0, 0, 1) forwards;
+    z-index: 5;
+  }
+
+  /* Smooth content fade when switching tabs or chats */
+  body:not(.hg-no-anim) #settingsBody > *,
+  body:not(.hg-no-anim) #adminModalBody > *,
+  body:not(.hg-no-anim) #createChatBody > *,
+  body:not(.hg-no-anim) #rightInfoContent > * {
+    animation: hgTabSwitch 0.22s cubic-bezier(0.2, 0, 0, 1) both;
+  }
+</style>
+<script id="hgWebRippleEngine">
+(function () {
+  function spawnRipple(target, clientX, clientY) {
+    if (!target || document.body.classList.contains('hg-no-anim')) return;
+    const rect = target.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const size = Math.max(rect.width, rect.height) * 2.1;
+    const x = (typeof clientX === 'number' && clientX > 0) ? (clientX - rect.left) : rect.width / 2;
+    const y = (typeof clientY === 'number' && clientY > 0) ? (clientY - rect.top) : rect.height / 2;
+    const wave = document.createElement('span');
+    wave.className = 'hg-ripple-wave';
+    wave.style.width = size + 'px';
+    wave.style.height = size + 'px';
+    wave.style.left = x + 'px';
+    wave.style.top = y + 'px';
+    target.appendChild(wave);
+    setTimeout(function () { wave.remove(); }, 580);
+  }
+
+  document.addEventListener('pointerdown', function (e) {
+    const el = e.target.closest('button, [role="button"], .hg-chat-row, .cm-item, .dcb, .m3chip, .m3sw, .hg-tg-wave');
+    if (!el || el.disabled) return;
+    // Avoid breaking overflow:visible containers
+    const id = el.id || '';
+    if (id.endsWith('Popover') || id.endsWith('Menu') || id === 'moodPop' || id === 'chatColorPop') return;
+    spawnRipple(el, e.clientX, e.clientY);
+  }, { passive: true });
+})();
+</script>
+
 </body>
 </html>
