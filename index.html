@@ -2608,12 +2608,13 @@
             next.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
             const hadMore = lastKnownMsgCount > 0 && next.length > lastKnownMsgCount;
             const latest = next[next.length - 1];
-            messagesList = next;
+            window.__rawMsgs = next;
+            messagesList = next.filter(m => !(m.deliverAt && m.deliverAt > Date.now() && m.senderId !== currentUserId));
             lastKnownMsgCount = next.length;
             if (hadMore && latest && latest.chatId && (settings.hiddenChats || []).includes(latest.chatId)) {
               persistHiddenChats((settings.hiddenChats || []).filter(id => id !== latest.chatId));
             }
-            if (hadMore && latest && latest.senderId !== currentUserId && !settings.blockedUsers.includes(latest.senderId) && !isChatMutedByUser(latest.chatId)) {
+            if (hadMore && latest && !latest.quiet && !(latest.deliverAt && latest.deliverAt > Date.now()) && latest.senderId !== currentUserId && !settings.blockedUsers.includes(latest.senderId) && !isChatMutedByUser(latest.chatId)) {
               playSound('receive');
               if (latest.chatId !== activeChatId || document.hidden) {
                 const sName = usersMap[latest.senderId]?.displayName || latest.senderId;
@@ -2674,10 +2675,11 @@
       const bg = hasImg ? 'bg-slate-800' : `bg-gradient-to-tr ${entity?.avatarColor || 'from-slate-500 to-slate-600'}`;
       const cls = `${baseClasses} overflow-hidden ${bg}`;
       const inner = avatarContent(entity?.avatarUrl, entity?.initials);
-      const sig = cls + '||' + inner;
+      const mood = entity?.mood || ''; const sig = cls + '||' + inner + '||' + mood;
       if (__domAttrCache.get(el) === sig) return;
       __domAttrCache.set(el, sig);
       el.className = cls;
+      el.dataset.mood = mood;
       el.innerHTML = inner;
     }
 
@@ -2695,7 +2697,7 @@
     function avatarBoxHtml(entity, sizeClasses, extraAttrs = '') {
       const hasImg = !!(entity?.avatarUrl && /^(data:image\/|https?:\/\/)/i.test(entity.avatarUrl));
       const bg = hasImg ? 'bg-slate-800' : `bg-gradient-to-tr ${entity?.avatarColor || 'from-slate-500 to-slate-600'}`;
-      return `<div ${extraAttrs} class="${sizeClasses} overflow-hidden ${bg} flex items-center justify-center font-bold text-white flex-shrink-0">${avatarContent(entity?.avatarUrl, entity?.initials)}</div>`;
+      return `<div ${extraAttrs} data-mood="${entity?.mood || ''}" class="${sizeClasses} overflow-hidden ${bg} flex items-center justify-center font-bold text-white flex-shrink-0">${avatarContent(entity?.avatarUrl, entity?.initials)}</div>`;
     }
 
     function formatTime(ts) {
@@ -2706,6 +2708,21 @@
     function normalizeId(username) {
       return username.trim().replace(/^@+/, '').toLowerCase().replace(/[^a-z0-9_а-яё]/gi, '');
     }
+
+    window.__hg = {
+      user: () => usersMap[currentUserId] || null,
+      peer: () => { const c = chatsMap[activeChatId]; if (!c || c.type !== 'dm') return null; const id = (c.participants || []).find(i => i !== currentUserId); return id ? (usersMap[id] || null) : null; },
+      setMood: m => dbUpdate('hg_users', currentUserId, { mood: m }),
+      setTz: tz => dbUpdate('hg_users', currentUserId, { tz })
+    };
+    window.__sendMode = null;
+    window.__takeSendMode = () => { const m = window.__sendMode; window.__sendMode = null; return m || {}; };
+    const __isPending = m => !!(m.deliverAt && m.deliverAt > Date.now() && m.senderId !== currentUserId);
+    window.__flushDeferred = () => {
+      const vis = (window.__rawMsgs || []).filter(m => !__isPending(m));
+      if (vis.length !== messagesList.length) { messagesList = vis; renderChatList(); renderActiveChat(); }
+    };
+    setInterval(() => window.__flushDeferred && window.__flushDeferred(), 15000);
 
     function getCurrentUser() {
       return usersMap[currentUserId] || null;
@@ -5125,11 +5142,12 @@ window.__hgSeekVoice = function(e, msgId) {
         reactions: {},
         timestamp: Date.now(),
         readBy: [currentUserId],
-        views: chat.type === 'channel' ? [currentUserId] : []
+        views: chat.type === 'channel' ? [currentUserId] : [],
+        ...(window.__takeSendMode ? window.__takeSendMode() : {})
       };
       if (mediaPayload) msgDoc.media = mediaPayload;
       await dbSet('hg_messages', id, msgDoc);
-      triggerPushWorkerForMessage(id);
+      if (!msgDoc.quiet) triggerPushWorkerForMessage(id);
     };
 
     window.quickReactMsg = function(msgId) {
@@ -6775,6 +6793,24 @@ div:has(>#messageInput){background:var(--md-s3)!important;border:0!important;bor
 #chatColorPop .cc-dot{width:32px;height:32px;border-radius:50%!important;border:0;padding:0}
 #chatColorPop .cc-in{width:32px!important;height:32px;padding:0!important;border-radius:50%!important;overflow:hidden;cursor:pointer;background:transparent!important}
 #chatColorPop .cc-auto{margin-top:12px;width:100%;height:36px;border-radius:999px!important;background:var(--md-sc)!important;color:var(--md-osc)!important;font-size:13px;font-weight:500}
+
+/* mood ring */
+[data-mood]:not([data-mood=""]){box-shadow:0 0 0 2px var(--md-s1),0 0 0 4px var(--mood,transparent)}
+[data-mood="free"]{--mood:#4ade80}[data-mood="calm"]{--mood:#60a5fa}[data-mood="busy"]{--mood:#f87171}[data-mood="focus"]{--mood:#fbbf24}[data-mood="rest"]{--mood:#c084fc}
+#moodBtn{width:36px;height:36px;border-radius:999px!important;display:inline-flex;align-items:center;justify-content:center;background:transparent!important;flex:none}
+#moodBtn:hover{background:var(--md-s3)!important}#moodBtn .md-dot{width:16px;height:16px;border-radius:50%;box-shadow:0 0 0 2px var(--md-s1),0 0 0 4px color-mix(in srgb,currentColor 30%,transparent)}
+#moodPop{position:fixed;left:12px;bottom:72px;z-index:300;width:220px;padding:12px;border-radius:24px;background:var(--md-s3);box-shadow:var(--md-sh3);color:var(--md-os)}
+#moodPop .cc-t{font-size:13px;font-weight:500;color:var(--md-p);margin:2px 8px 8px}
+#moodPop button{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:14px!important;font-size:14px;background:transparent;color:var(--md-os);text-align:left}
+#moodPop button:hover{background:var(--md-s4)}#moodPop i{width:16px;height:16px;border-radius:50%;flex:none}
+/* peer time + night sheet */
+#peerLocalTime{font-size:12px;color:var(--md-osv);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#peerLocalTime.night{color:var(--md-p)}
+#nightSheet{position:fixed;inset:0;z-index:400;background:color-mix(in srgb,#000 45%,transparent);display:flex;align-items:center;justify-content:center;padding:16px}
+.ns-card{width:min(360px,100%);padding:24px;border-radius:28px;background:var(--md-s3);box-shadow:var(--md-sh3);color:var(--md-os);display:flex;flex-direction:column;gap:8px}
+.ns-t{font-size:20px;font-weight:600}.ns-s{font-size:14px;color:var(--md-osv);margin-bottom:12px}
+.ns-b{height:44px;border-radius:999px!important;font-size:14px;font-weight:500}
+.ns-b.f{background:var(--md-p)!important;color:var(--md-op)!important}.ns-b.t{background:var(--md-sc)!important;color:var(--md-osc)!important}.ns-b.o{background:transparent!important;border:1px solid var(--md-ol)!important;color:var(--md-os)!important}
 </style>
 
   <script id="dcAddon">(function(){
@@ -6972,5 +7008,43 @@ function tick(){area=area||document.getElementById('chatArea');if(!area||!window
  if(!id){area.style.transition='';KEYS.forEach(k=>area.style.removeProperty('--md-'+k));['--hg-accent','--hg-accent-hover','--hg-accent-soft'].forEach(k=>area.style.removeProperty(k));return}
  area.style.transition=KEYS.map(k=>'--md-'+k+' .5s ease').join(',');window.__m3(area,seedFor(id))}
 setInterval(tick,300);})();</script>
+<script id="softDelivery">(function(){
+const MOODS={free:['На связи','#4ade80'],calm:['Спокойно','#60a5fa'],busy:['Занят','#f87171'],focus:['В фокусе','#fbbf24'],rest:['Отдыхаю','#c084fc']};
+const $=id=>document.getElementById(id),H=()=>window.__hg;
+const tzNow=tz=>{try{const p=new Intl.DateTimeFormat('ru-RU',{timeZone:tz,hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date());const g=t=>+p.find(x=>x.type===t).value%24;return{h:g('hour'),m:g('minute'),txt:String(g('hour')).padStart(2,'0')+':'+String(g('minute')).padStart(2,'0')}}catch(e){return null}};
+const night=tz=>{const n=tz&&tzNow(tz);return !!n&&(n.h>=23||n.h<7)};
+function next8(tz){let t=Math.ceil(Date.now()/300000)*300000;for(let i=0;i<400;i++,t+=300000){const p=new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date(t));const h=+p.find(x=>x.type==='hour').value%24,m=+p.find(x=>x.type==='minute').value;if(h===8&&m===0)return t}return Date.now()+36e5}
+/* send gate */
+function sheet(peer,go){const old=$('nightSheet');if(old)old.remove();const el=document.createElement('div');el.id='nightSheet';
+ const name=(peer.displayName||'Собеседник').replace(/[<>&]/g,''),n=tzNow(peer.tz);
+ el.innerHTML=`<div class="ns-card"><div class="ns-t">У ${name} сейчас ${n.txt}</div><div class="ns-s">Похоже, ночь. Как доставить сообщение?</div><button class="ns-b f" data-m="at8">Доставить в 08:00</button><button class="ns-b t" data-m="quiet">Доставить тихо</button><button class="ns-b o" data-m="now">Отправить как обычно</button></div>`;
+ document.body.appendChild(el);
+ el.onclick=e=>{const b=e.target.closest('[data-m]');if(!b&&e.target!==el)return;el.remove();if(!b)return;const m=b.dataset.m;
+  if(m==='quiet')window.__sendMode={quiet:true};
+  if(m==='at8')window.__sendMode={quiet:true,deliverAt:next8(peer.tz)};
+  go()}}
+let orig=null,bypass=false;
+function wrap(){if(!window.sendMessage||window.sendMessage.__w)return;orig=window.sendMessage;
+ const w=function(){const inp=$('messageInput');const peer=H()&&H().peer();
+  if(!bypass&&peer&&peer.tz&&inp&&inp.value.trim()&&night(peer.tz)){sheet(peer,()=>{bypass=true;try{orig.apply(window,[])}finally{bypass=false}});return}
+  return orig.apply(this,arguments)};w.__w=1;window.sendMessage=w}
+/* header chip: peer local time + mood */
+function chip(){const st=$('chatHeaderStatus');if(!st)return;let c=$('peerLocalTime');
+ if(!c){c=document.createElement('div');c.id='peerLocalTime';st.parentNode.insertBefore(c,st.nextSibling)}
+ const peer=H()&&H().peer(),n=peer&&peer.tz&&tzNow(peer.tz);
+ if(!n){c.style.display='none';return}
+ const md=peer.mood&&MOODS[peer.mood];c.style.display='';c.className=night(peer.tz)?'night':'';
+ c.textContent='Там '+n.txt+(night(peer.tz)?' · ночь':'')+(md?' · '+md[0]:'')}
+/* own timezone + mood picker */
+let tzSent=false;
+function mine(){const u=H()&&H().user();if(!u)return;const tz=Intl.DateTimeFormat().resolvedOptions().timeZone;if(!tzSent&&u.tz!==tz){tzSent=true;H().setTz(tz)}
+ const bar=$('bottomProfileBar');if(!bar||$('moodBtn'))return;const b=document.createElement('button');b.id='moodBtn';b.type='button';b.title='Настроение';
+ b.innerHTML='<span class="md-dot"></span>';bar.insertBefore(b,bar.lastElementChild);
+ b.onclick=e=>{e.stopPropagation();const o=$('moodPop');if(o){o.remove();return}
+  const pop=document.createElement('div');pop.id='moodPop';pop.innerHTML='<div class="cc-t">Настроение</div>'+Object.entries(MOODS).map(([k,v])=>`<button type="button" data-k="${k}"><i style="background:${v[1]}"></i>${v[0]}</button>`).join('')+'<button type="button" data-k=""><i style="background:transparent;border:2px dashed var(--md-ol)"></i>Без кольца</button>';
+  document.body.appendChild(pop);pop.onclick=ev=>{const x=ev.target.closest('[data-k]');if(!x)return;H().setMood(x.dataset.k);pop.remove()};
+  setTimeout(()=>document.addEventListener('click',function f(ev){if(!pop.contains(ev.target)){pop.remove();document.removeEventListener('click',f)}}),0)}}
+function dot(){const u=H()&&H().user(),d=document.querySelector('#moodBtn .md-dot');if(d)d.style.background=(u&&u.mood&&MOODS[u.mood])?MOODS[u.mood][1]:'var(--md-ol)'}
+setInterval(()=>{wrap();chip();mine();dot()},1000);})();</script>
 </body>
 </html>
