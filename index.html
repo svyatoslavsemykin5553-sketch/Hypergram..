@@ -69,57 +69,76 @@ body:not(.hg-no-anim) .hg-voice-play:active {
   50%      { transform: scaleY(0.62); }
 }
 
+@keyframes tgRecBarBreath {
+  0%, 100% { transform: scaleY(0.35); opacity: 0.55; }
+  50%      { transform: scaleY(1); opacity: 1; }
+}
+@keyframes tgRecDotPing {
+  0%   { transform: scale(1); opacity: 0.85; }
+  70%  { transform: scale(2.1); opacity: 0; }
+  100% { transform: scale(2.1); opacity: 0; }
+}
 .hg-rec-bar {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   flex: 1;
   min-height: 52px;
-  padding: 6px 12px 6px 14px;
+  padding: 6px 12px 6px 16px;
   border-radius: 28px;
   background: var(--md-s3, #2b2930);
   color: var(--md-os, #e6e0e9);
-  border: 1px solid color-mix(in srgb, var(--md-p, #d0bcff) 28%, transparent);
-  animation: hgPanelIn 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation: hgPanelIn 0.24s cubic-bezier(0.34, 1.56, 0.64, 1) both;
   position: relative;
   overflow: hidden;
 }
 .hg-rec-dot {
-  width: 9px;
-  height: 9px;
+  position: relative;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
   background: #ff453a;
-  box-shadow: 0 0 8px rgba(255, 69, 58, 0.7);
   flex: none;
-  animation: hgVoicePulse 1.05s ease-in-out infinite;
+}
+.hg-rec-dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: #ff453a;
+  animation: tgRecDotPing 1.3s cubic-bezier(0.2, 0, 0, 1) infinite;
 }
 .hg-rec-timer {
   font-variant-numeric: tabular-nums;
   font-size: 14px;
   font-weight: 600;
-  min-width: 42px;
+  min-width: 44px;
   color: var(--md-os, #e6e0e9);
 }
 .hg-rec-wave {
   flex: 1;
-  height: 26px;
+  height: 28px;
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 2.5px;
+  gap: 3px;
   overflow: hidden;
-  padding: 0 4px;
-  
+  padding: 0 6px;
 }
 .hg-rec-bar-item {
   width: 3px;
-  height: 24%;
-  min-height: 4px;
+  height: 24px;
+  min-height: 5px;
   max-height: 24px;
   border-radius: 999px;
   background: var(--md-p, #d0bcff);
   flex: none;
-  transition: height 0.09s cubic-bezier(0.2, 0, 0, 1), opacity 0.15s ease;
+  transform-origin: center;
+  transform: scaleY(0.25);
+  transition: transform 0.08s cubic-bezier(0.2, 0, 0, 1);
+}
+body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
+  animation: tgRecBarBreath 0.85s ease-in-out infinite;
 }
 body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
   animation: hgWaveBar 0.72s ease-in-out infinite;
@@ -5392,7 +5411,7 @@ window.__hgSeekVoice = function(e, msgId) {
       if (aura) { aura.classList.add('hidden'); aura.style.setProperty('--voice-scale', '1'); }
       if (ripple) ripple.classList.add('hidden');
       document.querySelectorAll('#voiceRecWave .hg-rec-bar-item').forEach(b => {
-        b.style.height = '';
+        b.style.transform = '';
         b.classList.add('is-anim');
       });
     }
@@ -5451,7 +5470,7 @@ window.__hgSeekVoice = function(e, msgId) {
             srcNode.connect(analyser);
             const freq = new Uint8Array(analyser.frequencyBinCount);
             const bars = Array.from(document.querySelectorAll('#voiceRecWave .hg-rec-bar-item'));
-            bars.forEach(b => { b.classList.remove('is-anim'); b.style.height = '4px'; });
+            bars.forEach(b => { b.classList.remove('is-anim'); b.style.height = '24px'; b.style.transform = 'scaleY(0.24)'; });
             const history = new Array(bars.length).fill(4);
             let lastShift = 0;
             const aura = document.getElementById('voiceAuraBlob');
@@ -5474,7 +5493,7 @@ window.__hgSeekVoice = function(e, msgId) {
                 const hPx = Math.max(4, Math.min(24, Math.round(4 + (avg / 255) * 22)));
                 history.push(hPx);
                 history.shift();
-                bars.forEach((b, idx) => { b.style.height = history[idx] + 'px'; });
+                bars.forEach((b, idx) => { const sc = Math.max(0.22, Math.min(1, history[idx] / 24)); b.style.transform = 'scaleY(' + sc.toFixed(3) + ')'; });
               }
               voiceRafId = requestAnimationFrame(tickWave);
             };
@@ -7206,6 +7225,7 @@ header button:hover{background:var(--md-s3)!important}
 .hg-bubble .hg-accent-text{color:var(--md-p)!important}.hg-bubble-out .hg-accent-text{color:var(--md-opc)!important}
 .hg-sig-sent{background-color:color-mix(in srgb,currentColor 50%,transparent)!important}.hg-sig-read{background-color:currentColor!important}
 #replyBanner,#mediaPreviewBar,#pinnedBanner,#inChatSearchBar{background:var(--md-s2)!important;border:0!important;border-radius:16px!important;margin:4px 12px!important}
+#voiceRecordingBar:not(.hidden){display:flex!important;align-items:center!important;background:var(--md-s3)!important;border-radius:28px!important}
 /* composer */
 #composerControls{padding:8px 12px 12px!important;background:transparent!important}
 #messageInput{background:var(--md-s3)!important;border-radius:28px!important;min-height:52px;padding:14px 20px!important;font-size:16px!important}
@@ -7518,22 +7538,6 @@ window.__m3=m3;m3();document.addEventListener('DOMContentLoaded',()=>m3());})();
 <script id="m3Set">(function(){const g=()=>{try{return JSON.parse(localStorage.getItem('dc_prefs'))||{}}catch(e){return{}}},w=p=>localStorage.setItem('dc_prefs',JSON.stringify(p));
 window.m3Set=function(k,v){const p=g();p[k]=v;w(p);if(k==='theme'&&window.setSetting)window.setSetting('theme',v==='light'?'light':'dark');if(window.openSettingsModal)window.openSettingsModal('appearance')};
 window.m3Font=function(v){const p=g();p.font=+v;w(p);document.documentElement.style.setProperty('--hg-msg-font',v+'px');const e=document.getElementById('m3fv');if(e)e.textContent=v}})();</script>
-<script id="chatTheme">(function(){
-const KEYS=['p','op','pc','opc','sc','osc','s','s0','s1','s2','s3','s4','os','osv','ol','olv','er','ec','oec','is','ios'];
-try{KEYS.forEach(k=>CSS.registerProperty({name:'--md-'+k,syntax:'<color>',inherits:true,initialValue:'#000'}))}catch(e){}
-const SW=['#6750a4','#006a6a','#0b6bcb','#386a20','#a8452a','#984061','#7d5700','#b3261e'];
-const hex=(h,s,l)=>{const a=s*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12,c=l-a*Math.max(Math.min(k-3,9-k,1),-1);return Math.round(255*c).toString(16).padStart(2,'0')};return'#'+f(0)+f(8)+f(4)};
-const hue=id=>{let h=5381;for(const ch of String(id))h=((h<<5)+h+ch.charCodeAt(0))>>>0;return h%360};
-const get=id=>{try{return localStorage.getItem('hg_chat_color_'+id)}catch(e){return null}};
-const seedFor=id=>((window.__hg&&window.__hg.isPremium&&window.__hg.isPremium())&&get(id))||hex(hue(id),.6,.5);
-let last='',area=null;
-function tick(){area=area||document.getElementById('chatArea');if(!area||!window.__m3)return;
- const cont=document.getElementById('activeChatContainer'),id=cont&&cont.offsetParent!==null?window.activeChatId:'';
- const key=id?id+'|'+seedFor(id)+'|'+(localStorage.getItem('dc_prefs')||'')+'|'+document.documentElement.className:'';
- if(key===last)return;last=key;
- if(!id){area.style.transition='';KEYS.forEach(k=>area.style.removeProperty('--md-'+k));['--hg-accent','--hg-accent-hover','--hg-accent-soft'].forEach(k=>area.style.removeProperty(k));return}
- area.style.transition=KEYS.map(k=>'--md-'+k+' .5s ease').join(',');window.__m3(area,seedFor(id))}
-setInterval(tick,300);})();</script>
 <script id="softDelivery">(function(){
 const MOODS={free:['На связи','#4ade80'],calm:['Спокойно','#60a5fa'],busy:['Занят','#f87171'],focus:['В фокусе','#fbbf24'],rest:['Отдыхаю','#c084fc']};
 const $=id=>document.getElementById(id),H=()=>window.__hg;
