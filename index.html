@@ -1095,13 +1095,30 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
     let fbStorage = null, storageModRef = null;
 
     const AVATAR_GRADIENTS = [
-      'bg-indigo-500',
-      'bg-emerald-500',
-      'bg-purple-600',
-      'bg-amber-500',
-      'bg-rose-500',
-      'bg-cyan-500'
+      'bg-[#4f46e5]',
+      'bg-[#0d9488]',
+      'bg-[#9333ea]',
+      'bg-[#d97706]',
+      'bg-[#e11d48]',
+      'bg-[#0284c7]',
+      'bg-[#16a34a]',
+      'bg-[#c026d3]'
     ];
+    const SOLID_AVATAR_HEX = ['#4f46e5','#0d9488','#9333ea','#d97706','#e11d48','#0284c7','#16a34a','#c026d3'];
+    function pickSolidAvatarBg(entity) {
+      const c = entity?.avatarColor || '';
+      if (c && !c.includes('gradient') && !c.includes('from-')) return c;
+      const key = String(entity?.id || entity?.username || entity?.title || entity?.displayName || entity?.initials || 'hg');
+      let h = 2166136261;
+      for (let i = 0; i < key.length; i++) { h ^= key.charCodeAt(i); h = Math.imul(h, 16777619); }
+      return AVATAR_GRADIENTS[Math.abs(h) % AVATAR_GRADIENTS.length];
+    }
+    function pickSolidAvatarHex(entity) {
+      const key = String(entity?.id || entity?.username || entity?.title || entity?.displayName || entity?.initials || 'hg');
+      let h = 2166136261;
+      for (let i = 0; i < key.length; i++) { h ^= key.charCodeAt(i); h = Math.imul(h, 16777619); }
+      return SOLID_AVATAR_HEX[Math.abs(h) % SOLID_AVATAR_HEX.length];
+    }
 
     const ACCENT_PRESETS = [
       { id: 'terracotta', name: 'Терракота', main: '#e2461f', hover: '#c93a17', soft: 'rgba(226, 70, 31, 0.14)' },
@@ -2990,14 +3007,18 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
     function applyAvatarElStable(el, entity, baseClasses) {
       if (!el) return;
       const hasImg = !!(entity?.avatarUrl && /^(data:image\/|https?:\/\/)/i.test(entity.avatarUrl));
-      const bg = hasImg ? 'bg-slate-800' : `${entity?.avatarColor || 'bg-slate-600'}`;
+      const bg = hasImg ? 'bg-slate-800' : pickSolidAvatarBg(entity);
       const cls = `${baseClasses} overflow-hidden ${bg}`;
       const inner = avatarContent(entity?.avatarUrl, entity?.initials);
-      const mood = entity?.mood || ''; const prem = hgIsPremium(entity?.badges) ? '1' : ''; const sig = cls + '||' + inner + '||' + mood + prem;
+      const prem = hgIsPremium(entity?.badges) ? '1' : '';
+      const hex = hasImg ? '' : pickSolidAvatarHex(entity);
+      const sig = cls + '||' + inner + '||' + prem + '||' + hex;
       if (__domAttrCache.get(el) === sig) return;
       __domAttrCache.set(el, sig);
       el.className = cls;
       el.dataset.prem = prem;
+      if (hex) el.style.backgroundColor = hex;
+      else el.style.removeProperty('background-color');
       el.innerHTML = inner;
     }
 
@@ -3014,8 +3035,9 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
 
     function avatarBoxHtml(entity, sizeClasses, extraAttrs = '') {
       const hasImg = !!(entity?.avatarUrl && /^(data:image\/|https?:\/\/)/i.test(entity.avatarUrl));
-      const bg = hasImg ? 'bg-slate-800' : `${entity?.avatarColor || 'bg-slate-600'}`;
-      return `<div ${extraAttrs} data-prem="${hgIsPremium(entity?.badges) ? 1 : ''}" class="${sizeClasses} overflow-hidden ${bg} flex items-center justify-center font-bold text-white flex-shrink-0">${avatarContent(entity?.avatarUrl, entity?.initials)}</div>`;
+      const bg = hasImg ? 'bg-slate-800' : pickSolidAvatarBg(entity);
+      const styleAttr = hasImg ? '' : `style="background-color:${pickSolidAvatarHex(entity)}"`;
+      return `<div ${extraAttrs} ${styleAttr} data-prem="${hgIsPremium(entity?.badges) ? 1 : ''}" class="${sizeClasses} overflow-hidden ${bg} flex items-center justify-center font-bold text-white flex-shrink-0">${avatarContent(entity?.avatarUrl, entity?.initials)}</div>`;
     }
 
     function formatTime(ts) {
@@ -7133,7 +7155,7 @@ html,body{font-family:'Roboto Flex','Roboto',system-ui,sans-serif!important;back
 #chatArea,#activeChatContainer,#emptyChatState,#messagesContainer,#feedContainer,.chat-wallpaper-dark,.chat-wallpaper-light{background:var(--md-s)!important;background-image:none!important}
 #chatArea{border-radius:28px 0 0 28px;margin:0}
 @media(max-width:767px){#chatArea{border-radius:0}}
-[class*="bg-[#1a1917]"],[class*="bg-[#161513]"],[class*="bg-[#121110]"],[class*="bg-[#151412]"],[class*="bg-[#1e1f22]"],[class*="bg-[#18191c]"],[class*="bg-[#111214]"],[class*="bg-[#141517]"],[class*="bg-[#1e1c1a]"],.bg-white,[class*="bg-white/"]{background-color:var(--md-s1)!important}
+[class*="bg-[#1a1917]"]:not([style*="background-color"]),[class*="bg-[#161513]"]:not([style*="background-color"]),[class*="bg-[#121110]"]:not([style*="background-color"]),[class*="bg-[#151412]"]:not([style*="background-color"]),[class*="bg-[#1e1f22]"]:not([style*="background-color"]),[class*="bg-[#18191c]"]:not([style*="background-color"]),[class*="bg-[#111214]"]:not([style*="background-color"]),[class*="bg-[#141517]"]:not([style*="background-color"]),[class*="bg-[#1e1c1a]"]:not([style*="background-color"]),.bg-white:not([style*="background-color"]),[class*="bg-white/"]:not([style*="background-color"]){background-color:var(--md-s1)!important}
 [class*="bg-[#262421]"],[class*="bg-[#2b2d31]"],[class*="bg-[#2e2b28]"],[class*="bg-[#383a40]"],[class*="bg-[#313338]"],[class*="bg-[#232428]"],[class*="bg-[#211f1d]"],.bg-slate-100,.bg-slate-200{background-color:var(--md-s3)!important}
 [class*="hover:bg-"]:hover:not(.hg-accent-bg):not([class*="red"]):not([class*="sky"]){background-color:var(--md-s4)!important}
 header{background:var(--md-s)!important;border:0!important;backdrop-filter:none!important}
