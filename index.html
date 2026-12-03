@@ -5843,7 +5843,7 @@ window.__hgSeekVoice = function(e, msgId) {
             <div class="h-24 w-full" style="${bannerStyle}"></div>
             <div class="px-4 flex items-end justify-between -mt-10">
               <div class="relative inline-block">
-                ${avatarBoxHtml(u, 'w-20 h-20 rounded-full text-2xl border-[5px] border-[#2b2d31]')}
+                ${avatarBoxHtml(u, 'w-20 h-20 rounded-full text-2xl ')}
                 <span title="${st.label}" class="w-5 h-5 rounded-full ${st.dot} border-[3px] border-[#2b2d31] absolute bottom-0.5 right-0.5"></span>
               </div>
               ${u.id !== currentUserId ? `
@@ -6153,7 +6153,7 @@ window.__hgSeekVoice = function(e, msgId) {
               <div class="px-4 pb-4">
                 <div class="flex items-end justify-between -mt-10 mb-3">
                   <div onclick="triggerAvatarUpload()" title="Нажмите, чтобы загрузить аватарку" class="relative group cursor-pointer inline-block">
-                    ${avatarBoxHtml(u, 'w-20 h-20 rounded-full text-2xl border-[5px] border-[#1e1f22]')}
+                    ${avatarBoxHtml(u, 'w-20 h-20 rounded-full text-2xl ')}
                     <div class="absolute inset-0 rounded-full bg-black/55 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-[10px] font-bold uppercase">Фото</div>
                   </div>
                   <div class="flex flex-wrap gap-1.5">
@@ -7333,18 +7333,9 @@ div:has(>#messageInput){background:var(--md-s3)!important;border:0!important;bor
 }
 
 #chatArea{background:var(--md-s)!important;color:var(--md-os)}
-#chatColorBtn{width:44px;height:44px;border-radius:999px!important;display:inline-flex;align-items:center;justify-content:center;color:var(--md-p)!important;background:transparent!important}
-#chatColorBtn:hover{background:var(--md-s3)!important}
-#chatColorPop{position:absolute;right:8px;top:calc(100% - 4px);z-index:60;width:244px;padding:14px;border-radius:24px;background:var(--md-s3);box-shadow:var(--md-sh3);color:var(--md-os)}
-#chatColorPop .cc-t{font-size:13px;font-weight:500;color:var(--md-p);margin-bottom:10px}
-#chatColorPop .cc-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-#chatColorPop .cc-dot{width:32px;height:32px;border-radius:50%!important;border:0;padding:0}
-#chatColorPop .cc-in{width:32px!important;height:32px;padding:0!important;border-radius:50%!important;overflow:hidden;cursor:pointer;background:transparent!important}
-#chatColorPop .cc-auto{margin-top:12px;width:100%;height:36px;border-radius:999px!important;background:var(--md-sc)!important;color:var(--md-osc)!important;font-size:13px;font-weight:500}
 
 /* premium */
 .hg-prem-badge{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:var(--md-p)!important;color:var(--md-op)!important;flex:none}
-[data-prem="1"]{box-shadow:0 0 0 2px var(--md-s1),0 0 0 3px var(--md-p)}
 .hg-pn{font-weight:600}
 .hg-pn-aurora{color:#7c4dff!important}.hg-pn-sunset{color:#ff5722!important}
 .hg-pn-ocean{color:#0288d1!important}.hg-pn-candy{color:#ab47bc!important}.hg-pn-gold{color:#d4a017!important}
@@ -7360,7 +7351,6 @@ div:has(>#messageInput){background:var(--md-s3)!important;border:0!important;bor
 .pm-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.pm-em{width:40px;height:40px;border-radius:12px!important;background:var(--md-s4)!important;font-size:20px}
 .pm-in{width:84px!important;height:40px;text-align:center}.pm-note{padding:14px;border-radius:16px;background:var(--md-s1);font-size:14px;color:var(--md-osv)}
 .m3col.lock{display:inline-flex;align-items:center;justify-content:center;background:var(--md-sc)!important;color:var(--md-osc)!important;font-size:18px}
-#chatColorPop .cc-lock{font-size:13px;color:var(--md-osv);margin-bottom:10px}#chatColorPop .cc-pm{width:100%;height:36px;border-radius:999px!important;background:var(--md-p)!important;color:var(--md-op)!important;font-size:13px;font-weight:500}
 </style>
 
   <script id="dcAddon">(function(){
@@ -7537,22 +7527,8 @@ const hue=id=>{let h=5381;for(const ch of String(id))h=((h<<5)+h+ch.charCodeAt(0
 const get=id=>{try{return localStorage.getItem('hg_chat_color_'+id)}catch(e){return null}};
 const seedFor=id=>((window.__hg&&window.__hg.isPremium&&window.__hg.isPremium())&&get(id))||hex(hue(id),.6,.5);
 let last='',area=null;
-function ensureUi(){const hd=document.querySelector('#activeChatContainer>header');if(!hd||document.getElementById('chatColorBtn'))return;
- if(getComputedStyle(hd).position==='static')hd.style.position='relative';
- const b=document.createElement('button');b.id='chatColorBtn';b.type='button';b.title='Цвет чата';
- b.innerHTML='<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3a9 9 0 100 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4a3.6 3.6 0 003.6-3.6C21 6.8 17 3 12 3z"/><circle cx="7.5" cy="11" r="1" fill="currentColor"/><circle cx="10.5" cy="7" r="1" fill="currentColor"/><circle cx="15" cy="7.5" r="1" fill="currentColor"/></svg>';
- const side=hd.lastElementChild&&hd.lastElementChild.tagName==='DIV'?hd.lastElementChild:hd;side.insertBefore(b,side.firstChild);
- b.onclick=e=>{e.stopPropagation();const old=document.getElementById('chatColorPop');if(old){old.remove();return}
-  const id=window.activeChatId,pop=document.createElement('div');pop.id='chatColorPop';
-  pop.innerHTML=(window.__hg&&window.__hg.isPremium&&window.__hg.isPremium())?'<div class="cc-t">Цвет этого чата</div><div class="cc-row">'+SW.map(c=>`<button type="button" class="cc-dot" data-c="${c}" style="background:${c}"></button>`).join('')+'<input type="color" class="cc-in" value="'+seedFor(id)+'"></div><button type="button" class="cc-auto">Авто</button>':'<div class="cc-t">Цвет этого чата</div><div class="cc-lock">✦ Свой цвет для каждого чата — в Premium</div><button type="button" class="cc-pm">Что даёт Premium</button><input class="cc-in" type="hidden"><button type="button" class="cc-auto" style="display:none">Авто</button>';
-  hd.appendChild(pop);pop.querySelectorAll('.cc-pm').forEach(x=>x.onclick=()=>{pop.remove();window.openPremium&&window.openPremium()});
-  const set=c=>{try{c?localStorage.setItem('hg_chat_color_'+id,c):localStorage.removeItem('hg_chat_color_'+id)}catch(e){}tick();};
-  pop.querySelectorAll('.cc-dot').forEach(d=>d.onclick=()=>set(d.dataset.c));
-  pop.querySelector('.cc-in').onchange=e=>set(e.target.value);pop.querySelector('.cc-auto').onclick=()=>{set(null);pop.remove()};
-  setTimeout(()=>document.addEventListener('click',function f(ev){if(!pop.contains(ev.target)){pop.remove();document.removeEventListener('click',f)}}),0)}}
 function tick(){area=area||document.getElementById('chatArea');if(!area||!window.__m3)return;
  const cont=document.getElementById('activeChatContainer'),id=cont&&cont.offsetParent!==null?window.activeChatId:'';
- if(id)ensureUi();
  const key=id?id+'|'+seedFor(id)+'|'+(localStorage.getItem('dc_prefs')||'')+'|'+document.documentElement.className:'';
  if(key===last)return;last=key;
  if(!id){area.style.transition='';KEYS.forEach(k=>area.style.removeProperty('--md-'+k));['--hg-accent','--hg-accent-hover','--hg-accent-soft'].forEach(k=>area.style.removeProperty(k));return}
@@ -7689,15 +7665,8 @@ setInterval(drawer,1000);})();</script>
   body:not(.hg-no-anim) #msgContextMenu:not(.hidden),
   body:not(.hg-no-anim) #chatContextMenu:not(.hidden),
   body:not(.hg-no-anim) #moodPop:not(.hidden),
-  body:not(.hg-no-anim) #chatColorPop:not(.hidden) {
-    transform-origin: bottom center;
-    animation: hgMenuPop 0.24s cubic-bezier(0.34, 1.56, 0.64, 1) both !important;
-  }
-  body:not(.hg-no-anim) #callMiniMenu:not(.hidden),
-  body:not(.hg-no-anim) #chatColorPop:not(.hidden) {
-    transform-origin: top right;
-  }
-  body:not(.hg-no-anim) #attachPlusPopover:not(.hidden) {
+  body:not(.hg-no-anim)   body:not(.hg-no-anim) #callMiniMenu:not(.hidden),
+  body:not(.hg-no-anim)   body:not(.hg-no-anim) #attachPlusPopover:not(.hidden) {
     transform-origin: bottom left;
   }
   body:not(.hg-no-anim) #emojiPopover:not(.hidden) {
@@ -7746,10 +7715,7 @@ setInterval(drawer,1000);})();</script>
   body:not(.hg-no-anim) #attachPlusPopover,
   body:not(.hg-no-anim) #emojiPopover,
   body:not(.hg-no-anim) #moodPop,
-  body:not(.hg-no-anim) #chatColorPop {
-    overflow: visible !important;
-  }
-
+  body:not(.hg-no-anim) 
   /* Material 3 Ripple wave inside clicked elements */
   .hg-ripple-wave {
     position: absolute;
