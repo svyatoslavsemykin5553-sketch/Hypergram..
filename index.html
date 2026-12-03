@@ -2644,6 +2644,54 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
       } catch (e) {}
     }
 
+    const HG_DB_ENDPOINT_KEY = 'hyperchat_db_endpoint_v1';
+    let hgExternalDb = readJson(HG_DB_ENDPOINT_KEY, null);
+
+    async function syncExternalDb(op, colName, docId, payload) {
+      if (!hgExternalDb || !hgExternalDb.url) return;
+      try {
+        const headers = { 'Content-Type': 'application/json' };
+        if (hgExternalDb.apiKey) headers['Authorization'] = 'Bearer ' + hgExternalDb.apiKey;
+        await fetch(hgExternalDb.url, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ op, collection: colName, id: docId, data: payload, ts: Date.now() })
+        });
+      } catch (e) {
+        console.warn('External DB sync failed:', e);
+      }
+    }
+
+    window.setHypergramDatabase = function(url, apiKey = '') {
+      if (!url) {
+        hgExternalDb = null;
+        removeKey(HG_DB_ENDPOINT_KEY);
+        showToast('Внешняя БД отключена', 'info');
+        return;
+      }
+      hgExternalDb = { url: String(url).trim(), apiKey: String(apiKey || '').trim() };
+      writeJson(HG_DB_ENDPOINT_KEY, hgExternalDb);
+      showToast('База данных Hypergram подключена', 'success');
+    };
+
+    window.hgDb = {
+      set: dbSet,
+      update: dbUpdate,
+      delete: dbDelete,
+      exists: docExists,
+      getStatus: () => ({
+        mode: useCloud ? 'firestore' : 'local',
+        projectId: FIREBASE_CONFIG.projectId,
+        externalEndpoint: hgExternalDb ? hgExternalDb.url : null,
+        counts: {
+          users: Object.keys(usersMap).length,
+          chats: Object.keys(chatsMap).length,
+          messages: messagesList.length,
+          posts: postsList.length
+        }
+      })
+    };
+
     async function dbSet(colName, docId, data) {
       if (useCloud && db) {
         await setDoc(doc(db, 'artifacts', appId, 'public', 'data', colName, docId), data);
@@ -2663,6 +2711,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
         saveFallback();
         renderIfLoggedIn();
       }
+      await syncExternalDb('set', colName, docId, data);
     }
 
     window.dbUpdate = dbUpdate;
@@ -2683,6 +2732,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
         saveFallback();
         renderIfLoggedIn();
       }
+      await syncExternalDb('update', colName, docId, patch);
     }
 
     async function dbDelete(colName, docId) {
@@ -2695,6 +2745,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
         saveFallback();
         renderIfLoggedIn();
       }
+      await syncExternalDb('delete', colName, docId, null);
     }
 
     async function docExists(col, id) {
