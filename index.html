@@ -10,10 +10,7 @@
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
     }
-    #chatList *, #messagesContainer *, #feedPostsList *, #dcRail * {
-      transition: none !important;
-      animation: none !important;
-    }
+    /* Smooth animations enabled */
     img {
       image-rendering: auto;
     }
@@ -26,6 +23,112 @@
 .hg-voice-top{display:flex;justify-content:space-between;font-size:11px;color:#949ba4;margin-bottom:5px}
 .hg-voice-track{height:4px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;cursor:pointer}
 .hg-voice-fill{height:100%;width:0%;background:var(--hg-accent,#5865f2)}
+
+  
+@keyframes hgMsgIn {
+  0% { opacity: 0; transform: translateY(8px) scale(0.985); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes hgPanelIn {
+  0% { opacity: 0; transform: translateY(6px) scale(0.97); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes hgVoicePulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.25); opacity: 0.55; }
+}
+@keyframes hgWaveBar {
+  0%, 100% { height: 22%; }
+  50% { height: 100%; }
+}
+body:not(.hg-no-anim) .msg-animate,
+body:not(.hg-no-anim) .dc-msg-row.msg-animate {
+  animation: hgMsgIn 0.24s cubic-bezier(0.2, 0, 0, 1) both !important;
+}
+body:not(.hg-no-anim) #attachPlusPopover:not(.hidden),
+body:not(.hg-no-anim) #emojiPopover:not(.hidden),
+body:not(.hg-no-anim) #callMiniMenu:not(.hidden),
+body:not(.hg-no-anim) #msgContextMenu:not(.hidden),
+body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
+  animation: hgPanelIn 0.18s cubic-bezier(0.34, 1.56, 0.64, 1) both !important;
+}
+body:not(.hg-no-anim) #chatList > * {
+  transition: background-color 0.18s cubic-bezier(0.2, 0, 0, 1), transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
+body:not(.hg-no-anim) .hg-voice-play {
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease !important;
+}
+body:not(.hg-no-anim) .hg-voice-play:active {
+  transform: scale(0.9);
+}
+
+.hg-rec-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-height: 52px;
+  padding: 6px 14px;
+  border-radius: 28px;
+  background: var(--md-s3, #2b2930);
+  color: var(--md-os, #e6e0e9);
+  border: 1px solid color-mix(in srgb, var(--md-er, #f2b8b5) 35%, transparent);
+  animation: hgPanelIn 0.2s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.hg-rec-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ef4444;
+  flex: none;
+  animation: hgVoicePulse 1.05s ease-in-out infinite;
+}
+.hg-rec-timer {
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  font-weight: 600;
+  min-width: 40px;
+}
+.hg-rec-wave {
+  flex: 1;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  overflow: hidden;
+  padding: 0 4px;
+}
+.hg-rec-bar-item {
+  width: 3px;
+  height: 30%;
+  min-height: 4px;
+  max-height: 22px;
+  border-radius: 999px;
+  background: var(--md-p, #d0bcff);
+  transition: height 0.08s ease;
+}
+body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
+  animation: hgWaveBar 0.75s ease-in-out infinite;
+}
+.hg-rec-cancel {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(239, 68, 68, 0.16);
+  color: #f87171;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex: none;
+  font-size: 13px;
+  font-weight: 700;
+}
+.hg-rec-cancel:hover {
+  background: rgba(239, 68, 68, 0.28);
+}
 
   </style>
   <script>
@@ -531,7 +634,33 @@
               </button>
             </div>
 
+<div id="composerNormalPill" class="flex-1 flex items-end gap-2">            <!-- Анимированная панель записи голосового -->
+            <div id="voiceRecordingBar" class="hidden hg-rec-bar">
+              <span class="hg-rec-dot"></span>
+              <span id="voiceRecTimer" class="hg-rec-timer">0:00</span>
+              <div id="voiceRecWave" class="hg-rec-wave">
+                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.00s"></span>
+                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.08s"></span>
+                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.16s"></span>
+                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.24s"></span>
+                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.32s"></span>
+                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.40s"></span>
+                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.48s"></span>
+                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.56s"></span>
+                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.64s"></span>
+                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.12s"></span>
+                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.20s"></span>
+                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.28s"></span>
+                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.36s"></span>
+                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.44s"></span>
+                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.52s"></span>
+                <span class="hg-rec-bar-item is-anim" style="animation-delay:0.60s"></span>
+              </div>
+              <button type="button" onclick="cancelVoiceRecording()" title="Отменить запись" class="hg-rec-cancel">✕</button>
+            </div>
+
             <!-- Единая современная капсула ввода в стиле Discord / Telegram -->
+                        <!-- Единая современная капсула ввода в стиле Discord / Telegram -->
             <div class="flex-1 flex items-end gap-1.5 rounded-2xl bg-slate-100 dark:bg-[#383a40] px-2.5 py-1.5 border border-transparent focus-within:border-white/15 transition">
               <button id="btnAttachPlus" type="button" onclick="toggleAttachPopover(event)" title="Добавить вложение" class="w-8 h-8 rounded-full bg-slate-200/80 dark:bg-[#2b2d31] hover:bg-slate-300 dark:hover:bg-[#1e1f22] text-slate-700 dark:text-[#dbdee1] flex items-center justify-center transition flex-shrink-0 mb-0.5">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
@@ -562,7 +691,9 @@
               </div>
             </div>
 
-            <button onclick="sendMessage()" title="Отправить" class="w-11 h-11 rounded-2xl hg-accent-bg text-white flex items-center justify-center transition active:scale-95 flex-shrink-0">
+            </div>
+
+                        <button onclick="sendMessage()" title="Отправить" class="w-11 h-11 rounded-2xl hg-accent-bg text-white flex items-center justify-center transition active:scale-95 flex-shrink-0">
               <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
             </button>
           </div>
@@ -4958,9 +5089,44 @@ window.__hgSeekVoice = function(e, msgId) {
   a.currentTime = ratio * a.duration;
 };
 
+    let voiceTimerInterval = null;
+    let voiceRafId = null;
+    let voiceAnalyserCtx = null;
+    let voiceCancelled = false;
+
+    function stopVoiceUiEffects() {
+      if (voiceTimerInterval) { clearInterval(voiceTimerInterval); voiceTimerInterval = null; }
+      if (voiceRafId) { cancelAnimationFrame(voiceRafId); voiceRafId = null; }
+      if (voiceAnalyserCtx) {
+        try { voiceAnalyserCtx.close(); } catch (e) {}
+        voiceAnalyserCtx = null;
+      }
+      const recBar = document.getElementById('voiceRecordingBar');
+      const pill = document.querySelector('#composerNormalPill > .flex-1');
+      const timerEl = document.getElementById('voiceRecTimer');
+      if (recBar) recBar.classList.add('hidden');
+      if (pill) pill.classList.remove('hidden');
+      if (timerEl) timerEl.textContent = '0:00';
+      document.querySelectorAll('#voiceRecWave .hg-rec-bar-item').forEach(b => {
+        b.style.height = '';
+        b.classList.add('is-anim');
+      });
+    }
+
+    window.cancelVoiceRecording = function() {
+      voiceCancelled = true;
+      if (isRecordingVoice && mediaRecorderRef) {
+        try { mediaRecorderRef.stop(); } catch (e) {}
+      } else {
+        stopVoiceUiEffects();
+      }
+      showToast('Запись отменена');
+    };
+
     window.toggleVoiceRecording = async function() {
       const btn = document.getElementById('btnVoiceRecord');
       if (isRecordingVoice && mediaRecorderRef) {
+        voiceCancelled = false;
         mediaRecorderRef.stop();
         return;
       }
@@ -4969,22 +5135,65 @@ window.__hgSeekVoice = function(e, msgId) {
         return;
       }
       try {
+        voiceCancelled = false;
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         voiceChunks = [];
         const rec = new MediaRecorder(stream);
         mediaRecorderRef = rec;
         isRecordingVoice = true;
         voiceRecordStartTs = Date.now();
+
+        const recBar = document.getElementById('voiceRecordingBar');
+        const pill = document.querySelector('#composerNormalPill > .flex-1');
+        const timerEl = document.getElementById('voiceRecTimer');
+        if (pill) pill.classList.add('hidden');
+        if (recBar) recBar.classList.remove('hidden');
+        if (timerEl) timerEl.textContent = '0:00';
+
+        voiceTimerInterval = setInterval(() => {
+          const sec = Math.max(0, Math.floor((Date.now() - voiceRecordStartTs) / 1000));
+          const m = Math.floor(sec / 60);
+          const s = sec % 60;
+          if (timerEl) timerEl.textContent = `${m}:${String(s).padStart(2, '0')}`;
+        }, 250);
+
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) {
+            voiceAnalyserCtx = new AC();
+            const srcNode = voiceAnalyserCtx.createMediaStreamSource(stream);
+            const analyser = voiceAnalyserCtx.createAnalyser();
+            analyser.fftSize = 64;
+            srcNode.connect(analyser);
+            const freq = new Uint8Array(analyser.frequencyBinCount);
+            const bars = Array.from(document.querySelectorAll('#voiceRecWave .hg-rec-bar-item'));
+            bars.forEach(b => b.classList.remove('is-anim'));
+            const tickWave = () => {
+              if (!isRecordingVoice) return;
+              analyser.getByteFrequencyData(freq);
+              bars.forEach((b, idx) => {
+                const v = freq[idx % freq.length] || 0;
+                const hPx = Math.max(4, Math.min(22, Math.round((v / 255) * 22)));
+                b.style.height = hPx + 'px';
+              });
+              voiceRafId = requestAnimationFrame(tickWave);
+            };
+            voiceRafId = requestAnimationFrame(tickWave);
+          }
+        } catch (e) {}
+
         if (btn) {
           btn.textContent = '⏹';
           btn.classList.add('bg-red-600', 'text-white');
         }
-        showToast('Идёт запись голоса... Нажмите ⏹ для отправки', 'info');
 
         rec.ondataavailable = (ev) => {
           if (ev.data && ev.data.size > 0) voiceChunks.push(ev.data);
         };
         rec.onstop = async () => {
+          const wasCancelled = voiceCancelled;
+          voiceCancelled = false;
+          stopVoiceUiEffects();
           stream.getTracks().forEach(t => t.stop());
           isRecordingVoice = false;
           mediaRecorderRef = null;
@@ -4995,7 +5204,7 @@ window.__hgSeekVoice = function(e, msgId) {
           const durationSec = Math.max(1, Math.round((Date.now() - voiceRecordStartTs) / 1000));
           const blob = new Blob(voiceChunks, { type: rec.mimeType || 'audio/webm' });
           voiceChunks = [];
-          if (!blob.size || !activeChatId) return;
+          if (wasCancelled || !blob.size || !activeChatId) return;
           if (blob.size > 700 * 1024) {
             showToast('Голосовое сообщение слишком длинное', 'error');
             return;
@@ -5022,6 +5231,7 @@ window.__hgSeekVoice = function(e, msgId) {
         rec.start();
       } catch (err) {
         isRecordingVoice = false;
+        stopVoiceUiEffects();
         if (btn) {
           btn.textContent = '🎤';
           btn.classList.remove('bg-red-600', 'text-white');
