@@ -38,13 +38,7 @@ body:not(.hg-no-anim) .msg-animate,
 body:not(.hg-no-anim) .dc-msg-row.msg-animate {
   animation: hgMsgIn 0.24s cubic-bezier(0.2, 0, 0, 1) both;
 }
-body:not(.hg-no-anim) #attachPlusPopover:not(.hidden),
-body:not(.hg-no-anim) #emojiPopover:not(.hidden),
-body:not(.hg-no-anim) #callMiniMenu:not(.hidden),
-body:not(.hg-no-anim) #msgContextMenu:not(.hidden),
-body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
-  animation: hgPanelIn 0.18s cubic-bezier(0.34, 1.56, 0.64, 1) both !important;
-}
+
 body:not(.hg-no-anim) #chatList > * {
   transition: background-color 0.18s cubic-bezier(0.2, 0, 0, 1), transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
 }
@@ -390,6 +384,24 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
       background-color: #ffffff;
     }
   </style>
+<style id="hgFixedPopovers">
+@keyframes hgPopoverIn {
+  0% { opacity: 0; transform: translateY(6px) scale(0.97); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+body:not(.hg-no-anim) #attachPlusPopover:not(.hidden),
+body:not(.hg-no-anim) #emojiPopover:not(.hidden),
+body:not(.hg-no-anim) #callMiniMenu:not(.hidden),
+body:not(.hg-no-anim) #msgContextMenu:not(.hidden),
+body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
+  animation: hgPopoverIn 0.16s cubic-bezier(0.2, 0, 0, 1) both !important;
+  transform-origin: bottom left !important;
+  will-change: transform, opacity;
+}
+#attachPlusPopover {
+  pointer-events: auto !important;
+}
+</style>
 </head>
 
 <body class="bg-[#121110] text-slate-100 select-none">
@@ -734,7 +746,7 @@ body:not(.hg-no-anim) .hg-rec-bar-item.is-anim {
             <input id="docFileInput" type="file" class="hidden" onchange="handleChatDocSelect(event)" />
 
             <!-- Всплывающее меню вложений (+) -->
-            <div id="attachPlusPopover" class="hidden absolute bottom-14 left-0 w-64 rounded-2xl bg-[#1e1f22] border border-white/10 shadow-2xl p-2 z-30 space-y-1 msg-animate">
+            <div id="attachPlusPopover" class="hidden absolute bottom-14 left-0 w-64 rounded-2xl bg-[#1e1f22] border border-white/10 shadow-2xl p-2 z-30 space-y-1">
               <button type="button" onclick="closeAttachPopover(); triggerChatMediaSelect();" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-[#313338] text-xs font-semibold text-left transition">
                 <span class="w-7 h-7 rounded-lg bg-sky-500/20 text-sky-400 flex items-center justify-center text-sm">🖼️</span>
                 <div>
@@ -7019,10 +7031,18 @@ window.__hgSeekVoice = function(e, msgId) {
       if (!e.target.closest('#emojiPopover') && !e.target.closest('#btnEmoji')) document.getElementById('emojiPopover').classList.add('hidden');
     });
 
+    let __lastAttachToggleAt = 0;
     window.toggleAttachPopover = function(e) {
-      e.stopPropagation();
+      if (e) {
+        if (typeof e.stopPropagation === 'function') e.stopPropagation();
+        if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+      }
+      const now = Date.now();
+      if (now - __lastAttachToggleAt < 120) return;
+      __lastAttachToggleAt = now;
       document.getElementById('emojiPopover')?.classList.add('hidden');
-      document.getElementById('attachPlusPopover')?.classList.toggle('hidden');
+      const pop = document.getElementById('attachPlusPopover');
+      if (pop) pop.classList.toggle('hidden');
     };
     window.closeAttachPopover = function() {
       document.getElementById('attachPlusPopover')?.classList.add('hidden');
@@ -7663,16 +7683,7 @@ setInterval(drawer,1000);})();</script>
   }
 
   /* 3. Every dropdown, popover & context menu opening */
-  body:not(.hg-no-anim) #attachPlusPopover:not(.hidden),
-  body:not(.hg-no-anim) #emojiPopover:not(.hidden),
-  body:not(.hg-no-anim) #callMiniMenu:not(.hidden),
-  body:not(.hg-no-anim) #msgContextMenu:not(.hidden),
-  body:not(.hg-no-anim) #chatContextMenu:not(.hidden),
-  body:not(.hg-no-anim) #moodPop:not(.hidden),
-  body:not(.hg-no-anim)   body:not(.hg-no-anim) #callMiniMenu:not(.hidden),
-  body:not(.hg-no-anim)   body:not(.hg-no-anim) #attachPlusPopover:not(.hidden) {
-    transform-origin: bottom left;
-  }
+  
   body:not(.hg-no-anim) #emojiPopover:not(.hidden) {
     transform-origin: bottom right;
   }
