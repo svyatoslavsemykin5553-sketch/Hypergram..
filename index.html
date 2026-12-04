@@ -1096,7 +1096,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
   </div>
   <audio id="callAudio" autoplay playsinline></audio>
 
-  <div id="toastContainer" class="fixed right-3 sm:right-4 z-[90] flex flex-col gap-2 pointer-events-none w-[calc(100%-1.5rem)] sm:w-full max-w-sm" style="top:calc(env(safe-area-inset-top,0px) + 0.75rem)"></div>
+  <div id="toastContainer" class="fixed top-4 right-4 z-[60] flex flex-col gap-2 pointer-events-none max-w-xs w-full"></div>
 
   <!-- ЛОГИКА ПРИЛОЖЕНИЯ -->
   <script type="module">
@@ -1365,7 +1365,6 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
     let settingsTab = 'profile';
     let pinBuffer = '';
     let lastKnownMsgCount = 0;
-    let lastBannerTs = 0;
     let typingStopTimer = null;
     let lastTypingSentAt = 0;
     let lastTypingSentChat = '';
@@ -3067,25 +3066,12 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
             if (hadMore && latest && latest.chatId && (settings.hiddenChats || []).includes(latest.chatId)) {
               persistHiddenChats((settings.hiddenChats || []).filter(id => id !== latest.chatId));
             }
-            const prevBannerTs = lastBannerTs;
-            lastBannerTs = Math.max(lastBannerTs, ...next.map(m => m.timestamp || 0));
-            if (hadMore && prevBannerTs > 0) {
-              const incoming = next.filter(m => (m.timestamp || 0) > prevBannerTs && m.chatId && !m.quiet
-                && !(m.deliverAt && m.deliverAt > Date.now())
-                && m.senderId !== currentUserId
-                && !settings.blockedUsers.includes(m.senderId)
-                && !isChatMutedByUser(m.chatId));
-              if (incoming.length) playSound('receive');
-              incoming.forEach(m => {
-                if (m.chatId === activeChatId && !document.hidden) return;
-                const sName = usersMap[m.senderId]?.displayName || m.senderId;
-                const chatTitle = (chatsMap[m.chatId] && chatsMap[m.chatId].type !== 'dm') ? getChatMeta(chatsMap[m.chatId]).title : '';
-                showToast(getMessagePreviewText(m) || 'Новое сообщение', 'info', {
-                  key: 'chat:' + m.chatId,
-                  title: chatTitle ? `${chatTitle} · ${sName}` : sName,
-                  onClick: () => { if (chatsMap[m.chatId]) window.selectChat(m.chatId); }
-                });
-              });
+            if (hadMore && latest && !latest.quiet && !(latest.deliverAt && latest.deliverAt > Date.now()) && latest.senderId !== currentUserId && !settings.blockedUsers.includes(latest.senderId) && !isChatMutedByUser(latest.chatId)) {
+              playSound('receive');
+              if (latest.chatId !== activeChatId || document.hidden) {
+                const sName = usersMap[latest.senderId]?.displayName || latest.senderId;
+                showToast(`${sName}: ${getMessagePreviewText(latest) || 'Новое сообщение'}`, 'info');
+              }
             }
             renderIfLoggedIn();
           }, (err) => reportSyncError('Messages', err));
@@ -3245,95 +3231,21 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       return html;
     }
 
-    const TOAST_MAX = 4;
-    const TOAST_STYLES = {
-      info: 'bg-slate-900/95 border-slate-700 text-white',
-      success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-100',
-      error: 'bg-red-950/95 border-red-500/50 text-red-100'
-    };
-    const TOAST_MS = { info: 4500, success: 3000, error: 7000 };
-    function dismissToast(el, instant) {
-      if (!el || el._gone) return;
-      el._gone = true;
-      clearTimeout(el._timer);
-      if (instant) { el.remove(); return; }
-      el.style.transition = 'opacity .2s ease, transform .2s ease';
-      el.style.opacity = '0';
-      el.style.transform = 'translateX(12px)';
-      setTimeout(() => el.remove(), 220);
-    }
-    // showToast(text, type, { title, key, duration, onClick })
-    // key — одинаковый ключ обновляет существующий баннер (счётчик ×N) вместо появления дублей
-    function showToast(text, type = 'info', opts = {}) {
-      if (type && typeof type === 'object') { opts = type; type = opts.type || 'info'; }
-      opts = opts || {};
-      if (!TOAST_STYLES[type]) type = 'info';
-      if (!settings.toastEnabled && type !== 'error') return null;
-      if (settings.dndMode && type === 'info') return null;
+    function showToast(text, type = 'info') {
+      if (!settings.toastEnabled && type !== 'error') return;
+      if (settings.dndMode && type === 'info') return;
       const c = document.getElementById('toastContainer');
-      if (!c) return null;
-      text = String(text == null ? '' : text);
-      if (!text && !opts.title) return null;
-      const key = opts.key || (type + '|' + (opts.title || '') + '|' + text);
-      const duration = opts.duration || TOAST_MS[type] || 4000;
-
-      let el = Array.from(c.children).find(n => n._key === key && !n._gone);
-      const isNew = !el;
-      if (isNew) {
-        el = document.createElement('div');
-        el._key = key;
-        el._count = 1;
-        el.setAttribute('role', type === 'error' ? 'alert' : 'status');
-        el.className = `pointer-events-auto relative pl-4 pr-9 py-3 rounded-2xl border shadow-2xl text-xs font-medium msg-animate select-none ${TOAST_STYLES[type]}`;
-        const head = document.createElement('div');
-        head.className = 'toast-head flex items-center gap-2';
-        const ttl = document.createElement('div');
-        ttl.className = 'toast-title font-bold truncate';
-        const badge = document.createElement('span');
-        badge.className = 'toast-count hidden px-1.5 rounded-full bg-white/15 text-[10px] font-bold flex-shrink-0';
-        head.appendChild(ttl); head.appendChild(badge);
-        const body = document.createElement('div');
-        body.className = 'toast-body break-words line-clamp-3';
-        const x = document.createElement('button');
-        x.type = 'button';
-        x.setAttribute('aria-label', 'Закрыть');
-        x.className = 'absolute top-2 right-2 w-5 h-5 rounded-md text-[11px] leading-5 text-center opacity-60 hover:opacity-100 hover:bg-white/10 transition';
-        x.textContent = '✕';
-        x.addEventListener('click', (ev) => { ev.stopPropagation(); dismissToast(el); });
-        el.appendChild(head); el.appendChild(body); el.appendChild(x);
-        el.addEventListener('mouseenter', () => clearTimeout(el._timer));
-        el.addEventListener('mouseleave', () => { if (!el._gone) el._arm(); });
-        c.appendChild(el);
-      } else {
-        el._count += 1;
-        // подвинуть в конец стека, чтобы свежее было внизу
-        c.appendChild(el);
-      }
-      el._arm = () => { clearTimeout(el._timer); el._timer = setTimeout(() => dismissToast(el), el._duration); };
-      el._duration = duration;
-
-      const ttlEl = el.querySelector('.toast-title');
-      ttlEl.textContent = opts.title || '';
-      ttlEl.classList.toggle('hidden', !opts.title);
-      el.querySelector('.toast-body').textContent = text;
-      const badge = el.querySelector('.toast-count');
-      badge.textContent = '×' + el._count;
-      badge.classList.toggle('hidden', el._count < 2);
-
-      if (typeof opts.onClick === 'function') {
-        el.classList.add('cursor-pointer');
-        el.onclick = () => { try { opts.onClick(); } catch (e) {} dismissToast(el); };
-      } else {
-        el.onclick = null;
-        el.classList.remove('cursor-pointer');
-      }
-      // лимит одновременно видимых баннеров
-      const live = Array.from(c.children).filter(n => !n._gone);
-      while (live.length > TOAST_MAX) dismissToast(live.shift(), true);
-      el._arm();
-      return el;
+      const el = document.createElement('div');
+      const styles = {
+        info: 'bg-slate-900/95 border-slate-700 text-white',
+        success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-100',
+        error: 'bg-red-950/95 border-red-500/50 text-red-100'
+      };
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-2xl text-xs font-medium msg-animate ${styles[type] || styles.info}`;
+      el.textContent = text;
+      c.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 250); }, 3000);
     }
-    window.showToast = showToast;
 
     const PIN_TIMEOUT_OPTIONS = [
       { sec: 0,     label: 'Каждый раз' },
@@ -3622,32 +3534,36 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       }
     }
 
-    // ВАЖНО: без TURN звонки «через интернет» работают только если NAT не симметричный
-    // (мобильный интернет / CGNAT / офисные сети почти всегда симметричные).
-    // Вставьте сюда свой TURN (Metered / Cloudflare Calls / свой coturn), тогда всё заработает у всех.
-    const HG_BUILTIN_TURN = {
-      urls: [],            // напр.: ['turn:YOUR_HOST:3478?transport=udp', 'turn:YOUR_HOST:3478?transport=tcp', 'turns:YOUR_HOST:443?transport=tcp']
-      username: '',
-      credential: ''
+    const DEFAULT_TURN_CONFIG = {
+      urls: [
+        'turn:free.expressturn.com:3478',
+        'turn:free.expressturn.com:3478?transport=tcp'
+      ],
+      username: '000000002111800393',
+      credential: '316CVT8EfwdrjPsyrnQZmbu+RnA='
     };
-    function hasAnyTurn() {
-      return HG_BUILTIN_TURN.urls.length > 0 || !!(localStorage.getItem('hg_turn_url') || usersMap[currentUserId]?.turnUrl);
-    }
+
     function getIceServers() {
       const curUser = usersMap[currentUserId] || {};
       const customTurnUrl = localStorage.getItem('hg_turn_url') || curUser.turnUrl || '';
       const customTurnUser = localStorage.getItem('hg_turn_user') || curUser.turnUser || '';
       const customTurnCred = localStorage.getItem('hg_turn_cred') || curUser.turnCred || '';
       const list = [
-        { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] },
-        { urls: 'stun:stun.cloudflare.com:3478' }
+        {
+          urls: DEFAULT_TURN_CONFIG.urls,
+          username: DEFAULT_TURN_CONFIG.username,
+          credential: DEFAULT_TURN_CONFIG.credential
+        },
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:19302' },
+        { urls: 'stun:stun2.l.google.com:19302' },
+        { urls: 'stun:stun3.l.google.com:19302' },
+        { urls: 'stun:stun4.l.google.com:19302' },
+        { urls: 'stun:stun.cloudflare.com:3478' },
+        { urls: 'stun:stun.nextcloud.com:443' }
       ];
-      // Встроенный TURN для всех пользователей (заполните HG_BUILTIN_TURN выше)
-      if (HG_BUILTIN_TURN.urls.length) {
-        list.push({ urls: HG_BUILTIN_TURN.urls, username: HG_BUILTIN_TURN.username, credential: HG_BUILTIN_TURN.credential });
-      }
       if (customTurnUrl) {
-        const urls = customTurnUrl.split(',').map(s => s.trim()).filter(Boolean);
+        const urls = customTurnUrl.split(',').map(s => s.trim()).filter(Boolean).map(u => /^(turn|turns|stun):/i.test(u) ? u : 'turn:' + u);
         list.unshift({
           urls: urls.length > 1 ? urls : urls[0],
           username: customTurnUser,
@@ -3799,11 +3715,9 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
     }
 
     async function renegotiateCall() {
-      if (!call || !call.pc) return;
-      if (!call.connectedAt && call.role !== 'caller') return;
+      if (!call || !call.pc || !call.connectedAt) return;
       try {
-        const offer = await call.pc.createOffer(call.iceRestarting ? { iceRestart: true } : undefined);
-        call.iceRestarting = false;
+        const offer = await call.pc.createOffer();
         await call.pc.setLocalDescription(offer);
         const rev = (call.renegRev || 0) + 1;
         call.renegRev = rev;
@@ -3834,43 +3748,6 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       }
     }
 
-    function scheduleIceFlush() {
-      if (!call) return;
-      const c = call;
-      clearTimeout(c.iceFlushTimer);
-      c.iceFlushTimer = setTimeout(() => {
-        if (call !== c || !c.callDocCreated || !c.localIceList || !c.localIceList.length) return;
-        const fieldName = c.role === 'caller' ? 'callerIce' : 'calleeIce';
-        // строгая очередь: записи не обгоняют друг друга и не затирают более полный список
-        c.iceWriteChain = (c.iceWriteChain || Promise.resolve()).then(() => {
-          if (call !== c) return;
-          return dbUpdate('hg_calls', c.id, { [fieldName]: [...c.localIceList] });
-        }).catch(() => {});
-      }, 120);
-    }
-    function failCallConnection() {
-      if (!call || call.failShown) return;
-      call.failShown = true;
-      const types = call.diag?.candTypes || [];
-      const hasRelay = types.includes('relay');
-      let msg;
-      if (hasRelay) msg = 'Не удалось соединиться даже через TURN-сервер — проверьте логин/пароль TURN';
-      else if (!hasAnyTurn()) msg = 'Прямое соединение невозможно (NAT/мобильная сеть). Нужен TURN-сервер: нажмите «⚙ TURN» в окне звонка';
-      else msg = 'TURN-сервер не отвечает или данные неверны (нет relay-кандидатов)';
-      showToast(msg, 'error', { key: 'call-ice-fail', duration: 10000 });
-      const c = call;
-      dbUpdate('hg_calls', c.id, { status: 'ended' }).catch(() => {});
-      finishCall();
-    }
-    function armConnectTimeout() {
-      if (!call) return;
-      clearTimeout(call.connectTimeout);
-      const c = call;
-      c.connectTimeout = setTimeout(() => {
-        if (call === c && !c.connectedAt) failCallConnection();
-      }, 25000);
-    }
-
     function createPc() {
       const pc = new RTCPeerConnection({
         iceServers: getIceServers(),
@@ -3886,20 +3763,17 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       pc.oniceconnectionstatechange = () => {
         if (!call) return;
         updateCallDiag({ iceState: pc.iceConnectionState });
-        if (pc.iceConnectionState === 'connected' || pc.iceConnectionState === 'completed') {
-          clearTimeout(call.connectTimeout);
-        }
-        if ((pc.iceConnectionState === 'disconnected' || pc.iceConnectionState === 'failed') && !call.iceRestartTried) {
+        if (pc.iceConnectionState === 'disconnected' && !call.iceRestartTried) {
           call.iceRestartTried = true;
-          if (call.role === 'caller') {
-            call.iceRestarting = true;
-            try { pc.restartIce && pc.restartIce(); } catch (e) {}
-            renegotiateCall();
-          }
-          if (pc.iceConnectionState === 'disconnected') return;
+          try { pc.restartIce && pc.restartIce(); } catch (e) {}
         }
         if (pc.iceConnectionState === 'failed') {
-          failCallConnection();
+          if (!call.iceRestartTried && pc.restartIce) {
+            call.iceRestartTried = true;
+            try { pc.restartIce(); renegotiateCall(); return; } catch (e) {}
+          }
+          const hasRelay = (call.diag?.candTypes || []).includes('relay');
+          showToast(hasRelay ? 'Ошибка соединения через TURN-сервер' : 'NAT блокирует прямое соединение на расстоянии', 'error');
         }
       };
       pc.onicecandidate = (e) => {
@@ -3914,7 +3788,11 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
         call.localIceList = call.localIceList || [];
         call.localIceList.push(candJson);
         const fieldName = call.role === 'caller' ? 'callerIce' : 'calleeIce';
-        scheduleIceFlush();
+        clearTimeout(call.iceFlushTimer);
+        call.iceFlushTimer = setTimeout(() => {
+          if (!call || !call.callDocCreated) return;
+          dbUpdate('hg_calls', call.id, { [fieldName]: [...call.localIceList] }).catch(() => {});
+        }, 120);
       };
       pc.ontrack = (e) => {
         if (!call) return;
@@ -3950,7 +3828,6 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
         if (pc.connectionState === 'connected' && !call.connectedAt) {
           stopRing();
           clearTimeout(call.ringTimeout);
-          clearTimeout(call.connectTimeout);
           call.connectedAt = Date.now();
           setCallUi('active');
           call.timer = setInterval(() => {
@@ -3969,7 +3846,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       const buf = iceBuffer[call.id] || [];
       iceBuffer[call.id] = [];
       if (buf.length) updateCallDiag({ iceIn: (call.diag?.iceIn || 0) + buf.length });
-      buf.forEach(c => call.pc.addIceCandidate(c).catch((e) => console.debug('addIceCandidate:', e && e.message)));
+      buf.forEach(c => call.pc.addIceCandidate(c).catch(() => {}));
     }
 
     function finishCall(msg) {
@@ -3981,7 +3858,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       updateLocalVideoBox(null);
       updateRemoteVideoBox(null);
       if (!c) return;
-      clearTimeout(c.ringTimeout); clearTimeout(c.incomingTimeout); clearTimeout(c.connectTimeout); clearTimeout(c.iceFlushTimer); clearInterval(c.timer);
+      clearTimeout(c.ringTimeout); clearTimeout(c.incomingTimeout); clearInterval(c.timer);
       try { c.pc && c.pc.close(); } catch (e) {}
       try { c.stream && c.stream.getTracks().forEach(t => t.stop()); } catch (e) {}
       try { c.camStream && c.camStream.getTracks().forEach(t => t.stop()); } catch (e) {}
@@ -4100,7 +3977,6 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       const id = 'call_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
       const c = call = { id, role: 'caller', peerId, iceN: 0, iceIds: [], pc: null, stream: null, camStream: null, screenStream: null, videoSender: null };
       showCallOverlay(peerId, 'calling', withVideo || withScreen);
-      if (!hasAnyTurn()) console.info('[call] TURN не настроен: звонки между разными сетями могут не соединяться');
       try {
         const audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
         if (call !== c) { audioStream.getTracks().forEach(t => t.stop()); return; }
@@ -4139,8 +4015,6 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
         });
         c.callDocCreated = true;
         if (call !== c) return;
-        scheduleIceFlush();
-        armConnectTimeout();
         updateCallDiag({ sig: 'offer_sent' });
         startRing();
         c.ringTimeout = setTimeout(() => {
@@ -4228,8 +4102,6 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
           answer: JSON.stringify(c.pc.localDescription),
           calleeIce: [...(c.localIceList || [])]
         });
-        scheduleIceFlush();
-        armConnectTimeout();
         updateCallDiag({ sig: 'answer_sent' });
       } catch (e) {
         console.warn('acceptCall:', e);
@@ -4245,12 +4117,6 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
         if (d.to !== currentUserId || d.status !== 'ringing' || !fresh) return;
         if (settings.blockedUsers.includes(d.from)) return;
         const c = call = { id: d.id, role: 'callee', peerId: d.from, offer: d.offer, iceN: 0, iceIds: [], pc: null, stream: null, camStream: null, screenStream: null, videoSender: null };
-        (Array.isArray(d.callerIce) ? d.callerIce : []).forEach(rawC => {
-          c.seenRemoteIce = c.seenRemoteIce || new Set();
-          if (c.seenRemoteIce.has(rawC)) return;
-          c.seenRemoteIce.add(rawC);
-          try { (iceBuffer[d.id] = iceBuffer[d.id] || []).push(JSON.parse(rawC)); } catch (e) {}
-        });
         showCallOverlay(d.from, 'incoming', !!d.isVideo);
         startRing();
         if (navigator.vibrate) { try { navigator.vibrate([300, 200, 300]); } catch (e) {} }
