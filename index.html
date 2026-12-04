@@ -902,31 +902,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       </nav>
     </div>
 
-    <!-- КОНТЕКСТНЫЕ МЕНЮ -->
-    <div id="chatContextMenu" class="hidden fixed z-50 w-56 rounded-2xl bg-white dark:bg-[#211f1d] border border-slate-200 dark:border-[#36322e] shadow-2xl p-1.5">
-      <div id="chatCtxTitle" class="px-3 py-1.5 text-[11px] font-semibold text-slate-500 dark:text-[#8d887c] truncate border-b border-slate-200/80 dark:border-[#36322e] mb-1"></div>
-      <button onclick="ctxChatDelete()" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-red-500/10 text-red-500 text-xs font-semibold text-left">
-        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-        <span>Удалить</span>
-      </button>
-    </div>
 
-    <div id="msgContextMenu" class="hidden fixed z-50 w-52 rounded-lg bg-[#232428] border border-white/10 shadow-xl p-1.5 text-[#dbdee1]">
-      <div class="flex items-center justify-between px-1.5 py-1 mb-1 border-b border-white/10">
-        <button onclick="ctxReact('❤️')" class="text-base hover:bg-white/10 rounded px-1.5 py-0.5 transition">❤️</button>
-        <button onclick="ctxReact('🔥')" class="text-base hover:bg-white/10 rounded px-1.5 py-0.5 transition">🔥</button>
-        <button onclick="ctxReact('👍')" class="text-base hover:bg-white/10 rounded px-1.5 py-0.5 transition">👍</button>
-        <button onclick="ctxReact('😂')" class="text-base hover:bg-white/10 rounded px-1.5 py-0.5 transition">😂</button>
-        <button onclick="ctxReact('⚡')" class="text-base hover:bg-white/10 rounded px-1.5 py-0.5 transition">⚡</button>
-      </div>
-      <button onclick="ctxReply()" class="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded text-xs text-[#dbdee1] hover:bg-white/10 transition text-left">Ответить</button>
-      <button id="ctxBtnEdit" onclick="ctxEdit()" class="hidden w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded text-xs text-[#dbdee1] hover:bg-white/10 transition text-left">Редактировать</button>
-      <button onclick="ctxForward()" class="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded text-xs text-[#dbdee1] hover:bg-white/10 transition text-left">Переслать</button>
-      <button onclick="ctxCopy()" class="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded text-xs text-[#dbdee1] hover:bg-white/10 transition text-left">Копировать текст</button>
-      <button id="ctxBtnPin" onclick="ctxTogglePin()" class="hidden w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded text-xs text-[#dbdee1] hover:bg-white/10 transition text-left">Закрепить</button>
-      <div class="my-1 border-t border-white/10"></div>
-      <button id="ctxBtnDelete" onclick="ctxDelete()" class="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded text-xs text-rose-400 hover:bg-rose-500/15 transition text-left">Удалить</button>
-    </div>
 
     <!-- МОДАЛЬНОЕ ОКНО: НАСТРОЙКИ HYPERCHAT -->
     <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/60  flex items-center justify-center p-2 sm:p-4">
@@ -2628,6 +2604,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       return id && chatsMap[id] ? id : 'global_chat';
     }
     function prefillLastLogin() {
+      if (localStorage.getItem('dc_pending_add') === '1') { document.getElementById('authUsername').value = ''; document.getElementById('authPassword').value = ''; return; }
       const last = store.get(LAST_LOGIN_KEY);
       if (last) document.getElementById('authUsername').value = last;
     }
@@ -3414,6 +3391,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       activeChatId = getLastChat(uid);
 
       saveSession(uid, restored);
+      if (!restored && localStorage.getItem('dc_pending_add') === '1') { localStorage.removeItem('dc_pending_add'); }
       hideSessionLoader(false);
       window.activeChatId = activeChatId;
       syncPushPresenceState();
@@ -5740,12 +5718,12 @@ window.__hgSeekVoice = function(e, msgId) {
       if (pinBtn) {
         const showPin = canManage && chat && chat.type !== 'dm';
         pinBtn.classList.toggle('hidden', !showPin);
-        pinBtn.textContent = chat?.pinnedMessageId === msg.id ? 'Открепить' : 'Закрепить';
+        const pinLbl = document.getElementById('ctxBtnPinLabel'); if (pinLbl) pinLbl.textContent = chat?.pinnedMessageId === msg.id ? 'Открепить' : 'Закрепить';
       }
       const menu = document.getElementById('msgContextMenu');
       menu.classList.remove('hidden');
-      menu.style.left = Math.max(10, Math.min(e.clientX, window.innerWidth - 220)) + 'px';
-      menu.style.top = Math.max(10, Math.min(e.clientY, window.innerHeight - 210)) + 'px';
+      menu.style.left = Math.max(12, Math.min(e.clientX, window.innerWidth - 256)) + 'px';
+      menu.style.top = Math.max(12, Math.min(e.clientY, window.innerHeight - 310)) + 'px';
     };
 
     window.ctxReact = function(emoji) {
@@ -7117,7 +7095,13 @@ window.__hgSeekVoice = function(e, msgId) {
     };
 
     window.openCodeSnippetModal = async function() {
-      const code = prompt('Вставьте фрагмент кода для отправки в чат:');
+      const code = await window.hgM3Prompt({
+        title: 'Вставить блок кода',
+        desc: 'Фрагмент будет отправлен с моноширинным форматированием',
+        placeholder: '// Вставьте код сюда...',
+        multiline: true,
+        confirmText: 'Отправить'
+      });
       if (!code || !code.trim() || !activeChatId || !currentUserId) return;
       const chat = chatsMap[activeChatId];
       const perm = canWriteToChat(chat);
@@ -7430,16 +7414,31 @@ function switchTo(id){
   LS.setItem(S,v);try{sessionStorage.setItem(S,v)}catch(e){}
   LS.setItem('hyperchat_last_login_v1',id);location.reload();
 }
-function addAccount(){
-  if(J(K,[]).length>=3)return alert('Максимум 3 аккаунта');
-  if(!confirm('Откроется экран входа. Войдите во второй аккаунт — он появится в левой панели.'))return;
-  const u=uid();LS.setItem('dc_pending_add','1');
+async function addAccount(){
+  if(J(K,[]).length>=3){
+    if(window.hgM3Alert)return window.hgM3Alert({title:'Лимит аккаунтов',desc:'Можно добавить максимум 3 аккаунта для быстрого переключения.'});
+    return;
+  }
+  const ok = window.hgM3Confirm
+    ? await window.hgM3Confirm({title:'Добавить аккаунт',desc:'Откроется экран входа. Введите логин и пароль другого аккаунта — он сохранится в левой панели.',confirmText:'Продолжить'})
+    : true;
+  if(!ok)return;
+  track();
+  LS.setItem('dc_pending_add','1');
+  LS.removeItem('hyperchat_last_login_v1');
+  try{sessionStorage.removeItem('hyperchat_last_login_v1')}catch(e){}
   if(window.logout)window.logout();
-  const list=J(K,[]);if(!list.find(x=>x.userId===u))return;
+  const uInp=document.getElementById('authUsername');
+  const pInp=document.getElementById('authPassword');
+  if(uInp){uInp.value='';uInp.setAttribute('autocomplete','off');}
+  if(pInp){pInp.value='';pInp.setAttribute('autocomplete','new-password');}
 }
-function removeAccount(id){
-  if(id===uid())return alert('Нельзя убрать активный аккаунт — сначала переключитесь.');
-  LS.setItem(K,JSON.stringify(J(K,[]).filter(x=>x.userId!==id)));renderRail();
+async function removeAccount(id){
+  if(id===uid()){
+    if(window.hgM3Alert)return window.hgM3Alert({title:'Активный аккаунт',desc:'Нельзя убрать активный аккаунт — сначала переключитесь на другой.'});
+    return;
+  }
+  LS.setItem(K,JSON.stringify(J(K,[]).filter(x=>x.userId!==id)));renderRail(true);
 }
 let __lastRailSig='';
 function renderRail(force){
@@ -7453,7 +7452,7 @@ function renderRail(force){
   list.forEach(a=>{
     const b=el(`<button class="dcb ${a.userId===cur?'on':''}" title="${a.name} ${a.handle} (ПКМ — убрать)">${a.userId===cur?'<span class="dcpill"></span>':''}${avatarHtml(a)}</button>`);
     b.onclick=()=>switchTo(a.userId);
-    b.oncontextmenu=e=>{e.preventDefault();if(confirm('Убрать '+a.name+' из быстрого переключения?'))removeAccount(a.userId)};
+    b.oncontextmenu=async e=>{e.preventDefault();const ok=window.hgM3Confirm?await window.hgM3Confirm({title:'Убрать аккаунт?',desc:'Убрать '+a.name+' из списка быстрого переключения?',confirmText:'Убрать',danger:true}):true;if(ok)removeAccount(a.userId)};
     r.appendChild(b);
   });
   if(list.length<3){const b=el('<button class="dcb dcadd" title="Добавить аккаунт">'+svg('plus')+'</button>');b.onclick=addAccount;r.appendChild(b)}
@@ -7776,6 +7775,295 @@ setInterval(drawer,1000);})();</script>
     if (id.endsWith('Popover') || id.endsWith('Menu') || id === 'moodPop' || id === 'chatColorPop') return;
     spawnRipple(el, e.clientX, e.clientY);
   }, { passive: true });
+})();
+</script>
+
+
+  <!-- КОНТЕКСТНЫЕ МЕНЮ (ПОДНЯТЫ НАД ВСЕМИ СЛОЯМИ) -->
+  <div id="chatContextMenu" class="hidden fixed z-[9999] w-60 rounded-3xl p-2 shadow-2xl">
+    <div id="chatCtxTitle" class="px-3.5 py-2 text-[11px] font-semibold truncate border-b mb-1"></div>
+    <button type="button" onclick="ctxChatDelete()" class="hg-ctx-item hg-ctx-danger">
+      <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+      <span>Удалить чат</span>
+    </button>
+  </div>
+
+  <div id="msgContextMenu" class="hidden fixed z-[9999] w-60 rounded-3xl p-2 shadow-2xl">
+    <div class="hg-ctx-reacts">
+      <button type="button" onclick="ctxReact('❤️')" class="hg-ctx-react-btn">❤️</button>
+      <button type="button" onclick="ctxReact('🔥')" class="hg-ctx-react-btn">🔥</button>
+      <button type="button" onclick="ctxReact('👍')" class="hg-ctx-react-btn">👍</button>
+      <button type="button" onclick="ctxReact('😂')" class="hg-ctx-react-btn">😂</button>
+      <button type="button" onclick="ctxReact('⚡')" class="hg-ctx-react-btn">⚡</button>
+    </div>
+    <div class="hg-ctx-sep"></div>
+    <button type="button" onclick="ctxReply()" class="hg-ctx-item">
+      <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>
+      <span>Ответить</span>
+    </button>
+    <button type="button" id="ctxBtnEdit" onclick="ctxEdit()" class="hidden hg-ctx-item">
+      <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+      <span>Редактировать</span>
+    </button>
+    <button type="button" onclick="ctxForward()" class="hg-ctx-item">
+      <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+      <span>Переслать</span>
+    </button>
+    <button type="button" onclick="ctxCopy()" class="hg-ctx-item">
+      <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+      <span>Копировать текст</span>
+    </button>
+    <button type="button" id="ctxBtnPin" onclick="ctxTogglePin()" class="hidden hg-ctx-item">
+      <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+      <span id="ctxBtnPinLabel">Закрепить</span>
+    </button>
+    <div class="hg-ctx-sep"></div>
+    <button type="button" id="ctxBtnDelete" onclick="ctxDelete()" class="hg-ctx-item hg-ctx-danger">
+      <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+      <span>Удалить</span>
+    </button>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО GOOGLE MATERIAL 3 ДЛЯ ВВОДА / ПОДТВЕРЖДЕНИЯ (ВМЕСТО БРАУЗЕРНЫХ PROMPT/CONFIRM/ALERT) -->
+  <div id="hgM3Dialog" onclick="closeHgM3Dialog(null)" class="hidden fixed inset-0 z-[10000] flex items-center justify-center p-4" style="background:rgba(0,0,0,0.52)">
+    <div onclick="event.stopPropagation()" class="hg-m3-dialog-card w-full max-w-md p-6 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <h3 id="hgM3DialogTitle" class="text-lg font-semibold leading-snug">Заголовок</h3>
+          <p id="hgM3DialogDesc" class="hidden text-xs mt-1 leading-relaxed"></p>
+        </div>
+        <button type="button" onclick="closeHgM3Dialog(null)" class="w-8 h-8 rounded-full flex items-center justify-center text-xs opacity-75 hover:opacity-100">✕</button>
+      </div>
+      <div id="hgM3DialogInputWrap" class="hidden">
+        <textarea id="hgM3DialogTextarea" rows="5" class="w-full p-3.5 text-sm font-mono resize-y focus:outline-none"></textarea>
+        <input id="hgM3DialogInput" type="text" class="hidden w-full px-3.5 py-2.5 text-sm focus:outline-none" />
+      </div>
+      <div id="hgM3DialogActions" class="flex items-center justify-end gap-2 pt-1"></div>
+    </div>
+  </div>
+
+
+<style id="hgCtxAndM3DialogCss">
+  /* Redesigned Google Material 3 Context Menu — always above all chats & panels */
+  #msgContextMenu, #chatContextMenu {
+    position: fixed !important;
+    z-index: 99999 !important;
+    pointer-events: auto !important;
+    background: var(--md-s2, #211f26) !important;
+    color: var(--md-os, #e6e0e9) !important;
+    border: 1px solid var(--md-olv, #49454f) !important;
+    border-radius: 24px !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55) !important;
+    padding: 8px !important;
+    min-width: 224px !important;
+    overflow: visible !important;
+  }
+  #msgContextMenu.hidden, #chatContextMenu.hidden {
+    display: none !important;
+  }
+  #chatCtxTitle {
+    color: var(--md-osv, #cac4d0) !important;
+    border-color: var(--md-olv, #49454f) !important;
+  }
+  .hg-ctx-reacts {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 16px;
+    background: var(--md-s3, #2b2930);
+  }
+  .hg-ctx-react-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50% !important;
+    border: 0 !important;
+    background: transparent !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 18px !important;
+    cursor: pointer !important;
+    transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.15s ease !important;
+  }
+  .hg-ctx-react-btn:hover {
+    background: var(--md-s4, #36343b) !important;
+    transform: scale(1.16) !important;
+  }
+  .hg-ctx-sep {
+    height: 1px;
+    margin: 6px 4px;
+    background: var(--md-olv, #49454f);
+    opacity: 0.65;
+  }
+  .hg-ctx-item {
+    width: 100%;
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    padding: 10px 12px !important;
+    border-radius: 14px !important;
+    border: 0 !important;
+    background: transparent !important;
+    color: var(--md-os, #e6e0e9) !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    text-align: left !important;
+    cursor: pointer !important;
+    transition: background-color 0.15s ease !important;
+  }
+  .hg-ctx-item:hover {
+    background: var(--md-s3, #2b2930) !important;
+  }
+  .hg-ctx-item.hg-ctx-danger {
+    color: var(--md-er, #f2b8b5) !important;
+  }
+  .hg-ctx-item.hg-ctx-danger:hover {
+    background: color-mix(in srgb, var(--md-ec, #8c1d18) 45%, transparent) !important;
+  }
+
+  /* Google Material 3 Modal Dialog (replaces browser prompt/confirm/alert) */
+  #hgM3Dialog {
+    z-index: 100000 !important;
+    pointer-events: auto !important;
+  }
+  .hg-m3-dialog-card {
+    background: var(--md-s2, #211f26) !important;
+    color: var(--md-os, #e6e0e9) !important;
+    border: 1px solid var(--md-olv, #49454f) !important;
+    border-radius: 28px !important;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6) !important;
+    animation: hgPopoverIn 0.18s cubic-bezier(0.2, 0, 0, 1) both;
+  }
+  #hgM3DialogDesc {
+    color: var(--md-osv, #cac4d0) !important;
+  }
+  #hgM3DialogTextarea, #hgM3DialogInput {
+    background: var(--md-s3, #2b2930) !important;
+    color: var(--md-os, #e6e0e9) !important;
+    border: 1px solid var(--md-olv, #49454f) !important;
+    border-radius: 16px !important;
+  }
+  .hg-m3-btn-text {
+    padding: 9px 18px !important;
+    border-radius: 999px !important;
+    background: transparent !important;
+    color: var(--md-p, #d0bcff) !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+  }
+  .hg-m3-btn-text:hover {
+    background: var(--md-s3, #2b2930) !important;
+  }
+  .hg-m3-btn-fill {
+    padding: 9px 20px !important;
+    border-radius: 999px !important;
+    background: var(--md-p, #d0bcff) !important;
+    color: var(--md-op, #381e72) !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+  }
+  .hg-m3-btn-danger {
+    padding: 9px 20px !important;
+    border-radius: 999px !important;
+    background: var(--md-ec, #8c1d18) !important;
+    color: var(--md-oec, #f9dedc) !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+  }
+</style>
+<script id="hgM3DialogEngine">
+(function () {
+  let resolver = null;
+  let mode = 'alert';
+
+  window.closeHgM3Dialog = function (result) {
+    const modal = document.getElementById('hgM3Dialog');
+    if (modal) modal.classList.add('hidden');
+    if (resolver) {
+      const fn = resolver;
+      resolver = null;
+      fn(result);
+    }
+  };
+
+  function openDialog(opts) {
+    return new Promise((resolve) => {
+      if (resolver) { try { resolver(null); } catch (e) {} }
+      resolver = resolve;
+      mode = opts.mode || 'alert';
+
+      const modal = document.getElementById('hgM3Dialog');
+      const titleEl = document.getElementById('hgM3DialogTitle');
+      const descEl = document.getElementById('hgM3DialogDesc');
+      const wrapEl = document.getElementById('hgM3DialogInputWrap');
+      const taEl = document.getElementById('hgM3DialogTextarea');
+      const inEl = document.getElementById('hgM3DialogInput');
+      const actEl = document.getElementById('hgM3DialogActions');
+
+      titleEl.textContent = opts.title || 'Hyperchat';
+      if (opts.desc) {
+        descEl.textContent = opts.desc;
+        descEl.classList.remove('hidden');
+      } else {
+        descEl.textContent = '';
+        descEl.classList.add('hidden');
+      }
+
+      if (mode === 'prompt') {
+        wrapEl.classList.remove('hidden');
+        if (opts.multiline) {
+          taEl.classList.remove('hidden');
+          inEl.classList.add('hidden');
+          taEl.value = opts.defaultValue || '';
+          taEl.placeholder = opts.placeholder || '';
+          setTimeout(() => taEl.focus(), 30);
+        } else {
+          inEl.classList.remove('hidden');
+          taEl.classList.add('hidden');
+          inEl.value = opts.defaultValue || '';
+          inEl.placeholder = opts.placeholder || '';
+          setTimeout(() => inEl.focus(), 30);
+        }
+      } else {
+        wrapEl.classList.add('hidden');
+      }
+
+      actEl.innerHTML = '';
+      if (mode !== 'alert') {
+        const cancelBtn = document.createElement('button');
+        cancelBtn.type = 'button';
+        cancelBtn.className = 'hg-m3-btn-text';
+        cancelBtn.textContent = opts.cancelText || 'Отмена';
+        cancelBtn.onclick = () => window.closeHgM3Dialog(mode === 'confirm' ? false : null);
+        actEl.appendChild(cancelBtn);
+      }
+
+      const okBtn = document.createElement('button');
+      okBtn.type = 'button';
+      okBtn.className = opts.danger ? 'hg-m3-btn-danger' : 'hg-m3-btn-fill';
+      okBtn.textContent = opts.confirmText || 'ОК';
+      okBtn.onclick = () => {
+        if (mode === 'prompt') {
+          const val = opts.multiline ? taEl.value : inEl.value;
+          window.closeHgM3Dialog(val);
+        } else {
+          window.closeHgM3Dialog(true);
+        }
+      };
+      actEl.appendChild(okBtn);
+
+      modal.classList.remove('hidden');
+    });
+  }
+
+  window.hgM3Alert = (opts) => openDialog(Object.assign({ mode: 'alert' }, typeof opts === 'string' ? { desc: opts } : opts));
+  window.hgM3Confirm = (opts) => openDialog(Object.assign({ mode: 'confirm' }, typeof opts === 'string' ? { desc: opts } : opts));
+  window.hgM3Prompt = (opts) => openDialog(Object.assign({ mode: 'prompt' }, typeof opts === 'string' ? { title: opts } : opts));
 })();
 </script>
 
