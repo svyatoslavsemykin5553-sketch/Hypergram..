@@ -480,26 +480,6 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
           <input id="authPassword" type="password" required placeholder="Введите пароль" autocomplete="current-password" class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-[#262421] text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-sky-500/60 transition" />
         </div>
 
-        <div id="registerEmailFields" class="hidden space-y-3 pt-1">
-          <div>
-            <label class="block text-xs font-semibold text-slate-500 dark:text-[#8d887c] mb-1.5">Email для кода подтверждения</label>
-            <div class="flex gap-2">
-              <input id="authEmail" type="email" placeholder="name@example.com" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-[#262421] text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-sky-500/60 transition" />
-              <button type="button" id="btnSendEmailCode" onclick="sendSelzyOtpCode()" class="px-3.5 py-2.5 rounded-xl hg-accent-bg text-white text-xs font-bold whitespace-nowrap transition">Код на почту</button>
-            </div>
-          </div>
-
-          <div id="otpCodeRow" class="hidden space-y-1.5">
-            <label class="block text-xs font-semibold text-slate-500 dark:text-[#8d887c]">Код из письма (6 цифр)</label>
-            <input id="authEmailCode" type="text" inputmode="numeric" maxlength="6" placeholder="123456" class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-[#262421] text-slate-900 dark:text-white text-sm tracking-widest focus:outline-none focus:ring-2 focus:ring-sky-500/60 transition" />
-          </div>
-
-          <div id="selzyHintBox" class="hidden text-[11px] text-slate-500 dark:text-[#8d887c] items-center justify-between gap-2">
-            <span id="selzyOtpStatus">Отправка через Selzy API</span>
-            <button type="button" onclick="openSelzyConfigModal()" class="hg-accent-text font-semibold hover:underline flex-shrink-0">⚙ Selzy API</button>
-          </div>
-        </div>
-
         <div id="authError" class="hidden p-3 rounded-xl bg-red-500/15 border border-red-500/30 text-red-400 text-xs font-medium text-center"></div>
 
         <button id="authSubmitBtn" type="submit" class="w-full py-3 rounded-xl hg-accent-bg text-white font-semibold text-sm tracking-wide transition active:translate-y-px">
@@ -3461,117 +3441,18 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       logout();
     };
 
-    
-    const SELZY_EMBEDDED_API_KEY = '6c48oo1frr9brxobb7kxw8fuxu3nujjyxip53x3y';
-    function getSelzyConfig() {
-      return {
-        apiKey: localStorage.getItem('hg_selzy_api_key') || SELZY_EMBEDDED_API_KEY,
-        senderEmail: localStorage.getItem('hg_selzy_sender_email') || '',
-        senderName: localStorage.getItem('hg_selzy_sender_name') || 'HYPERCHAT',
-        listId: localStorage.getItem('hg_selzy_list_id') || ''
-      };
-    }
-
-    function isCurrentUserAdminForSelzy() {
-      const cur = (typeof usersMap !== 'undefined' && typeof currentUserId !== 'undefined') ? usersMap[currentUserId] : null;
-      return !!(cur && (cur.role === 'admin' || ['hyperchat', 'hypergram', 'danya'].includes(cur.id)));
-    }
-
-    function refreshSelzyAdminUi() {
-      const box = document.getElementById('selzyHintBox');
-      if (!box) return;
-      const show = isCurrentUserAdminForSelzy();
-      box.classList.toggle('hidden', !show);
-      box.classList.toggle('flex', show);
-    }
-
-    window.openSelzyConfigModal = async function() {
-      if (!isCurrentUserAdminForSelzy()) {
-        if (typeof showToast === 'function') showToast('Настройка Selzy API доступна только администратору', 'error');
-        return;
-      }
-      const cfg = getSelzyConfig();
-      const apiKey = prompt('Введите API-ключ Selzy (из Настроек -> Интеграции и API):', cfg.apiKey);
-      if (apiKey === null) return;
-      const senderEmail = prompt('Подтверждённый email отправителя в Selzy (sender_email):', cfg.senderEmail);
-      if (senderEmail === null) return;
-      const listId = prompt('ID списка контактов в Selzy (list_id, необязательно):', cfg.listId);
-      if (listId === null) return;
-      localStorage.setItem('hg_selzy_api_key', apiKey.trim());
-      localStorage.setItem('hg_selzy_sender_email', senderEmail.trim());
-      localStorage.setItem('hg_selzy_list_id', listId.trim());
-      if (typeof showToast === 'function') showToast('Настройки Selzy сохранены!', 'success');
-    };
-
-    window.sendSelzyOtpCode = async function() {
-      const errEl = document.getElementById('authError');
-      const statusEl = document.getElementById('selzyOtpStatus');
-      const emailInput = document.getElementById('authEmail');
-      const codeRow = document.getElementById('otpCodeRow');
-      const btn = document.getElementById('btnSendEmailCode');
-      if (errEl) errEl.classList.add('hidden');
-
-      const email = (emailInput?.value || '').trim().toLowerCase();
-      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        if (errEl) { errEl.textContent = 'Введите корректный адрес электронной почты.'; errEl.classList.remove('hidden'); }
-        return;
-      }
-
-      const code = String(Math.floor(100000 + Math.random() * 900000));
-      window.__hgPendingEmailOtp = { email, code, expiresAt: Date.now() + 10 * 60 * 1000 };
-      if (codeRow) codeRow.classList.remove('hidden');
-
-      const cfg = getSelzyConfig();
-      if (!cfg.apiKey || !cfg.senderEmail) {
-        if (statusEl) statusEl.textContent = 'Тест-режим: код ' + code;
-        if (typeof showToast === 'function') showToast('API Selzy не настроен — тестовый код: ' + code, 'info');
-        return;
-      }
-
-      if (btn) { btn.disabled = true; btn.textContent = 'Отправка...'; }
-      try {
-        const params = new URLSearchParams({
-          format: 'json',
-          api_key: cfg.apiKey,
-          email: email,
-          sender_name: cfg.senderName || 'HYPERCHAT',
-          sender_email: cfg.senderEmail,
-          subject: 'Код подтверждения HYPERCHAT: ' + code,
-          body: '<p>Ваш код подтверждения для регистрации в <b>HYPERCHAT</b>: <b>' + code + '</b></p><p>Код действует 10 минут.</p>'
-        });
-        if (cfg.listId) params.set('list_id', cfg.listId);
-        const resp = await fetch('https://api.selzy.com/en/api/sendEmail?' + params.toString(), { method: 'GET' });
-        const data = await resp.json().catch(() => ({}));
-        if (data && (data.result?.email_id || !data.error)) {
-          if (statusEl) statusEl.textContent = 'Код отправлен на ' + email;
-          if (typeof showToast === 'function') showToast('Код подтверждения отправлен на почту!', 'success');
-        } else {
-          if (statusEl) statusEl.textContent = 'Selzy вернул ошибку — код: ' + code;
-          if (typeof showToast === 'function') showToast('Ошибка Selzy (' + (data.error || 'проверьте API/отправителя') + '). Код: ' + code, 'error');
-        }
-      } catch (err) {
-        if (statusEl) statusEl.textContent = 'Браузер/сеть заблокировали запрос — код: ' + code;
-        if (typeof showToast === 'function') showToast('Запрос к Selzy не прошёл (CORS/сеть). Код: ' + code, 'info');
-      } finally {
-        if (btn) { btn.disabled = false; btn.textContent = 'Код на почту'; }
-      }
-    };
-
     window.setAuthMode = function(mode) {
       authMode = mode;
       document.getElementById('authError').classList.add('hidden');
       const isReg = mode === 'register';
       document.getElementById('registerNameField').classList.toggle('hidden', !isReg);
-      const regEmailBox = document.getElementById('registerEmailFields');
-      if (regEmailBox) regEmailBox.classList.toggle('hidden', !isReg);
-      document.getElementById('authSubmitBtn').textContent = isReg ? 'Подтвердить код и создать аккаунт' : 'Войти в HYPERCHAT';
+      document.getElementById('authSubmitBtn').textContent = isReg ? 'Создать аккаунт' : 'Войти в HYPERCHAT';
       document.getElementById('tabLogin').className = !isReg
         ? 'py-2 rounded-xl text-sm font-semibold hg-accent-bg text-white transition'
         : 'py-2 rounded-xl text-sm font-semibold text-slate-500 dark:text-[#8d887c] transition';
       document.getElementById('tabRegister').className = isReg
         ? 'py-2 rounded-xl text-sm font-semibold hg-accent-bg text-white transition'
         : 'py-2 rounded-xl text-sm font-semibold text-slate-500 dark:text-[#8d887c] transition';
-      refreshSelzyAdminUi();
     };
 
     window.handleAuthSubmit = async function(e) {
@@ -3623,26 +3504,8 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
         }
         loginSuccess(user.id || uid);
       } else {
-        const emailVal = (document.getElementById('authEmail')?.value || '').trim().toLowerCase();
-        const codeVal = (document.getElementById('authEmailCode')?.value || '').trim();
         if (!displayName) {
           errEl.textContent = 'Введите отображаемое имя.';
-          errEl.classList.remove('hidden');
-          return;
-        }
-        if (!emailVal || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
-          errEl.textContent = 'Введите корректный email и запросите код.';
-          errEl.classList.remove('hidden');
-          return;
-        }
-        const pendingOtp = window.__hgPendingEmailOtp;
-        if (!pendingOtp || pendingOtp.email !== emailVal || Date.now() > pendingOtp.expiresAt) {
-          errEl.textContent = 'Сначала нажмите «Код на почту», чтобы получить код подтверждения.';
-          errEl.classList.remove('hidden');
-          return;
-        }
-        if (!codeVal || codeVal !== pendingOtp.code) {
-          errEl.textContent = 'Неверный код подтверждения с почты.';
           errEl.classList.remove('hidden');
           return;
         }
@@ -3663,13 +3526,10 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
 
         const initials = displayName.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() || 'HG';
         const color = AVATAR_GRADIENTS[Math.floor(Math.random() * AVATAR_GRADIENTS.length)];
-        
-        window.__hgPendingEmailOtp = null;
+
         await dbSet('hg_users', uid, {
           id: uid,
           username: '@' + uid,
-          email: emailVal,
-          emailVerified: true,
           displayName: displayName,
           passHash: passHash,
           salt: salt,
@@ -4469,7 +4329,6 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
     };
 
     function renderIfLoggedIn() {
-      refreshSelzyAdminUi();
       if (!currentUserId || !usersMap[currentUserId]) return;
       renderUserHeader();
       renderChatList();
