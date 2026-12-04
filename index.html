@@ -1030,15 +1030,22 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
     </div>
   </div>
 
-  <!-- ПРОСМОТР ФОТО ВО ВЕСЬ ЭКРАН (LIGHTBOX) -->
-  <div id="mediaLightbox" onclick="closeMediaLightbox()" class="hidden fixed inset-0 z-[80] bg-black/90  flex items-center justify-center p-4">
-    <div onclick="event.stopPropagation()" class="relative max-w-4xl max-h-[90vh] flex flex-col items-center gap-3">
-      <div class="flex items-center justify-end gap-2 w-full">
-        <a id="mediaLightboxDownload" href="#" download="hyperchat-media.jpg" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition">Скачать</a>
-        <button onclick="closeMediaLightbox()" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-sm transition">✕</button>
+  <!-- ПРОСМОТР ФОТО И ВИДЕО ВО ВЕСЬ ЭКРАН (LIGHTBOX) -->
+  <div id="mediaLightbox" onclick="closeMediaLightbox()" class="hidden fixed inset-0 z-[2147483646] bg-black/95 flex items-center justify-center p-3 sm:p-6">
+    <div onclick="event.stopPropagation()" class="relative w-full max-w-5xl max-h-[94vh] flex flex-col items-center gap-3">
+      <div class="flex items-center justify-between gap-2 w-full">
+        <span id="mediaLightboxTitle" class="text-xs text-white/75 truncate"></span>
+        <div class="flex items-center gap-2 flex-shrink-0">
+          <button type="button" id="mediaLightboxFsBtn" onclick="toggleLightboxFullscreen()" title="На весь экран браузера" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition">⛶ На весь экран</button>
+          <button type="button" id="mediaLightboxDownload" class="px-3.5 py-1.5 rounded-xl hg-accent-bg text-white text-xs font-bold transition">⬇ Скачать</button>
+          <button type="button" onclick="closeMediaLightbox()" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-sm transition">✕</button>
+        </div>
       </div>
-      <img id="mediaLightboxImg" src="" alt="" class="max-w-full max-h-[80vh] rounded-xl object-contain" />
-      <div id="mediaLightboxCaption" class="text-xs text-white/85 text-center max-w-xl"></div>
+      <div id="mediaLightboxStage" class="w-full flex items-center justify-center">
+        <img id="mediaLightboxImg" src="" alt="" class="hidden max-w-full max-h-[82vh] rounded-2xl object-contain" />
+        <video id="mediaLightboxVideo" src="" controls playsinline class="hidden max-w-full max-h-[82vh] rounded-2xl bg-black"></video>
+      </div>
+      <div id="mediaLightboxCaption" class="text-xs text-white/85 text-center max-w-2xl"></div>
     </div>
   </div>
 
@@ -1667,17 +1674,91 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       if (bar) bar.classList.add('hidden');
     };
 
-    window.openMediaLightbox = function(url, caption = '') {
+    window.downloadAnyFile = async function(url, filename = 'file') {
       if (!url) return;
-      document.getElementById('mediaLightboxImg').src = url;
-      document.getElementById('mediaLightboxDownload').href = url;
+      const safeName = String(filename || 'hyperchat-file').replace(/[\\/:*?"<>|]/g, '_');
+      try {
+        if (url.startsWith('data:') || url.startsWith('blob:')) {
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = safeName;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          showToast('Скачивание: ' + safeName, 'success');
+          return;
+        }
+        showToast('Подготовка файла к скачиванию...', 'info');
+        const resp = await fetch(url, { mode: 'cors' });
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const blob = await resp.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = safeName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 15000);
+        showToast('Файл скачан: ' + safeName, 'success');
+      } catch (e) {
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = safeName;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+    };
+
+    window.toggleLightboxFullscreen = function() {
+      const box = document.getElementById('mediaLightbox');
+      if (!box) return;
+      if (!document.fullscreenElement) {
+        (box.requestFullscreen || box.webkitRequestFullscreen || (() => {})).call(box);
+      } else {
+        (document.exitFullscreen || document.webkitExitFullscreen || (() => {})).call(document);
+      }
+    };
+
+    window.openMediaLightbox = function(url, caption = '', mediaType = 'image', fileName = '') {
+      if (!url) return;
+      const isVid = mediaType === 'video' || /^data:video\//i.test(url) || /\.(mp4|webm|mov|mkv)(\?|$)/i.test(url);
+      const imgEl = document.getElementById('mediaLightboxImg');
+      const vidEl = document.getElementById('mediaLightboxVideo');
+      const dlBtn = document.getElementById('mediaLightboxDownload');
+      const titleEl = document.getElementById('mediaLightboxTitle');
+      const defaultName = fileName || (isVid ? 'hyperchat-video.mp4' : 'hyperchat-photo.jpg');
+
+      if (isVid) {
+        imgEl.classList.add('hidden');
+        imgEl.src = '';
+        vidEl.src = url;
+        vidEl.classList.remove('hidden');
+        vidEl.play().catch(() => {});
+      } else {
+        vidEl.pause();
+        vidEl.classList.add('hidden');
+        vidEl.src = '';
+        imgEl.src = url;
+        imgEl.classList.remove('hidden');
+      }
+      if (titleEl) titleEl.textContent = defaultName;
+      if (dlBtn) dlBtn.onclick = () => window.downloadAnyFile(url, defaultName);
       document.getElementById('mediaLightboxCaption').textContent = caption || '';
       document.getElementById('mediaLightbox').classList.remove('hidden');
     };
 
     window.closeMediaLightbox = function() {
+      if (document.fullscreenElement) {
+        try { document.exitFullscreen(); } catch (e) {}
+      }
       document.getElementById('mediaLightbox').classList.add('hidden');
       document.getElementById('mediaLightboxImg').src = '';
+      const vidEl = document.getElementById('mediaLightboxVideo');
+      if (vidEl) { vidEl.pause(); vidEl.src = ''; }
     };
 
     const SYSTEM_CHAT_IDS = ['global_chat', 'news_channel'];
@@ -3420,12 +3501,56 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       }
     }
 
-    const ICE_SERVERS = [
-      { urls: 'stun:stun.l.google.com:19302' },
-      { urls: 'stun:stun1.l.google.com:19302' },
-      { urls: 'stun:stun2.l.google.com:19302' },
-      { urls: 'stun:stun.cloudflare.com:3478' }
-    ];
+    function getIceServers() {
+      const customTurnUrl = localStorage.getItem('hg_turn_url') || '';
+      const customTurnUser = localStorage.getItem('hg_turn_user') || '';
+      const customTurnCred = localStorage.getItem('hg_turn_cred') || '';
+      const list = [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:19302' },
+        { urls: 'stun:stun2.l.google.com:19302' },
+        { urls: 'stun:stun3.l.google.com:19302' },
+        { urls: 'stun:stun4.l.google.com:19302' },
+        { urls: 'stun:stun.cloudflare.com:3478' },
+        {
+          urls: [
+            'turn:openrelay.metered.ca:80',
+            'turn:openrelay.metered.ca:443',
+            'turn:openrelay.metered.ca:443?transport=tcp',
+            'turns:openrelay.metered.ca:443?transport=tcp'
+          ],
+          username: 'openrelayproject',
+          credential: 'openrelayproject'
+        },
+        {
+          urls: [
+            'turn:global.relay.metered.ca:80',
+            'turn:global.relay.metered.ca:80?transport=tcp',
+            'turn:global.relay.metered.ca:443',
+            'turns:global.relay.metered.ca:443?transport=tcp'
+          ],
+          username: 'e8dd65b92f62d3e36cafe59e',
+          credential: 'uWdWNchhBV3v322s'
+        }
+      ];
+      if (customTurnUrl) {
+        list.unshift({ urls: customTurnUrl, username: customTurnUser, credential: customTurnCred });
+      }
+      return list;
+    }
+    window.setCustomTurnServer = function(url, username = '', credential = '') {
+      if (!url) {
+        localStorage.removeItem('hg_turn_url');
+        localStorage.removeItem('hg_turn_user');
+        localStorage.removeItem('hg_turn_cred');
+        showToast('Свой TURN-сервер отключён', 'info');
+        return;
+      }
+      localStorage.setItem('hg_turn_url', String(url).trim());
+      localStorage.setItem('hg_turn_user', String(username).trim());
+      localStorage.setItem('hg_turn_cred', String(credential).trim());
+      showToast('TURN-сервер для звонков сохранён!', 'success');
+    };
     const CALL_STALE_MS = 90000;
     const CALL_RING_MS = 60000;
     let call = null;
@@ -3551,7 +3676,12 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
     }
 
     function createPc() {
-      const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
+      const pc = new RTCPeerConnection({
+        iceServers: getIceServers(),
+        iceCandidatePoolSize: 10,
+        bundlePolicy: 'max-bundle',
+        rtcpMuxPolicy: 'require'
+      });
       updateCallDiag({ pcState: pc.connectionState, iceState: pc.iceConnectionState });
       pc.onicegatheringstatechange = () => {
         if (!call) return;
@@ -3560,9 +3690,17 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       pc.oniceconnectionstatechange = () => {
         if (!call) return;
         updateCallDiag({ iceState: pc.iceConnectionState });
+        if (pc.iceConnectionState === 'disconnected' && !call.iceRestartTried) {
+          call.iceRestartTried = true;
+          try { pc.restartIce && pc.restartIce(); } catch (e) {}
+        }
         if (pc.iceConnectionState === 'failed') {
+          if (!call.iceRestartTried && pc.restartIce) {
+            call.iceRestartTried = true;
+            try { pc.restartIce(); renegotiateCall(); return; } catch (e) {}
+          }
           const hasRelay = (call.diag?.candTypes || []).includes('relay');
-          showToast(hasRelay ? 'Ошибка P2P-соединения' : 'NAT/сеть блокирует прямой звонок (нужен TURN-сервер или смена сети)', 'error');
+          showToast(hasRelay ? 'Ошибка соединения через TURN-сервер' : 'NAT блокирует прямое соединение на расстоянии', 'error');
         }
       };
       pc.onicecandidate = (e) => {
@@ -4637,7 +4775,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
             <!-- Картинка поста (Instagram style) -->
             ${post.imageUrl ? `
               <div class="bg-black/30 border-y border-slate-200/70 dark:border-[#2b2d31]">
-                <img src="${escapeHtml(post.imageUrl)}" alt="" loading="lazy" onclick="openMediaLightbox(this.src, ${JSON.stringify(post.text || '')})" class="w-full max-h-[460px] object-contain mx-auto cursor-pointer hover:opacity-95 transition" />
+                <img src="${escapeHtml(post.imageUrl)}" alt="" loading="lazy" onclick="openMediaLightbox(this.src, ${JSON.stringify(post.text || '')}, 'image', 'feed-photo.jpg')" class="w-full max-h-[460px] object-contain mx-auto cursor-pointer hover:opacity-95 transition" />
               </div>
             ` : ''}
 
@@ -4921,13 +5059,21 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
         const bodyHtml = `
           ${msg.forwardedFrom ? `<div class="text-[11px] font-semibold text-slate-400 mb-0.5">↪ Переслано от ${escapeHtml(msg.forwardedFrom)}</div>` : ''}
           ${msg.media?.type === 'image' && msg.media?.url ? `
-            <div class="${msg.text ? 'mb-1.5' : ''} mt-1 overflow-hidden rounded-lg inline-block">
-              <img src="${escapeHtml(msg.media.url)}" alt="" loading="lazy" onclick="openMediaLightbox(this.src, ${JSON.stringify(msg.text || '')})" class="max-w-full sm:max-w-md max-h-80 rounded-lg object-cover cursor-pointer hover:opacity-95 transition" />
+            <div class="${msg.text ? 'mb-1.5' : ''} mt-1 relative group/media overflow-hidden rounded-xl inline-block">
+              <img src="${escapeHtml(msg.media.url)}" alt="" loading="lazy" onclick="openMediaLightbox(this.src, ${JSON.stringify(msg.text || '')}, 'image', ${JSON.stringify(msg.media.name || 'photo.jpg')})" class="max-w-full sm:max-w-md max-h-80 rounded-xl object-cover cursor-pointer hover:opacity-95 transition" />
+              <div class="opacity-0 group-hover/media:opacity-100 transition-opacity absolute top-2 right-2 flex items-center gap-1">
+                <button type="button" onclick="event.stopPropagation(); openMediaLightbox(${JSON.stringify(msg.media.url)}, ${JSON.stringify(msg.text || '')}, 'image', ${JSON.stringify(msg.media.name || 'photo.jpg')})" title="На весь экран" class="w-8 h-8 rounded-full bg-black/70 hover:bg-black text-white text-xs flex items-center justify-center">⛶</button>
+                <button type="button" onclick="event.stopPropagation(); downloadAnyFile(${JSON.stringify(msg.media.url)}, ${JSON.stringify(msg.media.name || 'photo.jpg')})" title="Скачать фото" class="w-8 h-8 rounded-full bg-black/70 hover:bg-black text-white text-xs flex items-center justify-center">⬇</button>
+              </div>
             </div>
           ` : ''}
           ${msg.media?.type === 'video' && msg.media?.url ? `
-            <div class="${msg.text ? 'mb-1.5' : ''} mt-1 overflow-hidden rounded-lg inline-block">
-              <video src="${escapeHtml(msg.media.url)}" controls playsinline preload="metadata" class="max-w-full sm:max-w-md max-h-80 rounded-lg bg-black"></video>
+            <div class="${msg.text ? 'mb-1.5' : ''} mt-1 relative group/media overflow-hidden rounded-xl inline-block">
+              <video src="${escapeHtml(msg.media.url)}" controls playsinline preload="metadata" class="max-w-full sm:max-w-md max-h-80 rounded-xl bg-black"></video>
+              <div class="flex items-center gap-1.5 mt-1.5">
+                <button type="button" onclick="openMediaLightbox(${JSON.stringify(msg.media.url)}, ${JSON.stringify(msg.text || '')}, 'video', ${JSON.stringify(msg.media.name || 'video.mp4')})" class="px-2.5 py-1 rounded-lg bg-slate-200/80 dark:bg-[#2b2d31] hover:bg-slate-300 dark:hover:bg-[#383a40] text-[11px] font-semibold transition">⛶ На весь экран</button>
+                <button type="button" onclick="downloadAnyFile(${JSON.stringify(msg.media.url)}, ${JSON.stringify(msg.media.name || 'video.mp4')})" class="px-2.5 py-1 rounded-lg bg-slate-200/80 dark:bg-[#2b2d31] hover:bg-slate-300 dark:hover:bg-[#383a40] text-[11px] font-semibold transition">⬇ Скачать видео</button>
+              </div>
             </div>
           ` : ''}
           ${msg.voice?.url ? (() => {
@@ -4951,19 +5097,21 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
                   <div class="hg-voice-top">
                     <span>Голосовое</span>
                     <span id="vtime_${safeId}">0:${String(durSec).padStart(2, '0')}</span>
+                    <button type="button" onclick="event.stopPropagation(); downloadAnyFile(window.__hgVoiceUrls['${safeId}'], 'voice_${safeId}.webm')" title="Скачать голосовое" class="ml-2 px-1.5 py-0.5 rounded bg-black/20 hover:bg-black/35 text-[10px]">⬇</button>
                   </div>
                 </div>
               </div>
             `;
           })() : ''}
           ${msg.fileAttachment?.url ? `
-            <a href="${escapeHtml(msg.fileAttachment.url)}" download="${escapeHtml(msg.fileAttachment.name || 'file')}" class="inline-flex items-center gap-3 p-3 my-1 rounded-xl bg-slate-200/70 dark:bg-[#2b2d31] hover:bg-slate-300/70 dark:hover:bg-[#35373c] border border-slate-300/50 dark:border-white/5 transition max-w-sm">
+            <div onclick="downloadAnyFile(${JSON.stringify(msg.fileAttachment.url)}, ${JSON.stringify(msg.fileAttachment.name || 'file')})" class="inline-flex items-center gap-3 p-3 my-1 rounded-xl bg-slate-200/70 dark:bg-[#2b2d31] hover:bg-slate-300/70 dark:hover:bg-[#35373c] border border-slate-300/50 dark:border-white/5 cursor-pointer transition max-w-sm">
               <span class="w-10 h-10 rounded-lg hg-accent-bg text-white flex items-center justify-center text-base flex-shrink-0">📄</span>
               <div class="min-w-0 flex-1">
                 <div class="text-xs font-bold text-sky-500 dark:text-sky-400 hover:underline truncate">${escapeHtml(msg.fileAttachment.name || 'Документ')}</div>
-                <div class="text-[11px] text-slate-500 dark:text-[#949ba4]">${escapeHtml(msg.fileAttachment.sizeLabel || 'Скачать файл')}</div>
+                <div class="text-[11px] text-slate-500 dark:text-[#949ba4]">${escapeHtml(msg.fileAttachment.sizeLabel || 'Документ')} • Нажмите, чтобы скачать</div>
               </div>
-            </a>
+              <span class="px-2.5 py-1.5 rounded-lg hg-accent-bg text-white text-xs font-bold flex-shrink-0">⬇</span>
+            </div>
           ` : ''}
           ${msg.sticker ? `
             <div class="text-6xl leading-none py-1.5 select-none">${escapeHtml(msg.sticker)}</div>
