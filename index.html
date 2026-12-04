@@ -3663,8 +3663,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
 
         const initials = displayName.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() || 'HG';
         const color = AVATAR_GRADIENTS[Math.floor(Math.random() * AVATAR_GRADIENTS.length)];
-
-        const emailVal = (document.getElementById('authEmail')?.value || '').trim().toLowerCase();
+        
         window.__hgPendingEmailOtp = null;
         await dbSet('hg_users', uid, {
           id: uid,
