@@ -1674,22 +1674,54 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       if (bar) bar.classList.add('hidden');
     };
 
+    window.openMsgMediaById = function(msgId) {
+      const entry = window.__hgMediaMap && window.__hgMediaMap[msgId];
+      if (!entry || !entry.url) return;
+      window.openMediaLightbox(entry.url, entry.caption || '', entry.type || 'image', entry.name || 'file');
+    };
+
+    window.downloadMsgMediaById = function(msgId) {
+      const entry = window.__hgMediaMap && window.__hgMediaMap[msgId];
+      if (!entry || !entry.url) return;
+      window.downloadAnyFile(entry.url, entry.name || 'file');
+    };
+
+    window.openFeedPostMedia = function(postId) {
+      const post = postsList.find(p => p.id === postId);
+      if (!post || !post.imageUrl) return;
+      window.openMediaLightbox(post.imageUrl, post.text || '', 'image', 'feed-photo.jpg');
+    };
+
     window.downloadAnyFile = async function(url, filename = 'file') {
-      if (!url) return;
+      if (!url) { showToast('Файл недоступен для скачивания', 'error'); return; }
       const safeName = String(filename || 'hyperchat-file').replace(/[\\/:*?"<>|]/g, '_');
       try {
-        if (url.startsWith('data:') || url.startsWith('blob:')) {
+        if (url.startsWith('data:')) {
+          const res = await fetch(url);
+          const blob = await res.blob();
+          const blobUrl = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = blobUrl;
+          a.download = safeName;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 15000);
+          showToast('Скачано: ' + safeName, 'success');
+          return;
+        }
+        if (url.startsWith('blob:')) {
           const a = document.createElement('a');
           a.href = url;
           a.download = safeName;
           document.body.appendChild(a);
           a.click();
           a.remove();
-          showToast('Скачивание: ' + safeName, 'success');
+          showToast('Скачано: ' + safeName, 'success');
           return;
         }
-        showToast('Подготовка файла к скачиванию...', 'info');
-        const resp = await fetch(url, { mode: 'cors' });
+        showToast('Скачивание файла...', 'info');
+        const resp = await fetch(url);
         if (!resp.ok) throw new Error('HTTP ' + resp.status);
         const blob = await resp.blob();
         const blobUrl = URL.createObjectURL(blob);
@@ -1700,7 +1732,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(blobUrl), 15000);
-        showToast('Файл скачан: ' + safeName, 'success');
+        showToast('Скачано: ' + safeName, 'success');
       } catch (e) {
         const a = document.createElement('a');
         a.href = url;
@@ -1748,14 +1780,14 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       if (titleEl) titleEl.textContent = defaultName;
       if (dlBtn) dlBtn.onclick = () => window.downloadAnyFile(url, defaultName);
       document.getElementById('mediaLightboxCaption').textContent = caption || '';
-      document.getElementById('mediaLightbox').classList.remove('hidden');
+      const lb = document.getElementById('mediaLightbox'); lb.classList.remove('hidden'); lb.style.display = 'flex';
     };
 
     window.closeMediaLightbox = function() {
       if (document.fullscreenElement) {
         try { document.exitFullscreen(); } catch (e) {}
       }
-      document.getElementById('mediaLightbox').classList.add('hidden');
+      const lb = document.getElementById('mediaLightbox'); lb.classList.add('hidden'); lb.style.display = 'none';
       document.getElementById('mediaLightboxImg').src = '';
       const vidEl = document.getElementById('mediaLightboxVideo');
       if (vidEl) { vidEl.pause(); vidEl.src = ''; }
@@ -4775,7 +4807,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
             <!-- Картинка поста (Instagram style) -->
             ${post.imageUrl ? `
               <div class="bg-black/30 border-y border-slate-200/70 dark:border-[#2b2d31]">
-                <img src="${escapeHtml(post.imageUrl)}" alt="" loading="lazy" onclick="openMediaLightbox(this.src, ${JSON.stringify(post.text || '')}, 'image', 'feed-photo.jpg')" class="w-full max-h-[460px] object-contain mx-auto cursor-pointer hover:opacity-95 transition" />
+                <img src="${escapeHtml(post.imageUrl)}" alt="" loading="lazy" onclick="openFeedPostMedia('${post.id}')" class="w-full max-h-[460px] object-contain mx-auto cursor-pointer hover:opacity-95 transition" />
               </div>
             ` : ''}
 
@@ -5058,21 +5090,32 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
 
         const bodyHtml = `
           ${msg.forwardedFrom ? `<div class="text-[11px] font-semibold text-slate-400 mb-0.5">↪ Переслано от ${escapeHtml(msg.forwardedFrom)}</div>` : ''}
+          ${(msg.media?.url || msg.fileAttachment?.url) ? (() => {
+            window.__hgMediaMap = window.__hgMediaMap || {};
+            window.__hgMediaMap[msg.id] = {
+              msg,
+              url: msg.media?.url || msg.fileAttachment?.url || '',
+              type: msg.media?.type || (msg.fileAttachment?.url ? 'file' : 'image'),
+              name: msg.media?.name || msg.fileAttachment?.name || (msg.media?.type === 'video' ? 'video.mp4' : 'photo.jpg'),
+              caption: msg.text || ''
+            };
+            return '';
+          })() : ''}
           ${msg.media?.type === 'image' && msg.media?.url ? `
             <div class="${msg.text ? 'mb-1.5' : ''} mt-1 relative group/media overflow-hidden rounded-xl inline-block">
-              <img src="${escapeHtml(msg.media.url)}" alt="" loading="lazy" onclick="openMediaLightbox(this.src, ${JSON.stringify(msg.text || '')}, 'image', ${JSON.stringify(msg.media.name || 'photo.jpg')})" class="max-w-full sm:max-w-md max-h-80 rounded-xl object-cover cursor-pointer hover:opacity-95 transition" />
-              <div class="opacity-0 group-hover/media:opacity-100 transition-opacity absolute top-2 right-2 flex items-center gap-1">
-                <button type="button" onclick="event.stopPropagation(); openMediaLightbox(${JSON.stringify(msg.media.url)}, ${JSON.stringify(msg.text || '')}, 'image', ${JSON.stringify(msg.media.name || 'photo.jpg')})" title="На весь экран" class="w-8 h-8 rounded-full bg-black/70 hover:bg-black text-white text-xs flex items-center justify-center">⛶</button>
-                <button type="button" onclick="event.stopPropagation(); downloadAnyFile(${JSON.stringify(msg.media.url)}, ${JSON.stringify(msg.media.name || 'photo.jpg')})" title="Скачать фото" class="w-8 h-8 rounded-full bg-black/70 hover:bg-black text-white text-xs flex items-center justify-center">⬇</button>
+              <img src="${escapeHtml(msg.media.url)}" alt="" loading="lazy" onclick="openMsgMediaById('${escapeHtml(msg.id)}')" class="max-w-full sm:max-w-md max-h-80 rounded-xl object-cover cursor-pointer hover:opacity-95 transition" />
+              <div class="opacity-100 sm:opacity-0 sm:group-hover/media:opacity-100 transition-opacity absolute top-2 right-2 flex items-center gap-1">
+                <button type="button" onclick="event.stopPropagation(); openMsgMediaById('${escapeHtml(msg.id)}')" title="На весь экран" class="w-8 h-8 rounded-full bg-black/75 hover:bg-black text-white text-xs flex items-center justify-center">⛶</button>
+                <button type="button" onclick="event.stopPropagation(); downloadMsgMediaById('${escapeHtml(msg.id)}')" title="Скачать фото" class="w-8 h-8 rounded-full bg-black/75 hover:bg-black text-white text-xs flex items-center justify-center">⬇</button>
               </div>
             </div>
           ` : ''}
           ${msg.media?.type === 'video' && msg.media?.url ? `
-            <div class="${msg.text ? 'mb-1.5' : ''} mt-1 relative group/media overflow-hidden rounded-xl inline-block">
+            <div class="${msg.text ? 'mb-1.5' : ''} mt-1 relative overflow-hidden rounded-xl inline-block">
               <video src="${escapeHtml(msg.media.url)}" controls playsinline preload="metadata" class="max-w-full sm:max-w-md max-h-80 rounded-xl bg-black"></video>
               <div class="flex items-center gap-1.5 mt-1.5">
-                <button type="button" onclick="openMediaLightbox(${JSON.stringify(msg.media.url)}, ${JSON.stringify(msg.text || '')}, 'video', ${JSON.stringify(msg.media.name || 'video.mp4')})" class="px-2.5 py-1 rounded-lg bg-slate-200/80 dark:bg-[#2b2d31] hover:bg-slate-300 dark:hover:bg-[#383a40] text-[11px] font-semibold transition">⛶ На весь экран</button>
-                <button type="button" onclick="downloadAnyFile(${JSON.stringify(msg.media.url)}, ${JSON.stringify(msg.media.name || 'video.mp4')})" class="px-2.5 py-1 rounded-lg bg-slate-200/80 dark:bg-[#2b2d31] hover:bg-slate-300 dark:hover:bg-[#383a40] text-[11px] font-semibold transition">⬇ Скачать видео</button>
+                <button type="button" onclick="event.stopPropagation(); openMsgMediaById('${escapeHtml(msg.id)}')" class="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-[#2b2d31] hover:bg-slate-300 dark:hover:bg-[#383a40] text-xs font-semibold transition">⛶ На весь экран</button>
+                <button type="button" onclick="event.stopPropagation(); downloadMsgMediaById('${escapeHtml(msg.id)}')" class="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-[#2b2d31] hover:bg-slate-300 dark:hover:bg-[#383a40] text-xs font-semibold transition">⬇ Скачать видео</button>
               </div>
             </div>
           ` : ''}
@@ -5104,7 +5147,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
             `;
           })() : ''}
           ${msg.fileAttachment?.url ? `
-            <div onclick="downloadAnyFile(${JSON.stringify(msg.fileAttachment.url)}, ${JSON.stringify(msg.fileAttachment.name || 'file')})" class="inline-flex items-center gap-3 p-3 my-1 rounded-xl bg-slate-200/70 dark:bg-[#2b2d31] hover:bg-slate-300/70 dark:hover:bg-[#35373c] border border-slate-300/50 dark:border-white/5 cursor-pointer transition max-w-sm">
+            <div onclick="event.stopPropagation(); downloadMsgMediaById('${escapeHtml(msg.id)}')" class="inline-flex items-center gap-3 p-3 my-1 rounded-xl bg-slate-200/70 dark:bg-[#2b2d31] hover:bg-slate-300/70 dark:hover:bg-[#35373c] border border-slate-300/50 dark:border-white/5 cursor-pointer transition max-w-sm">
               <span class="w-10 h-10 rounded-lg hg-accent-bg text-white flex items-center justify-center text-base flex-shrink-0">📄</span>
               <div class="min-w-0 flex-1">
                 <div class="text-xs font-bold text-sky-500 dark:text-sky-400 hover:underline truncate">${escapeHtml(msg.fileAttachment.name || 'Документ')}</div>
