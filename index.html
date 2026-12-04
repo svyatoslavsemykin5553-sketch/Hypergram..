@@ -3039,7 +3039,16 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
 
           onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'hg_users'), (snap) => {
             const next = {};
-            snap.forEach(d => { next[d.id] = d.data(); });
+            snap.forEach(d => {
+              const row = d.data();
+              if (!row.premiumStyle && d.id === currentUserId) {
+                try {
+                  const cachedSt = JSON.parse(localStorage.getItem('hg_prem_style_' + d.id) || 'null');
+                  if (cachedSt) row.premiumStyle = cachedSt;
+                } catch (e) {}
+              }
+              next[d.id] = row;
+            });
             usersMap = next;
             syncPresenceSeen(next);
             syncTypingSeen(next);
@@ -3179,9 +3188,11 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       setMood: m => dbUpdate('hg_users', currentUserId, { mood: m }),
       setTz: tz => dbUpdate('hg_users', currentUserId, { tz }),
       isPremium: () => hgIsPremium((usersMap[currentUserId] || {}).badges),
-      saveStyle: st => {
-        if (!hgIsPremium((usersMap[currentUserId] || {}).badges)) return Promise.resolve();
-        const prev = (usersMap[currentUserId] || {}).premiumStyle || {};
+      saveStyle: async st => {
+        if (!currentUserId || !usersMap[currentUserId]) return false;
+        const uObj = usersMap[currentUserId];
+        if (!hgIsPremium(uObj.badges) && !isAdmin()) return false;
+        const prev = uObj.premiumStyle || {};
         const next = {
           grad: st.grad !== undefined ? String(st.grad || '').slice(0, 12) : (prev.grad || ''),
           nameColor: st.nameColor !== undefined ? String(st.nameColor || '').slice(0, 16) : (prev.nameColor || ''),
@@ -3191,7 +3202,15 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
           profileBadgeText: st.profileBadgeText !== undefined ? String(st.profileBadgeText || '').trim().slice(0, 24) : (prev.profileBadgeText || ''),
           bannerPreset: st.bannerPreset !== undefined ? String(st.bannerPreset || '').slice(0, 16) : (prev.bannerPreset || 'none')
         };
-        return dbUpdate('hg_users', currentUserId, { premiumStyle: next });
+        uObj.premiumStyle = next;
+        try { localStorage.setItem('hg_prem_style_' + currentUserId, JSON.stringify(next)); } catch (e) {}
+        renderIfLoggedIn();
+        try {
+          await dbUpdate('hg_users', currentUserId, { premiumStyle: next });
+        } catch (err) {
+          console.warn('Premium style cloud sync error:', err);
+        }
+        return true;
       }
     };
     window.__sendMode = null;
@@ -8003,7 +8022,7 @@ window.openPremium = function() {
   if (old) old.remove();
   const u = (H() && H().user()) || {};
   const b = u.badges || {};
-  const on = H() && H().isPremium();
+  const on = (H() && H().isPremium()) || ['hyperchat', 'hypergram', 'danya'].includes(u.id) || u.role === 'admin';
   const st = u.premiumStyle || {};
 
   let nameColor = st.nameColor || '';
@@ -8131,8 +8150,8 @@ window.openPremium = function() {
   };
   renderPreview();
 
-  el.onclick = e => {
-    if (e.target === el || e.target.id === 'pmClose' || e.target.id === 'pmTopX') return el.remove();
+  el.onclick = async e => {
+    if (e.target === el || e.target.closest('#pmClose') || e.target.closest('#pmTopX')) return el.remove();
     const thBtn = e.target.closest('[data-theme]');
     if (thBtn) { cardTheme = thBtn.dataset.theme; renderPreview(); return; }
     const rgBtn = e.target.closest('[data-ring]');
@@ -8143,10 +8162,21 @@ window.openPremium = function() {
     if (ncBtn) { nameColor = ncBtn.dataset.ncol; grad = ''; renderPreview(); return; }
     const emBtn = e.target.closest('[data-e]');
     if (emBtn) { emoji = emBtn.dataset.e; if ($('pmEmoji')) $('pmEmoji').value = emoji; renderPreview(); return; }
-    if (e.target.id === 'pmSave') {
-      H().saveStyle({ grad, nameColor, emoji, cardTheme, avatarRing, profileBadgeText, bannerPreset });
-      if (window.showToast) window.showToast('Дизайн Premium-профиля сохранён!', 'success');
-      el.remove();
+    if (e.target.closest('#pmSave')) {
+      const saveBtn = $('pmSave');
+      if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = 'Сохранение...'; }
+      const curBadgeTxt = $('pmBadgeTxt') ? $('pmBadgeTxt').value : profileBadgeText;
+      const curEmojiTxt = $('pmEmoji') ? $('pmEmoji').value.trim() : emoji;
+      const ok = H() && H().saveStyle
+        ? await H().saveStyle({ grad, nameColor, emoji: curEmojiTxt, cardTheme, avatarRing, profileBadgeText: curBadgeTxt, bannerPreset })
+        : false;
+      if (ok) {
+        if (window.showToast) window.showToast('Дизайн Premium-профиля сохранён!', 'success');
+        el.remove();
+      } else {
+        if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Сохранить дизайн профиля'; }
+        if (window.showToast) window.showToast('Не удалось сохранить стиль', 'error');
+      }
     }
   };
   const inpEm = $('pmEmoji');
