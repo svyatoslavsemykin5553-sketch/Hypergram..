@@ -7452,8 +7452,8 @@ window.__hgSeekVoice = function(e, msgId) {
     window.handleChatDocSelect = async function(e) {
       const file = e.target?.files?.[0];
       if (!file || !activeChatId || !currentUserId) return;
-      if (file.size > 5 * 1024 * 1024) {
-        showToast('Максимальный размер документа — 5 МБ', 'error');
+      if (file.size > 700 * 1024) {
+        showToast('Максимальный размер документа — 700 КБ', 'error');
         return;
       }
       const chat = chatsMap[activeChatId];
