@@ -8053,7 +8053,7 @@ window.openPremium = function() {
           <div class="pm-t">Hyperchat Premium</div>
           <div class="pm-s ${on ? 'on' : ''}">${status}</div>
         </div>
-        <button type="button" id="pmTopX" style="width:32px;height:32px;border-radius:999px;background:rgba(255,255,255,0.12);color:inherit;font-weight:700">✕</button>
+        <button type="button" id="pmTopX" style="width:32px;height:32px;border-radius:999px;background:rgba(255,255,255,0.12);color:inherit;font-weight:700;cursor:pointer">✕</button>
       </div>
 
       <ul class="pm-list">
@@ -8064,45 +8064,43 @@ window.openPremium = function() {
         <li><b>Свой цвет</b> для каждого чата и всей темы приложения</li>
       </ul>
 
-      ${on ? `
-        <div class="pm-h">Предпросмотр карточки профиля</div>
-        <div id="pmLiveCard" style="border-radius:20px; overflow:hidden; border:1.5px solid #2b2d31; background:#1e1f22;"></div>
+      <div class="pm-h">Предпросмотр карточки профиля</div>
+      <div id="pmLiveCard" style="border-radius:20px; overflow:hidden; border:1.5px solid #2b2d31; background:#1e1f22;"></div>
 
-        <div class="pm-h">1. Тема карточки профиля</div>
-        <div class="pm-row">
-          ${Object.entries(themes).map(([k, th]) => `<button type="button" class="m3chip" data-theme="${k}">${th.label}</button>`).join('')}
-        </div>
+      <div class="pm-h">1. Тема карточки профиля</div>
+      <div class="pm-row">
+        ${Object.entries(themes).map(([k, th]) => `<button type="button" class="m3chip" data-theme="${k}">${th.label}</button>`).join('')}
+      </div>
 
-        <div class="pm-h">2. Рамка аватара</div>
-        <div class="pm-row">
-          ${Object.entries(rings).map(([k, rg]) => `<button type="button" class="m3chip" data-ring="${k}">${rg.label}</button>`).join('')}
-        </div>
+      <div class="pm-h">2. Рамка аватара</div>
+      <div class="pm-row">
+        ${Object.entries(rings).map(([k, rg]) => `<button type="button" class="m3chip" data-ring="${k}">${rg.label}</button>`).join('')}
+      </div>
 
-        <div class="pm-h">3. Узор баннера (если не стоит своё фото)</div>
-        <div class="pm-row">
-          ${Object.entries(bPresets).map(([k, bp]) => `<button type="button" class="m3chip" data-bpreset="${k}">${bp.label}</button>`).join('')}
-        </div>
+      <div class="pm-h">3. Узор баннера (если не стоит своё фото)</div>
+      <div class="pm-row">
+        ${Object.entries(bPresets).map(([k, bp]) => `<button type="button" class="m3chip" data-bpreset="${k}">${bp.label}</button>`).join('')}
+      </div>
 
-        <div class="pm-h">4. VIP-бейдж в профиле</div>
-        <div class="pm-row">
-          <input id="pmBadgeTxt" class="pm-in" style="width:100% !important; text-align:left; padding:0 14px;" maxlength="24" placeholder="Например: VIP, FOUNDER, PRO..." value="${esc(profileBadgeText)}">
-        </div>
+      <div class="pm-h">4. VIP-бейдж в профиле</div>
+      <div class="pm-row">
+        <input id="pmBadgeTxt" class="pm-in" style="width:100% !important; text-align:left; padding:0 14px;" maxlength="24" placeholder="Например: VIP, FOUNDER, PRO..." value="${esc(profileBadgeText)}">
+      </div>
 
-        <div class="pm-h">5. Цвет имени и эмодзи</div>
-        <div class="pm-row">
-          ${NAME_COLORS.map(([hex, lbl]) => `<button type="button" class="m3chip" data-ncol="${hex}">${lbl}</button>`).join('')}
-          <input type="color" id="pmCustomCol" value="${/^#[0-9a-fA-F]{6}$/.test(nameColor) ? nameColor : '#8b5cf6'}" title="Свой цвет имени" style="width:40px;height:36px;border-radius:10px;padding:2px;cursor:pointer">
-        </div>
-        <div class="pm-row">
-          ${EM.map(e => `<button type="button" class="pm-em" data-e="${e}">${e}</button>`).join('')}
-          <input id="pmEmoji" class="pm-in" maxlength="4" placeholder="свой" value="${esc(emoji)}">
-        </div>
+      <div class="pm-h">5. Цвет имени и эмодзи</div>
+      <div class="pm-row">
+        ${NAME_COLORS.map(([hex, lbl]) => `<button type="button" class="m3chip" data-ncol="${hex}">${lbl}</button>`).join('')}
+        <input type="color" id="pmCustomCol" value="${/^#[0-9a-fA-F]{6}$/.test(nameColor) ? nameColor : '#8b5cf6'}" title="Свой цвет имени" style="width:40px;height:36px;border-radius:10px;padding:2px;cursor:pointer">
+      </div>
+      <div class="pm-row">
+        ${EM.map(e => `<button type="button" class="pm-em" data-e="${e}">${e}</button>`).join('')}
+        <input id="pmEmoji" class="pm-in" maxlength="4" placeholder="свой" value="${esc(emoji)}">
+      </div>
 
-        <button type="button" id="pmSave" class="ns-b f" style="width:100%; margin-top:4px;">Сохранить дизайн профиля</button>
-      ` : `
-        <div class="pm-note">Premium пока выдаёт администратор. Напиши ему, если хочешь активировать особый дизайн профиля.</div>
-      `}
-      <button type="button" id="pmClose" class="ns-b o" style="width:100%; margin-top:4px;">Закрыть</button>
+      <div style="display:flex; gap:8px; margin-top:8px;">
+        <button type="button" id="pmSaveBtn" style="flex:1; padding:12px 16px; border-radius:14px; background:var(--hg-accent, #e2461f); color:#ffffff; font-weight:700; font-size:14px; border:none; cursor:pointer;">Сохранить</button>
+        <button type="button" id="pmClose" style="padding:12px 16px; border-radius:14px; background:#2b2d31; color:#e6e0e9; font-weight:600; font-size:14px; border:1px solid rgba(255,255,255,0.12); cursor:pointer;">Закрыть</button>
+      </div>
     </div>
   `;
   document.body.appendChild(el);
@@ -8150,6 +8148,27 @@ window.openPremium = function() {
   };
   renderPreview();
 
+  window.__pmSaveNow = async function() {
+    const saveBtn = $('pmSaveBtn');
+    if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = 'Сохранение...'; }
+    const curBadgeTxt = $('pmBadgeTxt') ? $('pmBadgeTxt').value : profileBadgeText;
+    const curEmojiTxt = $('pmEmoji') ? $('pmEmoji').value.trim() : emoji;
+    const payload = { grad, nameColor, emoji: curEmojiTxt, cardTheme, avatarRing, profileBadgeText: curBadgeTxt, bannerPreset };
+    const curU = (H() && H().user()) || u;
+    if (curU && curU.id) {
+      curU.premiumStyle = payload;
+      try { localStorage.setItem('hg_prem_style_' + curU.id, JSON.stringify(payload)); } catch (e) {}
+      if (typeof window.dbUpdate === 'function') {
+        try { await window.dbUpdate('hg_users', curU.id, { premiumStyle: payload }); } catch (e) {}
+      }
+    }
+    if (H() && H().saveStyle) {
+      try { await H().saveStyle(payload); } catch (e) {}
+    }
+    if (window.showToast) window.showToast('Настройки Premium сохранены!', 'success');
+    el.remove();
+  };
+
   el.onclick = async e => {
     if (e.target === el || e.target.closest('#pmClose') || e.target.closest('#pmTopX')) return el.remove();
     const thBtn = e.target.closest('[data-theme]');
@@ -8162,21 +8181,8 @@ window.openPremium = function() {
     if (ncBtn) { nameColor = ncBtn.dataset.ncol; grad = ''; renderPreview(); return; }
     const emBtn = e.target.closest('[data-e]');
     if (emBtn) { emoji = emBtn.dataset.e; if ($('pmEmoji')) $('pmEmoji').value = emoji; renderPreview(); return; }
-    if (e.target.closest('#pmSave')) {
-      const saveBtn = $('pmSave');
-      if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = 'Сохранение...'; }
-      const curBadgeTxt = $('pmBadgeTxt') ? $('pmBadgeTxt').value : profileBadgeText;
-      const curEmojiTxt = $('pmEmoji') ? $('pmEmoji').value.trim() : emoji;
-      const ok = H() && H().saveStyle
-        ? await H().saveStyle({ grad, nameColor, emoji: curEmojiTxt, cardTheme, avatarRing, profileBadgeText: curBadgeTxt, bannerPreset })
-        : false;
-      if (ok) {
-        if (window.showToast) window.showToast('Дизайн Premium-профиля сохранён!', 'success');
-        el.remove();
-      } else {
-        if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Сохранить дизайн профиля'; }
-        if (window.showToast) window.showToast('Не удалось сохранить стиль', 'error');
-      }
+    if (e.target.closest('#pmSaveBtn')) {
+      await window.__pmSaveNow();
     }
   };
   const inpEm = $('pmEmoji');
