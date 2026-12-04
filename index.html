@@ -3136,6 +3136,10 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       el.dataset.prem = prem;
       if (hex) el.style.backgroundColor = hex;
       else el.style.removeProperty('background-color');
+      const ringKey = hgIsPremium(entity?.badges) ? (entity?.premiumStyle?.avatarRing || 'none') : 'none';
+      const ringCss = (PREMIUM_AVATAR_RINGS[ringKey] || PREMIUM_AVATAR_RINGS.none).css;
+      if (ringCss) el.style.boxShadow = ringCss.replace('box-shadow:', '').replace(';', '').trim();
+      else el.style.removeProperty('box-shadow');
       el.innerHTML = inner;
     }
 
@@ -3153,7 +3157,10 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
     function avatarBoxHtml(entity, sizeClasses, extraAttrs = '') {
       const hasImg = !!(entity?.avatarUrl && /^(data:image\/|https?:\/\/)/i.test(entity.avatarUrl));
       const bg = hasImg ? 'bg-slate-800' : pickSolidAvatarBg(entity);
-      const styleAttr = hasImg ? '' : `style="background-color:${pickSolidAvatarHex(entity)}"`;
+      const ringKey = hgIsPremium(entity?.badges) ? (entity?.premiumStyle?.avatarRing || 'none') : 'none';
+      const ringCss = (PREMIUM_AVATAR_RINGS[ringKey] || PREMIUM_AVATAR_RINGS.none).css;
+      const baseCol = hasImg ? '' : `background-color:${pickSolidAvatarHex(entity)};`;
+      const styleAttr = (baseCol || ringCss) ? `style="${baseCol}${ringCss}"` : '';
       return `<div ${extraAttrs} ${styleAttr} data-prem="${hgIsPremium(entity?.badges) ? 1 : ''}" class="${sizeClasses} overflow-hidden ${bg} flex items-center justify-center font-bold text-white flex-shrink-0">${avatarContent(entity?.avatarUrl, entity?.initials)}</div>`;
     }
 
@@ -3172,7 +3179,20 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       setMood: m => dbUpdate('hg_users', currentUserId, { mood: m }),
       setTz: tz => dbUpdate('hg_users', currentUserId, { tz }),
       isPremium: () => hgIsPremium((usersMap[currentUserId] || {}).badges),
-      saveStyle: st => hgIsPremium((usersMap[currentUserId] || {}).badges) ? dbUpdate('hg_users', currentUserId, { premiumStyle: { grad: String(st.grad || '').slice(0, 12), emoji: String(st.emoji || '').slice(0, 4) } }) : Promise.resolve()
+      saveStyle: st => {
+        if (!hgIsPremium((usersMap[currentUserId] || {}).badges)) return Promise.resolve();
+        const prev = (usersMap[currentUserId] || {}).premiumStyle || {};
+        const next = {
+          grad: st.grad !== undefined ? String(st.grad || '').slice(0, 12) : (prev.grad || ''),
+          nameColor: st.nameColor !== undefined ? String(st.nameColor || '').slice(0, 16) : (prev.nameColor || ''),
+          emoji: st.emoji !== undefined ? String(st.emoji || '').slice(0, 4) : (prev.emoji || ''),
+          cardTheme: st.cardTheme !== undefined ? String(st.cardTheme || '').slice(0, 16) : (prev.cardTheme || 'default'),
+          avatarRing: st.avatarRing !== undefined ? String(st.avatarRing || '').slice(0, 16) : (prev.avatarRing || 'none'),
+          profileBadgeText: st.profileBadgeText !== undefined ? String(st.profileBadgeText || '').trim().slice(0, 24) : (prev.profileBadgeText || ''),
+          bannerPreset: st.bannerPreset !== undefined ? String(st.bannerPreset || '').slice(0, 16) : (prev.bannerPreset || 'none')
+        };
+        return dbUpdate('hg_users', currentUserId, { premiumStyle: next });
+      }
     };
     window.__sendMode = null;
     window.__takeSendMode = () => { const m = window.__sendMode; window.__sendMode = null; return m || {}; };
@@ -3207,13 +3227,58 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
 
     function hgIsPremium(b) { return !!(b && b.premium && (!b.premiumUntil || b.premiumUntil > Date.now())); }
     window.hgIsPremium = hgIsPremium;
+    const PREMIUM_CARD_THEMES = {
+      default:  { label: 'Стандарт',    cardBg: '#1e1f22', border: '#2b2d31', bannerBg: '#4f46e5', accent: '#818cf8', badgeBg: 'rgba(99,102,241,0.2)', badgeText: '#a5b4fc' },
+      obsidian: { label: 'Обсидиан',    cardBg: '#0c0d10', border: '#27272a', bannerBg: '#18181b', accent: '#f59e0b', badgeBg: 'rgba(245,158,11,0.18)', badgeText: '#fbbf24' },
+      royal:    { label: 'Индиго VIP',  cardBg: '#15172b', border: '#312e81', bannerBg: '#3730a3', accent: '#818cf8', badgeBg: 'rgba(129,140,248,0.22)', badgeText: '#c7d2fe' },
+      emerald:  { label: 'Изумруд',     cardBg: '#0e1f19', border: '#065f46', bannerBg: '#047857', accent: '#34d399', badgeBg: 'rgba(16,185,129,0.2)', badgeText: '#6ee7b7' },
+      crimson:  { label: 'Рубин',       cardBg: '#221116', border: '#881337', bannerBg: '#be123c', accent: '#fb7185', badgeBg: 'rgba(244,63,94,0.2)', badgeText: '#fda4af' },
+      amber:    { label: 'Золото',      cardBg: '#1d170e', border: '#92400e', bannerBg: '#b45309', accent: '#fbbf24', badgeBg: 'rgba(245,158,11,0.22)', badgeText: '#fde68a' }
+    };
+    const PREMIUM_AVATAR_RINGS = {
+      none:    { label: 'Без рамки', css: '' },
+      accent:  { label: 'Акцент',    css: 'box-shadow: 0 0 0 2.5px var(--hg-accent);' },
+      gold:    { label: 'Золото',    css: 'box-shadow: 0 0 0 2.5px #f59e0b;' },
+      emerald: { label: 'Изумруд',   css: 'box-shadow: 0 0 0 2.5px #10b981;' },
+      sky:     { label: 'Небесный',  css: 'box-shadow: 0 0 0 2.5px #38bdf8;' },
+      rose:    { label: 'Рубин',     css: 'box-shadow: 0 0 0 2.5px #f43f5e;' }
+    };
+    const PREMIUM_BANNER_PRESETS = {
+      none:     { label: 'Сплошной' },
+      topo:     { label: 'Линии' },
+      grid:     { label: 'Сетка' },
+      waves:    { label: 'Волны' },
+      diamonds: { label: 'Ромбы' },
+      stripes:  { label: 'Полосы' }
+    };
+    function getPremiumBannerSvg(preset, strokeColor = 'rgba(255,255,255,0.16)') {
+      if (!preset || preset === 'none') return '';
+      const patterns = {
+        grid: `<pattern id="hgBpGrid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M 24 0 L 0 0 0 24" fill="none" stroke="${strokeColor}" stroke-width="1"/></pattern><rect width="100%" height="100%" fill="url(#hgBpGrid)"/>`,
+        stripes: `<pattern id="hgBpStr" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="16" stroke="${strokeColor}" stroke-width="3"/></pattern><rect width="100%" height="100%" fill="url(#hgBpStr)"/>`,
+        diamonds: `<pattern id="hgBpDia" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M14 2 L26 14 L14 26 L2 14 Z" fill="none" stroke="${strokeColor}" stroke-width="1.2"/></pattern><rect width="100%" height="100%" fill="url(#hgBpDia)"/>`,
+        waves: `<pattern id="hgBpWav" width="48" height="16" patternUnits="userSpaceOnUse"><path d="M0 8 Q12 0 24 8 T48 8" fill="none" stroke="${strokeColor}" stroke-width="1.5"/></pattern><rect width="100%" height="100%" fill="url(#hgBpWav)"/>`,
+        topo: `<pattern id="hgBpTop" width="60" height="40" patternUnits="userSpaceOnUse"><ellipse cx="30" cy="20" rx="24" ry="13" fill="none" stroke="${strokeColor}" stroke-width="1.2"/><ellipse cx="30" cy="20" rx="13" ry="6" fill="none" stroke="${strokeColor}" stroke-width="1.2"/></pattern><rect width="100%" height="100%" fill="url(#hgBpTop)"/>`
+      };
+      const inner = patterns[preset] || '';
+      return inner ? `<svg class="absolute inset-0 w-full h-full pointer-events-none" xmlns="http://www.w3.org/2000/svg">${inner}</svg>` : '';
+    }
+    window.PREMIUM_CARD_THEMES = PREMIUM_CARD_THEMES;
+    window.PREMIUM_AVATAR_RINGS = PREMIUM_AVATAR_RINGS;
+    window.PREMIUM_BANNER_PRESETS = PREMIUM_BANNER_PRESETS;
+    window.getPremiumBannerSvg = getPremiumBannerSvg;
+
     function hgNameHtml(u) {
       const n = escapeHtml(u.displayName || '');
       if (!hgIsPremium(u.badges)) return n;
       const st = u.premiumStyle || {};
       const g = /^[a-z]{1,12}$/.test(st.grad || '') ? st.grad : '';
+      const nc = /^#[0-9a-fA-F]{6}$/.test(st.nameColor || '') ? st.nameColor : '';
       const em = String(st.emoji || '').slice(0, 4);
-      return (g ? `<span class="hg-pn hg-pn-${g}">${n}</span>` : n) + (em ? `<span class="hg-pn-em">${escapeHtml(em)}</span>` : '');
+      let nameSpan = n;
+      if (nc) nameSpan = `<span class="hg-pn" style="color:${nc} !important">${n}</span>`;
+      else if (g) nameSpan = `<span class="hg-pn hg-pn-${g}">${n}</span>`;
+      return nameSpan + (em ? `<span class="hg-pn-em">${escapeHtml(em)}</span>` : '');
     }
 
     function renderBadges(badges = {}, compact = false) {
@@ -3535,10 +3600,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
     }
 
     const DEFAULT_TURN_CONFIG = {
-      urls: [
-        'turn:free.expressturn.com:3478',
-        'turn:free.expressturn.com:3478?transport=tcp'
-      ],
+      host: 'free.expressturn.com:3478',
       username: '000000002111800393',
       credential: '316CVT8EfwdrjPsyrnQZmbu+RnA='
     };
@@ -3550,7 +3612,12 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       const customTurnCred = localStorage.getItem('hg_turn_cred') || curUser.turnCred || '';
       const list = [
         {
-          urls: DEFAULT_TURN_CONFIG.urls,
+          urls: `turn:${DEFAULT_TURN_CONFIG.host}?transport=udp`,
+          username: DEFAULT_TURN_CONFIG.username,
+          credential: DEFAULT_TURN_CONFIG.credential
+        },
+        {
+          urls: `turn:${DEFAULT_TURN_CONFIG.host}?transport=tcp`,
           username: DEFAULT_TURN_CONFIG.username,
           credential: DEFAULT_TURN_CONFIG.credential
         },
@@ -3733,12 +3800,12 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
 
     function updateCallDiag(patch) {
       if (!call) return;
-      call.diag = Object.assign({ sig: 'init', iceOut: 0, iceIn: 0, iceState: 'new', pcState: 'new', candTypes: [] }, call.diag || {}, patch);
+      call.diag = Object.assign({ sig: 'init', iceOut: 0, iceIn: 0, iceState: 'new', pcState: 'new', gather: 'new', candTypes: [] }, call.diag || {}, patch);
       const el = document.getElementById('callDiagBadge');
       if (!el) return;
       const d = call.diag;
-      const typesStr = d.candTypes.length ? ` [${d.candTypes.join(',')}]` : '';
-      el.textContent = `SIG:${d.sig} • ICE:${d.iceOut}/${d.iceIn} (${d.iceState})${typesStr}`;
+      const typesStr = d.candTypes.length ? ` [${d.candTypes.join(',')}]` : ' [no-cand]';
+      el.textContent = `SIG:${d.sig} • ICE:${d.iceOut}/${d.iceIn} (${d.iceState}/${d.gather})${typesStr}`;
       if (d.iceState === 'connected' || d.iceState === 'completed') {
         el.className = 'px-2 py-1 rounded-lg text-[10px] font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
       } else if (d.iceState === 'failed' || d.pcState === 'failed') {
@@ -3838,6 +3905,29 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
           endCall('Соединение потеряно');
         }
       };
+      if (call && !call.iceWatchdog) {
+        call.iceWatchdog = setInterval(() => {
+          if (!call || !call.pc || call.connectedAt) {
+            if (call && call.iceWatchdog) { clearInterval(call.iceWatchdog); call.iceWatchdog = null; }
+            return;
+          }
+          const st = call.pc.iceConnectionState;
+          const hasRelay = (call.diag?.candTypes || []).includes('relay');
+          if ((st === 'checking' || st === 'new') && call.remoteSet && !call.iceWatchdogRestarted) {
+            call.iceWatchdogRestarted = true;
+            try {
+              if (call.pc.restartIce) call.pc.restartIce();
+              if (call.role === 'caller') renegotiateCall();
+            } catch (e) {}
+          }
+          if (!hasRelay && call.remoteSet) {
+            const stEl = document.getElementById('callStatus');
+            if (stEl && stEl.textContent.startsWith('Соединение')) {
+              stEl.textContent = 'Соединение… (нет relay, проверьте TURN/сеть)';
+            }
+          }
+        }, 7000);
+      }
       return pc;
     }
 
@@ -3858,7 +3948,7 @@ body:not(.hg-no-anim) #chatContextMenu:not(.hidden) {
       updateLocalVideoBox(null);
       updateRemoteVideoBox(null);
       if (!c) return;
-      clearTimeout(c.ringTimeout); clearTimeout(c.incomingTimeout); clearInterval(c.timer);
+      clearTimeout(c.ringTimeout); clearTimeout(c.incomingTimeout); clearInterval(c.timer); if (c.iceWatchdog) clearInterval(c.iceWatchdog);
       try { c.pc && c.pc.close(); } catch (e) {}
       try { c.stream && c.stream.getTracks().forEach(t => t.stop()); } catch (e) {}
       try { c.camStream && c.camStream.getTracks().forEach(t => t.stop()); } catch (e) {}
@@ -6053,18 +6143,28 @@ window.__hgSeekVoice = function(e, msgId) {
       }
     };
 
-    function getUserBannerStyle(u) {
-      if (!u) return 'background-color: var(--hg-accent);';
+    function getUserBannerData(u) {
+      if (!u) return { img: '', color: '#4f46e5', preset: 'none' };
       const localBn = (u.id === currentUserId) ? (localStorage.getItem('dc_banner_' + u.id) || '') : '';
-      const raw = u.bannerUrl || localBn || u.bannerColor || '';
-      if (raw.startsWith('data:') || /^https?:\/\//i.test(raw)) {
-        const uEsc = escapeHtml(raw); return `background-color: var(--md-s3); --hg-bn-img: url("${uEsc}"); background-image: var(--hg-bn-img) !important; background-size: cover !important; background-position: center !important;`;
-      }
-      if (raw) {
-        return `background-color: ${escapeHtml(raw)} !important;`;
-      }
-      return 'background-color: var(--hg-accent) !important;';
+      const rawUrl = (u.bannerUrl && (u.bannerUrl.startsWith('data:') || /^https?:\/\//i.test(u.bannerUrl)))
+        ? u.bannerUrl
+        : ((localBn.startsWith('data:') || /^https?:\/\//i.test(localBn)) ? localBn : '');
+      const isPrem = hgIsPremium(u.badges);
+      const st = u.premiumStyle || {};
+      const themeObj = isPrem ? (PREMIUM_CARD_THEMES[st.cardTheme] || PREMIUM_CARD_THEMES.default) : PREMIUM_CARD_THEMES.default;
+      const rawColor = u.bannerColor || (!localBn.startsWith('data:') && !/^https?:\/\//i.test(localBn) ? localBn : '') || (isPrem && st.cardTheme && st.cardTheme !== 'default' ? themeObj.bannerBg : '#4f46e5');
+      const preset = isPrem ? (st.bannerPreset || 'none') : 'none';
+      return { img: rawUrl, color: rawColor || '#4f46e5', preset };
     }
+
+    function renderUserBannerBoxHtml(u, heightClass = 'h-24', extraClasses = '', overlayHtml = '') {
+      const b = getUserBannerData(u);
+      const imgTag = b.img
+        ? `<img src="${escapeHtml(b.img)}" alt="" class="absolute inset-0 w-full h-full object-cover pointer-events-none select-none" />`
+        : getPremiumBannerSvg(b.preset);
+      return `<div class="${heightClass} w-full relative overflow-hidden ${extraClasses}" style="background-color: ${escapeHtml(b.color)} !important;">${imgTag}${overlayHtml}</div>`;
+    }
+    window.renderUserBannerBoxHtml = renderUserBannerBoxHtml;
 
     window.openChatInfoPanel = function() {
       const chat = chatsMap[activeChatId];
@@ -6120,34 +6220,37 @@ window.__hgSeekVoice = function(e, msgId) {
         const u = usersMap[infoTarget.id];
         if (!u) return;
         const b = u.badges || {};
+        const isPrem = hgIsPremium(b);
+        const pStyle = isPrem ? (u.premiumStyle || {}) : {};
+        const pTheme = isPrem ? (PREMIUM_CARD_THEMES[pStyle.cardTheme] || PREMIUM_CARD_THEMES.default) : PREMIUM_CARD_THEMES.default;
+        const hasCustomTheme = isPrem && pStyle.cardTheme && pStyle.cardTheme !== 'default';
         const st = getUserDisplayStatus(u);
         const isBlocked = settings.blockedUsers.includes(u.id);
-        const bannerStyle = getUserBannerStyle(u);
 
         c.className = 'flex-1 overflow-y-auto custom-scroll pb-5 space-y-3';
         c.innerHTML = `
           <div class="relative">
-            <div class="h-24 w-full" style="${bannerStyle}"></div>
-            <div class="px-4 flex items-end justify-between -mt-10">
+            ${renderUserBannerBoxHtml(u, 'h-28')}
+            <div class="px-4 flex items-end justify-between -mt-10 relative z-10">
               <div class="relative inline-block">
-                ${avatarBoxHtml(u, 'w-20 h-20 rounded-full text-2xl ')}
-                <span title="${st.label}" class="w-5 h-5 rounded-full ${st.dot} border-[3px] border-[#2b2d31] absolute bottom-0.5 right-0.5"></span>
+                ${avatarBoxHtml(u, 'w-20 h-20 rounded-full text-2xl')}
+                <span title="${st.label}" class="w-5 h-5 rounded-full ${st.dot} border-[3px] border-[#1e1f22] absolute bottom-0.5 right-0.5"></span>
               </div>
               ${u.id !== currentUserId ? `
                 <div class="flex items-center gap-1.5 pb-1">
-                  <button onclick="startDm('${u.id}'); closeInfoPanel();" title="Написать в ЛС" class="px-3 py-1.5 rounded bg-[#5865f2] hover:bg-[#4752c4] text-white text-xs font-semibold transition">Написать</button>
-                  <button onclick="startCall('${u.id}')" title="Позвонить" class="p-1.5 rounded bg-[#383a40] hover:bg-[#43464d] text-[#dbdee1] text-xs font-semibold transition">📞</button>
+                  <button onclick="startDm('${u.id}'); closeInfoPanel();" title="Написать в ЛС" class="px-3 py-1.5 rounded-full hg-accent-bg text-white text-xs font-semibold transition">Написать</button>
+                  <button onclick="startCall('${u.id}')" title="Позвонить" class="p-1.5 rounded-full bg-[#383a40] hover:bg-[#43464d] text-[#dbdee1] text-xs font-semibold transition">📞</button>
                 </div>
               ` : `
-                <button onclick="closeInfoPanel(); openSettingsModal('profile');" class="px-3 py-1.5 rounded bg-[#383a40] hover:bg-[#43464d] text-white text-xs font-semibold transition mb-1">Редактировать</button>
+                <button onclick="closeInfoPanel(); openSettingsModal('profile');" class="px-3 py-1.5 rounded-full bg-[#383a40] hover:bg-[#43464d] text-white text-xs font-semibold transition mb-1">Редактировать</button>
               `}
             </div>
           </div>
 
-          <div class="mx-3 p-3.5 rounded-lg bg-[#1e1f22] space-y-3">
+          <div class="mx-3 p-3.5 rounded-2xl space-y-3 transition" style="${hasCustomTheme ? `background-color:${pTheme.cardBg} !important; border: 1.5px solid ${pTheme.border} !important;` : 'background-color:#1e1f22;'}">
             <div>
               <div class="font-bold text-base text-white flex items-center gap-1.5 flex-wrap leading-tight">
-                <span>${escapeHtml(u.displayName)}</span>
+                <span>${hgNameHtml(u)}</span>
                 ${renderBadges(b, false)}
               </div>
               <div class="text-xs text-[#949ba4] font-medium mt-0.5">${escapeHtml(u.username)}</div>
@@ -6156,21 +6259,22 @@ window.__hgSeekVoice = function(e, msgId) {
                 <span>${st.label}</span>
                 ${u.customStatusText ? `<span class="text-[#949ba4]">• ${escapeHtml(u.customStatusText)}</span>` : ''}
               </div>
-              ${u.customTitle ? `
-                <div class="mt-2">
-                  <span class="inline-block px-2 py-0.5 rounded bg-[#5865f2]/20 text-[#949cf7] text-[11px] font-semibold">${escapeHtml(u.customTitle)}</span>
+              ${(u.customTitle || (isPrem && pStyle.profileBadgeText)) ? `
+                <div class="mt-2 flex flex-wrap gap-1.5">
+                  ${(isPrem && pStyle.profileBadgeText) ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold" style="background-color:${pTheme.badgeBg} !important; color:${pTheme.badgeText} !important;">✦ ${escapeHtml(pStyle.profileBadgeText)}</span>` : ''}
+                  ${u.customTitle ? `<span class="inline-block px-2 py-0.5 rounded-full bg-[#5865f2]/20 text-[#949cf7] text-[11px] font-semibold">${escapeHtml(u.customTitle)}</span>` : ''}
                 </div>
               ` : ''}
             </div>
 
             ${u.bio ? `
-              <div class="pt-2.5 border-t border-[#2b2d31]">
+              <div class="pt-2.5 border-t border-white/10">
                 <div class="text-[10px] font-bold uppercase tracking-wider text-[#949ba4] mb-1">Обо мне</div>
                 <p class="text-xs text-[#dbdee1] leading-relaxed whitespace-pre-wrap break-words">${escapeHtml(u.bio)}</p>
               </div>
             ` : ''}
 
-            ${u.banned ? `<div class="pt-2 border-t border-[#2b2d31] text-xs font-bold text-[#da373c]">🚫 Аккаунт заблокирован</div>` : ''}
+            ${u.banned ? `<div class="pt-2 border-t border-white/10 text-xs font-bold text-[#da373c]">🚫 Аккаунт заблокирован</div>` : ''}
           </div>
 
           ${u.id !== currentUserId ? `
@@ -6429,16 +6533,14 @@ window.__hgSeekVoice = function(e, msgId) {
 
       if (settingsTab === 'profile') {
         const curStatus = u.status || 'online';
-        const bannerStyle = getUserBannerStyle(u);
-        const bannerColors = ['#5865f2', '#e2461f', '#eb459e', '#23a559', '#f0b132', '#00a8fc', '#9b59b6'];
+        const bannerColors = ['#5865f2', '#e2461f', '#eb459e', '#23a559', '#f0b132', '#00a8fc', '#9b59b6', '#18181b'];
+        const isPremUser = hgIsPremium(u.badges);
         body.innerHTML = `
           <div class="space-y-5">
-            <div class="rounded-lg overflow-hidden bg-[#1e1f22] border border-[#2b2d31]">
-              <div class="h-28 w-full relative group" style="${bannerStyle}">
-                <button type="button" onclick="triggerBannerUpload()" class="opacity-0 group-hover:opacity-100 transition absolute top-2.5 right-2.5 px-3 py-1.5 rounded bg-black/70 text-white text-[11px] font-semibold">Сменить баннер</button>
-              </div>
+            <div class="rounded-2xl overflow-hidden bg-[#1e1f22] border border-[#2b2d31]">
+              ${renderUserBannerBoxHtml(u, 'h-28', 'group', `<button type="button" onclick="triggerBannerUpload()" class="opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition absolute top-2.5 right-2.5 z-10 px-3 py-1.5 rounded-full bg-black/70 text-white text-[11px] font-semibold">Сменить баннер</button>`)}
               <div class="px-4 pb-4">
-                <div class="flex items-end justify-between -mt-10 mb-3">
+                <div class="flex items-end justify-between -mt-10 mb-3 relative z-10">
                   <div onclick="triggerAvatarUpload()" title="Нажмите, чтобы загрузить аватарку" class="relative group cursor-pointer inline-block">
                     ${avatarBoxHtml(u, 'w-20 h-20 rounded-full text-2xl ')}
                     <div class="absolute inset-0 rounded-full bg-black/55 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-[10px] font-bold uppercase">Фото</div>
@@ -6464,6 +6566,10 @@ window.__hgSeekVoice = function(e, msgId) {
                       <button type="button" onclick="saveProfileBannerColor('${col}')" class="w-5 h-5 rounded-full border ${u.bannerColor === col && !u.bannerUrl ? 'border-white scale-110' : 'border-transparent'}" style="background:${col}"></button>
                     `).join('')}
                   </div>
+                </div>
+                <div class="pt-3 mt-3 border-t border-[#2b2d31] flex items-center justify-between gap-2 flex-wrap">
+                  <span class="text-xs text-[#949ba4]">${isPremUser ? '✦ Особый дизайн карточки, рамка аватара и узоры баннера' : '✦ Хотите уникальный дизайн карточки профиля?'}</span>
+                  <button type="button" onclick="closeSettingsModal(); openPremium();" class="px-3.5 py-1.5 rounded-full hg-accent-bg text-white text-xs font-bold transition">${isPremUser ? 'Дизайн Premium' : 'Открыть Premium'}</button>
                 </div>
               </div>
             </div>
@@ -6860,17 +6966,27 @@ window.__hgSeekVoice = function(e, msgId) {
       reader.onload = function(ev) {
         const img = new Image();
         img.onload = async function() {
-          const canvas = document.createElement('canvas');
-          canvas.width = 680;
-          canvas.height = 240;
-          const ctx = canvas.getContext('2d');
-          const scale = Math.max(680 / img.width, 240 / img.height);
-          const w = img.width * scale, h = img.height * scale;
-          ctx.drawImage(img, (680 - w) / 2, (240 - h) / 2, w, h);
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
-          localStorage.setItem('dc_banner_' + currentUserId, dataUrl);
-          await dbUpdate('hg_users', currentUserId, { bannerUrl: dataUrl, bannerColor: '' });
-          showToast('Баннер профиля обновлён!', 'success');
+          try {
+            const canvas = document.createElement('canvas');
+            canvas.width = 760;
+            canvas.height = 260;
+            const ctx = canvas.getContext('2d');
+            const scale = Math.max(760 / img.width, 260 / img.height);
+            const w = img.width * scale, h = img.height * scale;
+            ctx.drawImage(img, (760 - w) / 2, (260 - h) / 2, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+            try { localStorage.setItem('dc_banner_' + currentUserId, dataUrl); } catch (err) {}
+            if (usersMap[currentUserId]) {
+              usersMap[currentUserId].bannerUrl = dataUrl;
+              usersMap[currentUserId].bannerColor = '';
+            }
+            renderIfLoggedIn();
+            await dbUpdate('hg_users', currentUserId, { bannerUrl: dataUrl, bannerColor: '' });
+            showToast('Баннер профиля обновлён!', 'success');
+          } catch (err) {
+            console.warn('Banner save error:', err);
+            showToast('Не удалось сохранить баннер', 'error');
+          }
         };
         img.src = ev.target.result;
       };
@@ -7747,7 +7863,7 @@ function modal(html){
 function profileCard(){
   const n=($('#chatHeaderTitle')||{}).textContent||'',st=($('#chatHeaderStatus')||{}).textContent||'';
   const av=$('#chatHeaderAvatar'),u=uid(),bn=LS.getItem(bannerKey(u))||'';
-  const m=modal(`<div class="dcbanner" style="${bn.startsWith('data:')?`background-image:url(${bn})`:bn?`background:${bn}`:''}"></div>
+  const m=modal(`<div class="dcbanner relative overflow-hidden" style="${!bn.startsWith('data:') && bn ? `background-color:${bn} !important` : ''}">${bn.startsWith('data:') ? `<img src="${bn}" class="absolute inset-0 w-full h-full object-cover" />` : ''}</div>
   <div style="padding:0 20px 20px"><div style="width:84px;height:84px;margin-top:-42px;border:6px solid var(--dc-2);overflow:hidden;border-radius:50%" id="dcPAv"></div>
   <h2 style="font-size:20px;font-weight:800;margin-top:8px">${n}</h2><div style="color:var(--dc-m);font-size:13px">${st}</div>
   <div class="dcrow"><button class="dcbtn" id="dcMsg">Сообщение</button><button class="dcbtn g" id="dcCallBtn">Звонок</button></div></div>`);
@@ -7780,7 +7896,7 @@ function openDc(){
       else window.dbUpdate('hg_users',u,{bannerColor:v,bannerUrl:''}).catch(()=>{});
     }
     const p=m.querySelector('#dcBp');
-    if(v.startsWith('data:')){p.style.setProperty('--hg-bn-img',`url(${v})`);p.style.cssText=`--hg-bn-img:url(${v});background-image:url(${v})!important;background-size:cover!important;background-position:center!important;border-radius:8px`;}else{p.style.cssText=`background-color:${v||prefs.accent}!important;border-radius:8px`;}
+    if(v.startsWith('data:')){p.style.cssText='position:relative;overflow:hidden;border-radius:12px;';p.innerHTML=`<img src="${v}" class="w-full h-full object-cover block" />`;}else{p.innerHTML='';p.style.cssText=`background-color:${v||prefs.accent}!important;border-radius:12px`;}
   };
   setB(LS.getItem(bannerKey(u))||'');
   cols.forEach(c=>{const s=el(`<div class="dcsw" style="background:${c}"></div>`);s.onclick=()=>setB(c);m.querySelector('#dcBc').appendChild(s)});
@@ -7869,33 +7985,196 @@ let tzSent=false;
 function mine(){const u=H()&&H().user();if(!u)return;const tz=Intl.DateTimeFormat().resolvedOptions().timeZone;if(!tzSent&&u.tz!==tz){tzSent=true;H().setTz(tz)}}
 setInterval(()=>{wrap();mine()},4000);})();</script>
 <script id="premiumUi">(function(){
-const G=[['','Без стиля'],['aurora','Аврора'],['sunset','Закат'],['ocean','Океан'],['candy','Леденец'],['gold','Золото']];
-const EM=['✨','🔥','👑','💎','🚀','🌙'];
-const $=id=>document.getElementById(id),H=()=>window.__hg;
-const esc=t=>String(t).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
-window.openPremium=function(){const old=$('pmModal');if(old)old.remove();
- const u=H()&&H().user()||{},b=u.badges||{},on=H()&&H().isPremium(),st=u.premiumStyle||{};let grad=st.grad||'',emoji=st.emoji||'';
- const status=on?(b.premiumUntil?'Активен до '+new Date(b.premiumUntil).toLocaleDateString('ru-RU'):'Активен навсегда'):'Не активен';
- const el=document.createElement('div');el.id='pmModal';
- el.innerHTML=`<div class="pm-card"><div class="pm-hero"><div class="pm-star"><svg class="w-6 h-6" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1.5L9.75 6.25L14.5 8L9.75 9.75L8 14.5L6.25 9.75L1.5 8L6.25 6.25L8 1.5Z"/></svg></div><div><div class="pm-t">Hyperchat Premium</div><div class="pm-s ${on?'on':''}">${status}</div></div></div>
- <ul class="pm-list"><li>Значок ✦ рядом с именем</li><li>Градиентное имя и эмодзи после него</li><li>Кольцо Premium вокруг аватарки</li><li>Свой цвет для каждого чата</li><li>Любой цвет темы приложения</li></ul>
- ${on?`<div class="pm-h">Оформление профиля</div><div id="pmPrev" class="pm-prev"></div>
- <div class="pm-row">${G.map(g=>`<button type="button" class="m3chip" data-g="${g[0]}">${g[1]}</button>`).join('')}</div>
- <div class="pm-row">${EM.map(e=>`<button type="button" class="pm-em" data-e="${e}">${e}</button>`).join('')}<input id="pmEmoji" class="pm-in" maxlength="4" placeholder="свой" value="${esc(emoji)}"></div>
- <button type="button" id="pmSave" class="ns-b f" style="width:100%">Сохранить</button>`:`<div class="pm-note">Premium пока выдаёт администратор. Напиши ему, если хочешь попробовать.</div>`}
- <button type="button" id="pmClose" class="ns-b o" style="width:100%;margin-top:8px">Закрыть</button></div>`;
- document.body.appendChild(el);
- const prev=()=>{const p=$('pmPrev');if(!p)return;p.innerHTML=`<span class="${grad?'hg-pn hg-pn-'+grad:''}">${esc(u.displayName||'Имя')}</span>${emoji?`<span class="hg-pn-em">${esc(emoji)}</span>`:''}`;
-  el.querySelectorAll('[data-g]').forEach(x=>x.classList.toggle('on',x.dataset.g===grad))};prev();
- el.onclick=e=>{if(e.target===el||e.target.id==='pmClose')return el.remove();
-  const g=e.target.closest('[data-g]');if(g){grad=g.dataset.g;prev()}
-  const m=e.target.closest('[data-e]');if(m){emoji=m.dataset.e;$('pmEmoji').value=emoji;prev()}
-  if(e.target.id==='pmSave'){H().saveStyle({grad,emoji});el.remove()}};
- const inp=$('pmEmoji');if(inp)inp.oninput=()=>{emoji=inp.value.trim();prev()}};
-function drawer(){const nav=document.querySelector('#mainDrawer nav');if(!nav||$('drawerPremium'))return;const f=nav.querySelector('button');if(!f)return;
- const b=document.createElement('button');b.id='drawerPremium';b.type='button';b.className=f.className.replace('hidden','');b.innerHTML='<span class="inline-flex items-center justify-center w-5"><svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1.5L9.75 6.25L14.5 8L9.75 9.75L8 14.5L6.25 9.75L1.5 8L6.25 6.25L8 1.5Z"/></svg></span><span>Premium</span>';
- b.onclick=()=>{const d=$('mainDrawer');if(window.closeDrawer)window.closeDrawer();window.openPremium()};nav.insertBefore(b,nav.firstChild)}
-setInterval(drawer,4000);})();</script>
+const NAME_COLORS = [
+  ['', 'Обычный'],
+  ['#8b5cf6', 'Фиолетовый'],
+  ['#ec4899', 'Малиновый'],
+  ['#f59e0b', 'Золотой'],
+  ['#10b981', 'Изумрудный'],
+  ['#38bdf8', 'Небесный'],
+  ['#f43f5e', 'Рубиновый']
+];
+const EM = ['✦','👑','💎','🚀','🔥','⚡','🌙','🛡️'];
+const $ = id => document.getElementById(id), H = () => window.__hg;
+const esc = t => String(t || '').replace(/[<>&"]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
+
+window.openPremium = function() {
+  const old = $('pmModal');
+  if (old) old.remove();
+  const u = (H() && H().user()) || {};
+  const b = u.badges || {};
+  const on = H() && H().isPremium();
+  const st = u.premiumStyle || {};
+
+  let nameColor = st.nameColor || '';
+  let grad = st.grad || '';
+  let emoji = st.emoji || '';
+  let cardTheme = st.cardTheme || 'default';
+  let avatarRing = st.avatarRing || 'none';
+  let profileBadgeText = st.profileBadgeText || '';
+  let bannerPreset = st.bannerPreset || 'none';
+
+  const status = on
+    ? (b.premiumUntil ? 'Активен до ' + new Date(b.premiumUntil).toLocaleDateString('ru-RU') : 'Активен навсегда')
+    : 'Не активен';
+
+  const themes = window.PREMIUM_CARD_THEMES || {};
+  const rings = window.PREMIUM_AVATAR_RINGS || {};
+  const bPresets = window.PREMIUM_BANNER_PRESETS || {};
+
+  const el = document.createElement('div');
+  el.id = 'pmModal';
+  el.innerHTML = `
+    <div class="pm-card" style="width:min(480px, 100%); max-height:90vh; overflow-y:auto;">
+      <div class="pm-hero">
+        <div class="pm-star">
+          <svg class="w-6 h-6" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1.5L9.75 6.25L14.5 8L9.75 9.75L8 14.5L6.25 9.75L1.5 8L6.25 6.25L8 1.5Z"/></svg>
+        </div>
+        <div style="flex:1;min-width:0">
+          <div class="pm-t">Hyperchat Premium</div>
+          <div class="pm-s ${on ? 'on' : ''}">${status}</div>
+        </div>
+        <button type="button" id="pmTopX" style="width:32px;height:32px;border-radius:999px;background:rgba(255,255,255,0.12);color:inherit;font-weight:700">✕</button>
+      </div>
+
+      <ul class="pm-list">
+        <li><b>Особый дизайн профиля:</b> эксклюзивные темы карточки (Обсидиан, Изумруд, Рубин, Золото)</li>
+        <li><b>Рамка вокруг аватара</b> в профиле, чатах и списке диалогов</li>
+        <li><b>Геометрические узоры баннера</b> и свой VIP-бейдж в карточке</li>
+        <li><b>Цветное имя и эмодзи-статус</b> после ника</li>
+        <li><b>Свой цвет</b> для каждого чата и всей темы приложения</li>
+      </ul>
+
+      ${on ? `
+        <div class="pm-h">Предпросмотр карточки профиля</div>
+        <div id="pmLiveCard" style="border-radius:20px; overflow:hidden; border:1.5px solid #2b2d31; background:#1e1f22;"></div>
+
+        <div class="pm-h">1. Тема карточки профиля</div>
+        <div class="pm-row">
+          ${Object.entries(themes).map(([k, th]) => `<button type="button" class="m3chip" data-theme="${k}">${th.label}</button>`).join('')}
+        </div>
+
+        <div class="pm-h">2. Рамка аватара</div>
+        <div class="pm-row">
+          ${Object.entries(rings).map(([k, rg]) => `<button type="button" class="m3chip" data-ring="${k}">${rg.label}</button>`).join('')}
+        </div>
+
+        <div class="pm-h">3. Узор баннера (если не стоит своё фото)</div>
+        <div class="pm-row">
+          ${Object.entries(bPresets).map(([k, bp]) => `<button type="button" class="m3chip" data-bpreset="${k}">${bp.label}</button>`).join('')}
+        </div>
+
+        <div class="pm-h">4. VIP-бейдж в профиле</div>
+        <div class="pm-row">
+          <input id="pmBadgeTxt" class="pm-in" style="width:100% !important; text-align:left; padding:0 14px;" maxlength="24" placeholder="Например: VIP, FOUNDER, PRO..." value="${esc(profileBadgeText)}">
+        </div>
+
+        <div class="pm-h">5. Цвет имени и эмодзи</div>
+        <div class="pm-row">
+          ${NAME_COLORS.map(([hex, lbl]) => `<button type="button" class="m3chip" data-ncol="${hex}">${lbl}</button>`).join('')}
+          <input type="color" id="pmCustomCol" value="${/^#[0-9a-fA-F]{6}$/.test(nameColor) ? nameColor : '#8b5cf6'}" title="Свой цвет имени" style="width:40px;height:36px;border-radius:10px;padding:2px;cursor:pointer">
+        </div>
+        <div class="pm-row">
+          ${EM.map(e => `<button type="button" class="pm-em" data-e="${e}">${e}</button>`).join('')}
+          <input id="pmEmoji" class="pm-in" maxlength="4" placeholder="свой" value="${esc(emoji)}">
+        </div>
+
+        <button type="button" id="pmSave" class="ns-b f" style="width:100%; margin-top:4px;">Сохранить дизайн профиля</button>
+      ` : `
+        <div class="pm-note">Premium пока выдаёт администратор. Напиши ему, если хочешь активировать особый дизайн профиля.</div>
+      `}
+      <button type="button" id="pmClose" class="ns-b o" style="width:100%; margin-top:4px;">Закрыть</button>
+    </div>
+  `;
+  document.body.appendChild(el);
+
+  const renderPreview = () => {
+    const box = $('pmLiveCard');
+    if (!box) return;
+    const th = themes[cardTheme] || themes.default || { cardBg: '#1e1f22', border: '#2b2d31', bannerBg: '#4f46e5', badgeBg: 'rgba(99,102,241,0.2)', badgeText: '#a5b4fc' };
+    const rg = (rings[avatarRing] || rings.none || { css: '' }).css;
+    const previewUser = Object.assign({}, u, {
+      premiumStyle: { grad, nameColor, emoji, cardTheme, avatarRing, profileBadgeText, bannerPreset }
+    });
+    const bnHtml = window.renderUserBannerBoxHtml
+      ? window.renderUserBannerBoxHtml(previewUser, 'h-20')
+      : `<div class="h-20 w-full" style="background-color:${th.bannerBg}"></div>`;
+    const nameStyled = nameColor
+      ? `<span style="color:${nameColor};font-weight:700">${esc(u.displayName || 'Имя')}</span>`
+      : (grad ? `<span class="hg-pn hg-pn-${grad}">${esc(u.displayName || 'Имя')}</span>` : `<span style="font-weight:700">${esc(u.displayName || 'Имя')}</span>`);
+    const initials = esc(u.initials || 'HG');
+    const avInner = (u.avatarUrl && /^(data:image\/|https?:\/\/)/i.test(u.avatarUrl))
+      ? `<img src="${esc(u.avatarUrl)}" class="w-full h-full object-cover" />`
+      : initials;
+
+    box.style.backgroundColor = th.cardBg;
+    box.style.borderColor = th.border;
+    box.innerHTML = `
+      ${bnHtml}
+      <div style="padding:0 14px 14px; position:relative;">
+        <div style="width:52px;height:52px;border-radius:999px;margin-top:-26px;background:#4f46e5;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;overflow:hidden;border:3px solid ${th.cardBg};${rg}">${avInner}</div>
+        <div style="margin-top:6px;font-size:15px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:#fff;">
+          ${nameStyled}
+          ${emoji ? `<span>${esc(emoji)}</span>` : ''}
+          <span class="hg-prem-badge">✦</span>
+        </div>
+        <div style="font-size:11px;color:#949ba4;">${esc(u.username || '@user')}</div>
+        ${profileBadgeText ? `<div style="margin-top:6px;"><span style="display:inline-block;padding:2px 10px;border-radius:999px;font-size:11px;font-weight:700;background:${th.badgeBg};color:${th.badgeText};">✦ ${esc(profileBadgeText)}</span></div>` : ''}
+      </div>
+    `;
+
+    el.querySelectorAll('[data-theme]').forEach(x => x.classList.toggle('on', x.dataset.theme === cardTheme));
+    el.querySelectorAll('[data-ring]').forEach(x => x.classList.toggle('on', x.dataset.ring === avatarRing));
+    el.querySelectorAll('[data-bpreset]').forEach(x => x.classList.toggle('on', x.dataset.bpreset === bannerPreset));
+    el.querySelectorAll('[data-ncol]').forEach(x => x.classList.toggle('on', x.dataset.ncol === nameColor));
+    el.querySelectorAll('[data-e]').forEach(x => x.classList.toggle('on', x.dataset.e === emoji));
+  };
+  renderPreview();
+
+  el.onclick = e => {
+    if (e.target === el || e.target.id === 'pmClose' || e.target.id === 'pmTopX') return el.remove();
+    const thBtn = e.target.closest('[data-theme]');
+    if (thBtn) { cardTheme = thBtn.dataset.theme; renderPreview(); return; }
+    const rgBtn = e.target.closest('[data-ring]');
+    if (rgBtn) { avatarRing = rgBtn.dataset.ring; renderPreview(); return; }
+    const bpBtn = e.target.closest('[data-bpreset]');
+    if (bpBtn) { bannerPreset = bpBtn.dataset.bpreset; renderPreview(); return; }
+    const ncBtn = e.target.closest('[data-ncol]');
+    if (ncBtn) { nameColor = ncBtn.dataset.ncol; grad = ''; renderPreview(); return; }
+    const emBtn = e.target.closest('[data-e]');
+    if (emBtn) { emoji = emBtn.dataset.e; if ($('pmEmoji')) $('pmEmoji').value = emoji; renderPreview(); return; }
+    if (e.target.id === 'pmSave') {
+      H().saveStyle({ grad, nameColor, emoji, cardTheme, avatarRing, profileBadgeText, bannerPreset });
+      if (window.showToast) window.showToast('Дизайн Premium-профиля сохранён!', 'success');
+      el.remove();
+    }
+  };
+  const inpEm = $('pmEmoji');
+  if (inpEm) inpEm.oninput = () => { emoji = inpEm.value.trim(); renderPreview(); };
+  const inpBadge = $('pmBadgeTxt');
+  if (inpBadge) inpBadge.oninput = () => { profileBadgeText = inpBadge.value.slice(0, 24); renderPreview(); };
+  const inpCol = $('pmCustomCol');
+  if (inpCol) inpCol.oninput = () => { nameColor = inpCol.value; grad = ''; renderPreview(); };
+};
+
+function drawer() {
+  const nav = document.querySelector('#mainDrawer nav');
+  if (!nav || $('drawerPremium')) return;
+  const f = nav.querySelector('button');
+  if (!f) return;
+  const b = document.createElement('button');
+  b.id = 'drawerPremium';
+  b.type = 'button';
+  b.className = f.className.replace('hidden', '');
+  b.innerHTML = '<span class="inline-flex items-center justify-center w-5"><svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1.5L9.75 6.25L14.5 8L9.75 9.75L8 14.5L6.25 9.75L1.5 8L6.25 6.25L8 1.5Z"/></svg></span><span>Premium</span>';
+  b.onclick = () => {
+    if (window.closeDrawer) window.closeDrawer();
+    window.openPremium();
+  };
+  nav.insertBefore(b, nav.firstChild);
+}
+setInterval(drawer, 1500);
+})();</script>
 
 <style id="hgWebExpressiveAnim">
   @keyframes hgBackdropFade {
